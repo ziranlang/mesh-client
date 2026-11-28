@@ -4,6 +4,7 @@
 #import "mesh_client/auth"
 #import "mesh_client/transaction"
 #import "mesh_client/wire"
+#import "mesh_client/protocol"
 #import "net_http"
 #import "text_buffer"
 #import "mesh_client/url"
@@ -231,8 +232,13 @@ Sync :: (client: Client, session: *Session, device: Device,
 #scope_export
 PrepareDeviceRegistration :: (client: Client, session: *Session,
     device: Device, now: s64, random_context: *void,
-    random: RandomNonce, body: []u8) -> AuthResult {
-    if !Hex64(device.key_id) ||
+    random: RandomNonce, body: []u8,
+    protocol: SignedProtocol = .SignedProtocolMesh) -> AuthResult {
+    if body.count == 0 {
+        return cast(AuthResult)AuthResult.AUTH_PAYLOAD_FAILED
+    }
+    body[0] = cast(u8)0
+    if !SignedProtocolValid(protocol) || !Hex64(device.key_id) ||
         !Hex64(device.public_key_hex) {
         return cast(AuthResult)AuthResult.AUTH_PAYLOAD_FAILED
     }
@@ -253,7 +259,7 @@ PrepareDeviceRegistration :: (client: Client, session: *Session,
     registration.nonce = TextUntilNul(nonce[:])
     registration.expires_at = server_now + 300
     message: [1024]u8
-    if !BuildDeviceRegistrationMessage(registration, message[:]) {
+    if !BuildDeviceRegistrationMessage(registration, message[:], protocol) {
         return cast(AuthResult)AuthResult.AUTH_PAYLOAD_FAILED
     }
     account_signature: [4841]u8
@@ -322,19 +328,20 @@ PrepareRequestHeader :: (client: Client, session: *Session, device: Device,
 #scope_export
 SignTransactionHeader :: (client: Client, device: Device,
     transaction: SyncTransaction, method: string, path: string,
-    transaction_header: []u8) -> AuthResult {
+    transaction_header: []u8,
+    protocol: SignedProtocol = .SignedProtocolMesh) -> AuthResult {
     if transaction_header.count == 0 {
         return cast(AuthResult)AuthResult.AUTH_PAYLOAD_FAILED
     }
     transaction_header[0] = cast(u8)0
-    if client.signer == null || device.signer == null ||
+    if !SignedProtocolValid(protocol) || client.signer == null || device.signer == null ||
         transaction.account_id != client.identity.account_id ||
         transaction.app_id != client.app_id ||
         transaction.device_key_id != device.key_id {
         return cast(AuthResult)AuthResult.AUTH_PAYLOAD_FAILED
     }
     message: [4096]u8
-    if !BuildTransactionMessage(transaction, method, path, message[:]) {
+    if !BuildTransactionMessage(transaction, method, path, message[:], protocol) {
         return cast(AuthResult)AuthResult.AUTH_PAYLOAD_FAILED
     }
     account_signature: [4841]u8
@@ -350,7 +357,7 @@ SignTransactionHeader :: (client: Client, device: Device,
     if !BuildTransactionHeader(transaction, method, path,
         TextUntilNul(account_signature[:]),
         TextUntilNul(device_signature[:]),
-        transaction_header) {
+        transaction_header, protocol) {
         return cast(AuthResult)AuthResult.AUTH_PAYLOAD_FAILED
     }
     return cast(AuthResult)AuthResult.AUTH_OK

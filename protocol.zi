@@ -2,6 +2,17 @@
 // at-rest envelope profiles). Kept self-contained so it can also be extracted
 // directly into a standalone mesh-protocol package without changing any bytes.
 
+// Explicit signed-message formats accepted by the node. Request preparation
+// never retries with another format; the caller selects its protocol once.
+SignedProtocol :: enum {
+    SignedProtocolMesh
+    SignedProtocolDaochi
+}
+
+SignedProtocolValid :: (protocol: SignedProtocol) -> bool {
+    return protocol == .SignedProtocolMesh || protocol == .SignedProtocolDaochi
+}
+
 // Wire headers (canonical X-Mesh-*).
 HEADER_USER :: "X-Mesh-User"
 HEADER_SIGNATURE :: "X-Mesh-Signature"

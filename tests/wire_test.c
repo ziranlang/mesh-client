@@ -31,7 +31,7 @@ int main(void)
         "\"public_key\":\"key\"}") == 0);
 
     assert(BuildLoginMessageHash(StringView(body_hash, 64),
-        StringView(nonce, 64), buffer));
+        StringView(nonce, 64), buffer, SignedProtocolMesh));
     assert(strcmp(output,
         "mesh-sync-v1\nPOST\n/api/v1/sync/login\n"
         "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
@@ -40,7 +40,7 @@ int main(void)
     assert(!BuildChallengePath(StringLiteral("invalid"), buffer));
     assert(output[0] == 0);
     assert(!BuildLoginMessageHash(StringLiteral("invalid"),
-        StringView(nonce, 64), buffer));
+        StringView(nonce, 64), buffer, SignedProtocolMesh));
     assert(output[0] == 0);
     buffer.length = 8;
     assert(!BuildLoginBody(StringView(account_id, 64),

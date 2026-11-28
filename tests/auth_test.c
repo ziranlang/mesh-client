@@ -54,14 +54,20 @@ int main(void)
     memset(challenge + 10, 'c', 64);
     AuthResult result = PrepareLogin(identity,
         StringView(challenge, strlen(challenge)), digest, sign_message,
-        body_buffer, signature_buffer);
+        body_buffer, signature_buffer, SignedProtocolMesh);
     assert(result == AuthResult_AUTH_OK);
     assert(strstr(body, "\"client_id\":\"client-1\"") != NULL);
     assert(strlen(signature) == 4840);
 
     result = PrepareLogin(identity, StringLiteral("{\"nonce\":\"short\"}"),
-        digest, sign_message, body_buffer, signature_buffer);
+        digest, sign_message, body_buffer, signature_buffer, SignedProtocolMesh);
     assert(result == AuthResult_AUTH_CHALLENGE_FAILED);
+    assert(body[0] == 0 && signature[0] == 0);
+
+    body[0] = signature[0] = 'x';
+    result = PrepareLogin(identity, StringLiteral("{}"), NULL, NULL,
+        body_buffer, signature_buffer, (SignedProtocol)99);
+    assert(result == AuthResult_AUTH_PAYLOAD_FAILED);
     assert(body[0] == 0 && signature[0] == 0);
 
     Session session = {0};

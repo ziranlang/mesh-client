@@ -1,6 +1,7 @@
 // Portable challenge/login protocol. The application owns keys and the host
 // owns HTTP; neither is stored here.
 #import "mesh_client/wire"
+#import "mesh_client/protocol"
 #import "json_scan"
 #import "text_buffer"
 
@@ -118,12 +119,16 @@ HexText :: (text: string, digits: s64) -> bool {
 #program_export
 PrepareLogin :: (identity: Identity, challenge_json: string,
     digest: DigestBody, signer: SignMessage,
-    body: []u8, signature: []u8) -> AuthResult {
+    body: []u8, signature: []u8,
+    protocol: SignedProtocol = .SignedProtocolMesh) -> AuthResult {
     if body.count > 0 {
         body[0] = cast(u8)0
     }
     if signature.count > 0 {
         signature[0] = cast(u8)0
+    }
+    if !SignedProtocolValid(protocol) {
+        return cast(AuthResult)AUTH_PAYLOAD_FAILED
     }
     if !HexText(identity.account_id, 64) ||
         identity.public_key.count == 0 {
@@ -159,7 +164,7 @@ PrepareLogin :: (identity: Identity, challenge_json: string,
     }
     message: [256]u8
     if !BuildLoginMessageHash(TextUntilNul(body_hash[:]),
-        TextUntilNul(nonce[:]), message[:]) {
+        TextUntilNul(nonce[:]), message[:], protocol) {
         return cast(AuthResult)AUTH_SIGN_FAILED
     }
     if !signer(identity.signing_context,

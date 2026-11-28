@@ -1,6 +1,7 @@
 // Legacy daochi-* protocol constants below are released bytes; keep them unchanged.
 // Mesh client wire values shared by apps. The caller owns account keys,
 // hashing, HTTP transport, and the destination buffers.
+#import "mesh_client/protocol"
 
 #scope_export
 Writer :: struct {
@@ -182,16 +183,19 @@ BuildRestoreLoginBody :: (account_id: string, client_id: string,
 #scope_export
 #program_export
 BuildLoginMessageHash :: (body_sha256_hex: string,
-    nonce_hex: string, output: []u8) -> bool {
+    nonce_hex: string, output: []u8,
+    protocol: SignedProtocol = .SignedProtocolMesh) -> bool {
     if output.count == 0 {
         return false
     }
     output[0] = cast(u8)0
-    if !Hex64(body_sha256_hex) || !Hex64(nonce_hex) {
+    if !SignedProtocolValid(protocol) || !Hex64(body_sha256_hex) || !Hex64(nonce_hex) {
         return false
     }
     writer: Writer = Writer.{output, 0, true}
-    writer = WriteText(writer, "mesh-sync-v1\nPOST\n/api/v1/sync/login\n")
+    writer = WriteText(writer, ifx protocol == .SignedProtocolDaochi then
+        "daochi-sync-v1\nPOST\n/api/v1/sync/login\n" else
+        "mesh-sync-v1\nPOST\n/api/v1/sync/login\n")
     writer = WriteText(writer, body_sha256_hex)
     writer = WriteByte(writer, cast(u8)10)
     writer = WriteText(writer, nonce_hex)

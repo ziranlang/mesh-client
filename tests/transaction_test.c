@@ -32,7 +32,7 @@ int main(void)
         .nonce = StringView(nonce, 64),
         .expires_at = 1700000300,
     };
-    assert(BuildDeviceRegistrationMessage(registration, buffer));
+    assert(BuildDeviceRegistrationMessage(registration, buffer, SignedProtocolMesh));
     assert(strncmp(output, "mesh-device-registration-v1\n", 28) == 0);
     assert(strstr(output, "\ninbe\n") != NULL);
     assert(strstr(output, "\nclient-1\n") != NULL);
@@ -66,35 +66,35 @@ int main(void)
     char legacy[8192];
     strcpy(legacy, output);
     assert(BuildTransactionHeader(transaction, StringLiteral("POST"), StringLiteral("/api/v1/sync"),
-        StringView(account_signature, 4840), StringView(device_signature, 128), buffer));
+        StringView(account_signature, 4840), StringView(device_signature, 128), buffer, SignedProtocolMesh));
     assert(strcmp(legacy, output) == 0);
     assert(BuildSyncTransactionMessage(transaction, buffer));
     strcpy(legacy, output);
-    assert(BuildTransactionMessage(transaction, StringLiteral("POST"), StringLiteral("/api/v1/sync"), buffer));
+    assert(BuildTransactionMessage(transaction, StringLiteral("POST"), StringLiteral("/api/v1/sync"), buffer, SignedProtocolMesh));
     assert(strcmp(legacy, output) == 0);
     const char *methods[] = {"GET", "HEAD", "PUT", "POST"};
     for (size_t i = 0; i < sizeof methods / sizeof *methods; i++) {
         String method = StringView(methods[i], strlen(methods[i]));
         String path = StringLiteral("/api/v1/blobs/photos/abcdef?part=1");
-        assert(BuildTransactionMessage(transaction, method, path, buffer));
+        assert(BuildTransactionMessage(transaction, method, path, buffer, SignedProtocolMesh));
         char expected[128];
         snprintf(expected, sizeof expected, "\n%s\n/api/v1/blobs/photos/abcdef?part=1\n", methods[i]);
         assert(strstr(output, expected));
         assert(BuildTransactionHeader(transaction, method, path,
-            StringView(account_signature, 4840), StringView(device_signature, 128), buffer));
+            StringView(account_signature, 4840), StringView(device_signature, 128), buffer, SignedProtocolMesh));
         snprintf(expected, sizeof expected, "\"method\":\"%s\",\"path\":\"/api/v1/blobs/photos/abcdef?part=1\"", methods[i]);
         assert(strstr(output, expected));
     }
     const char *invalid_paths[] = {"", "https://example.com/api/v1/sync", "/api/v1/sync\nGET", "/api/v1/sync\r", "/api/v1/sync bad", "/bad\\path", "/bad\"path"};
     for (size_t i = 0; i < sizeof invalid_paths / sizeof *invalid_paths; i++) {
         String path = StringView(invalid_paths[i], strlen(invalid_paths[i]));
-        assert(!BuildTransactionMessage(transaction, StringLiteral("POST"), path, buffer));
+        assert(!BuildTransactionMessage(transaction, StringLiteral("POST"), path, buffer, SignedProtocolMesh));
         assert(output[0] == 0);
         assert(!BuildTransactionHeader(transaction, StringLiteral("POST"), path,
-            StringView(account_signature, 4840), StringView(device_signature, 128), buffer));
+            StringView(account_signature, 4840), StringView(device_signature, 128), buffer, SignedProtocolMesh));
         assert(output[0] == 0);
     }
-    assert(!BuildTransactionMessage(transaction, StringLiteral("post"), StringLiteral("/api/v1/sync"), buffer));
+    assert(!BuildTransactionMessage(transaction, StringLiteral("post"), StringLiteral("/api/v1/sync"), buffer, SignedProtocolMesh));
     assert(output[0] == 0);
 
     buffer.length = 32;

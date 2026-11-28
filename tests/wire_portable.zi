@@ -1,6 +1,8 @@
 #import "mesh_client/wire"
 #import "mesh_client/transaction"
+#import "mesh_client/protocol"
 #import "text_buffer"
+#import "text_tools"
 
 #program_export
 Check :: () -> s32 {
@@ -37,6 +39,42 @@ Check :: () -> s32 {
     if !BuildDeviceRegistrationMessage(request, message[:]) ||
         TextUntilNul(message[:]) != "mesh-device-registration-v1\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ninbe\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nc1\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n1700000000\n" {
         return 4
+    }
+    // Released callers select their exact signed bytes explicitly; the normal
+    // Mesh protocol above remains the default. Both run from source and IR.
+    if !BuildLoginMessageHash(account, account, message[:], .SignedProtocolDaochi) ||
+        TextUntilNul(message[:]) != "daochi-sync-v1\nPOST\n/api/v1/sync/login\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n" {
+        return 6
+    }
+    if !BuildDeviceRegistrationMessage(request, message[:], .SignedProtocolDaochi) ||
+        TextUntilNul(message[:]) != "daochi-device-registration-v1\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ninbe\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nc1\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n1700000000\n" {
+        return 7
+    }
+    transaction: SyncTransaction = .{.account_id = account, .app_id = "inbe",
+        .device_key_id = account, .tx_id = account, .nonce = account,
+        .body_sha256_hex = account, .expires_at = 1700000000}
+    if !BuildTransactionMessage(transaction, "POST", "/api/v1/sync", message[:], .SignedProtocolDaochi) ||
+        TextUntilNul(message[:]) != "daochi-tx-v1\n6\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ninbe\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nPOST\n/api/v1/sync\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n1700000000\n" {
+        return 8
+    }
+    account_signature: [4841]u8
+    device_signature: [129]u8
+    for index: cast(s32)0..4839 { account_signature[index] = cast(u8)97 }
+    for index: cast(s32)0..127 { device_signature[index] = cast(u8)98 }
+    header: [8192]u8
+    if !BuildTransactionHeader(transaction, "POST", "/api/v1/sync",
+        TextUntilNul(account_signature[:]), TextUntilNul(device_signature[:]),
+        header[:], .SignedProtocolDaochi) ||
+        !TextContains(TextUntilNul(header[:]), "\"signature_context\":\"daochi-tx-v1\"") {
+        return 9
+    }
+    invalid := cast(SignedProtocol)99
+    if BuildLoginMessageHash(account, account, message[:], invalid) || message[0] != 0 ||
+        BuildDeviceRegistrationMessage(request, message[:], invalid) || message[0] != 0 ||
+        BuildTransactionMessage(transaction, "POST", "/api/v1/sync", message[:], invalid) || message[0] != 0 ||
+        BuildTransactionHeader(transaction, "POST", "/api/v1/sync",
+            TextUntilNul(account_signature[:]), TextUntilNul(device_signature[:]), header[:], invalid) || header[0] != 0 {
+        return 10
     }
     return 0
 }

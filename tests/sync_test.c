@@ -236,34 +236,41 @@ static void check_request_preparation(Client client, Device device)
         .expires_at = 2000000000,
     };
     assert(MESH_SYNC_SYMBOL(SignTransactionHeader)(client, device, transaction, StringLiteral("HEAD"),
-        StringLiteral("/api/v1/blobs/photos/abcdef"), buffer) == AuthResult_AUTH_OK);
+        StringLiteral("/api/v1/blobs/photos/abcdef"), buffer, SignedProtocolMesh) == AuthResult_AUTH_OK);
     assert(strstr(output, "\"expires_at\":2000000000"));
     signs = prepared.account_signs;
+    assert(MESH_SYNC_SYMBOL(SignTransactionHeader)(client, device, transaction, StringLiteral("HEAD"),
+        StringLiteral("/valid"), buffer, (SignedProtocol)99) == AuthResult_AUTH_PAYLOAD_FAILED);
+    assert(output[0] == 0 && prepared.account_signs == signs);
+    output[0] = 'x';
+    assert(MESH_SYNC_SYMBOL(PrepareDeviceRegistration)(client, &session, device, 1007,
+        NULL, NULL, buffer, (SignedProtocol)99) == AuthResult_AUTH_PAYLOAD_FAILED);
+    assert(output[0] == 0 && prepared.account_signs == signs);
     SyncTransaction wrong = transaction;
     wrong.account_id = StringView(hex, 64);
     assert(MESH_SYNC_SYMBOL(SignTransactionHeader)(client, device, wrong, StringLiteral("HEAD"),
-        StringLiteral("/valid"), buffer) == AuthResult_AUTH_PAYLOAD_FAILED);
+        StringLiteral("/valid"), buffer, SignedProtocolMesh) == AuthResult_AUTH_PAYLOAD_FAILED);
     wrong = transaction;
     wrong.app_id = StringLiteral("another-app");
     assert(MESH_SYNC_SYMBOL(SignTransactionHeader)(client, device, wrong, StringLiteral("HEAD"),
-        StringLiteral("/valid"), buffer) == AuthResult_AUTH_PAYLOAD_FAILED);
+        StringLiteral("/valid"), buffer, SignedProtocolMesh) == AuthResult_AUTH_PAYLOAD_FAILED);
     wrong = transaction;
     wrong.device_key_id = StringView(hex, 64);
     assert(MESH_SYNC_SYMBOL(SignTransactionHeader)(client, device, wrong, StringLiteral("HEAD"),
-        StringLiteral("/valid"), buffer) == AuthResult_AUTH_PAYLOAD_FAILED);
+        StringLiteral("/valid"), buffer, SignedProtocolMesh) == AuthResult_AUTH_PAYLOAD_FAILED);
     assert(output[0] == 0 && prepared.account_signs == signs);
     prepared.fail_device = true;
     assert(MESH_SYNC_SYMBOL(SignTransactionHeader)(client, device, transaction, StringLiteral("HEAD"),
-        StringLiteral("/valid"), buffer) == AuthResult_AUTH_SIGN_FAILED);
+        StringLiteral("/valid"), buffer, SignedProtocolMesh) == AuthResult_AUTH_SIGN_FAILED);
     assert(output[0] == 0);
     prepared.fail_device = false;
     Slice tiny = {.data = output, .length = 16};
     assert(MESH_SYNC_SYMBOL(SignTransactionHeader)(client, device, transaction, StringLiteral("HEAD"),
-        StringLiteral("/valid"), tiny) == AuthResult_AUTH_PAYLOAD_FAILED);
+        StringLiteral("/valid"), tiny, SignedProtocolMesh) == AuthResult_AUTH_PAYLOAD_FAILED);
     assert(output[0] == 0);
     device.signer = NULL;
     assert(MESH_SYNC_SYMBOL(SignTransactionHeader)(client, device, transaction, StringLiteral("HEAD"),
-        StringLiteral("/valid"), buffer) == AuthResult_AUTH_PAYLOAD_FAILED);
+        StringLiteral("/valid"), buffer, SignedProtocolMesh) == AuthResult_AUTH_PAYLOAD_FAILED);
     assert(output[0] == 0);
 }
 
