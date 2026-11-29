@@ -1,6 +1,7 @@
 // Synchronous Mesh client entry points. Hosts provide the bounded request
 // callback, so this module contains no platform or application implementation.
 #import "mesh_client/auth"
+#import "mesh_client/protocol"
 #import "mesh_client/url"
 #import "mesh_client/wire"
 #import "net_http"
@@ -17,6 +18,7 @@ Client :: struct {
     signer: SignMessage
     send: SendRequest
     transport_context: *void
+    signed_protocol: SignedProtocol
 }
 
 #scope_export
@@ -60,6 +62,9 @@ LoginWithTwoFactor :: (client: Client, two_factor_code: string, session: *Sessio
         return cast(AuthResult)AuthResult.AUTH_PAYLOAD_FAILED
     }
     session.* = Session.{}
+    if !SignedProtocolValid(client.signed_protocol) {
+        return cast(AuthResult)AuthResult.AUTH_PAYLOAD_FAILED
+    }
     challenge: [4096]u8
     challenged := FetchChallengeJson(client, challenge[:])
     if challenged != cast(AuthResult)AuthResult.AUTH_OK {
@@ -70,7 +75,7 @@ LoginWithTwoFactor :: (client: Client, two_factor_code: string, session: *Sessio
     signature: [4841]u8
     prepared := PrepareLogin(client.identity,
         TextUntilNul(challenge[:]), client.digest, client.signer,
-        body[:], signature[:])
+        body[:], signature[:], client.signed_protocol)
     if prepared != cast(AuthResult)AuthResult.AUTH_OK {
         return prepared
     }
@@ -168,7 +173,7 @@ SetExpiry :: (session: *Session, now: s64) {
 #scope_export
 EnsureSession :: (client: Client, session: *Session,
     now: s64) -> AuthResult {
-    if session == null {
+    if session == null || !SignedProtocolValid(client.signed_protocol) {
         return cast(AuthResult)AuthResult.AUTH_PAYLOAD_FAILED
     }
     if TokenValid(session, now) {

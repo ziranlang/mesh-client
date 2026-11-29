@@ -9,7 +9,15 @@ typedef struct FakeServer {
     int account_signs;
     int device_signs;
     int nonces;
+    bool daochi;
 } FakeServer;
+
+static void assert_prefix(String message, const char *prefix)
+{
+    size_t size = strlen(prefix);
+    assert(message.length >= size);
+    assert(memcmp(message.data, prefix, size) == 0);
+}
 
 static bool digest(void *closure, String body, Slice output)
 {
@@ -26,15 +34,16 @@ static bool account_sign(void *closure, void *context, String message, Slice out
     FakeServer *server = context;
     ++server->account_signs;
     if (server->account_signs == 1) {
-        assert(message.length > 20);
-        assert(memcmp(message.data, "mesh-sync-v1\nPOST\n/api/v1/sync/login\n", 37) == 0);
+        assert_prefix(message, server->daochi ? "daochi-sync-v1\nPOST\n/api/v1/sync/login\n"
+                                             : "mesh-sync-v1\nPOST\n/api/v1/sync/login\n");
     } else if (server->account_signs == 2) {
-        assert(memcmp(message.data, "mesh-device-registration-v1\n", 28) == 0);
+        assert_prefix(message, server->daochi ? "daochi-device-registration-v1\n"
+                                             : "mesh-device-registration-v1\n");
         assert(strstr(message.data, "\ninbe\n") != NULL);
         assert(strstr(message.data, "\n1700000300\n") != NULL);
     } else {
         assert(server->account_signs == 3 || server->account_signs == 4);
-        assert(memcmp(message.data, "mesh-tx-v1\n6\n", 13) == 0);
+        assert_prefix(message, server->daochi ? "daochi-tx-v1\n6\n" : "mesh-tx-v1\n6\n");
         assert(strstr(message.data, "\nPOST\n/api/v1/sync\n") != NULL);
         assert(strstr(message.data, "\n1700000300\n") != NULL);
     }
@@ -50,7 +59,7 @@ static bool device_sign(void *closure, void *context, String message, Slice outp
     FakeServer *server = context;
     ++server->device_signs;
     assert(server->device_signs <= 2);
-    assert(memcmp(message.data, "mesh-tx-v1\n6\n", 13) == 0);
+    assert_prefix(message, server->daochi ? "daochi-tx-v1\n6\n" : "mesh-tx-v1\n6\n");
     assert(output.length >= 129);
     memset(output.data, 'd', 128);
     ((char *)output.data)[128] = 0;
@@ -102,6 +111,8 @@ static bool send_request(void *closure, void *context, HttpRequest request,
         assert(headers[2].name.length == 9);
         assert(memcmp(headers[2].name.data, "X-Mesh-Tx", 9) == 0);
         assert(strstr(headers[2].value.data, "\"protocol_version\":6") != NULL);
+        assert(strstr(headers[2].value.data, server->daochi ? "\"signature_context\":\"daochi-tx-v1\""
+                                                           : "\"signature_context\":\"mesh-tx-v1\"") != NULL);
         assert(strstr(headers[2].value.data, server->stage == 4 ? "\"tx_id\":\"222222" : "\"tx_id\":\"444444") != NULL);
         assert(strstr(headers[2].value.data, server->stage == 4 ? "\"nonce\":\"333333" : "\"nonce\":\"555555") != NULL);
         assert(strstr(headers[2].value.data, "\"body_sha256\":\"ffffff") != NULL);
@@ -283,15 +294,16 @@ static void check_request_preparation(Client client, Device device)
     assert(output[0] == 0);
 }
 
-int main(void)
+static void check_signed_sync(SignedProtocol protocol)
 {
-    FakeServer server = {0};
+    FakeServer server = {.daochi = protocol == SignedProtocolDaochi};
     char account[65], device_key[65];
     memset(account, 'a', 64);
     account[64] = 0;
     memset(device_key, 'b', 64);
     device_key[64] = 0;
     Client client = {0};
+    client.signed_protocol = protocol;
     client.server_url = StringLiteral("http://127.0.0.1:8080");
     client.app_id = StringLiteral("inbe");
     client.identity.account_id = StringView(account, 64);
@@ -324,7 +336,14 @@ int main(void)
         (Slice){.data = response, .length = sizeof response}, &status);
     assert(result == AuthResult_AUTH_OK && status == 200 && server.stage == 5);
     assert(server.account_signs == 4 && server.device_signs == 2 && server.nonces == 5);
-    check_request_preparation(client, device);
+    if (protocol == SignedProtocolMesh)
+        check_request_preparation(client, device);
+}
+
+int main(void)
+{
+    check_signed_sync(SignedProtocolMesh);
+    check_signed_sync(SignedProtocolDaochi);
     puts("Mesh Ziran signed sync passed");
     return 0;
 }

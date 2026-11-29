@@ -2,6 +2,7 @@
 // Request data, identity, session, and output remain caller-owned until done.
 #import "mesh_client/client"
 #import "mesh_client/auth"
+#import "mesh_client/protocol"
 #import "mesh_client/url"
 #import "mesh_client/wire"
 #import "net_http"
@@ -103,7 +104,8 @@ StartChallenge :: (pending: *PendingRequest) {
 StartLogin :: (pending: *PendingRequest) {
     result := PrepareLogin(pending.client.identity,
         TextUntilNul(pending.challenge[:]), pending.client.digest,
-        pending.client.signer, pending.login_body[:], pending.signature[:])
+        pending.client.signer, pending.login_body[:], pending.signature[:],
+        pending.client.signed_protocol)
     if result != cast(AuthResult)AuthResult.AUTH_OK {
         FinishRequest(pending, result)
         return
@@ -154,7 +156,7 @@ StartBearer :: (pending: *PendingRequest) {
 InitializeRequest :: (pending: *PendingRequest, client: Client,
     session: *Session, now: s64, transport: AsyncTransport) -> bool {
     if pending == null || session == null || transport.start == null ||
-    transport.poll == null || transport.cancel == null {
+    transport.poll == null || transport.cancel == null || !SignedProtocolValid(client.signed_protocol) {
         return false
     }
     if pending.waiting {

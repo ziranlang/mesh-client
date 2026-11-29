@@ -156,7 +156,7 @@ RegisterDevice :: (client: Client, session: *Session,
     }
     body: [6144]u8
     prepared := PrepareDeviceRegistration(client, session, device, now,
-        random_context, random, body[:])
+        random_context, random, body[:], client.signed_protocol)
     if prepared != cast(AuthResult)AuthResult.AUTH_OK {
         return prepared
     }
@@ -295,7 +295,8 @@ PrepareRequestHeader :: (client: Client, session: *Session, device: Device,
         return cast(AuthResult)AuthResult.AUTH_PAYLOAD_FAILED
     }
     transaction_header[0] = cast(u8)0
-    if session == null || random == null || client.digest == null {
+    if session == null || random == null || client.digest == null ||
+        !SignedProtocolValid(client.signed_protocol) {
         return cast(AuthResult)AuthResult.AUTH_PAYLOAD_FAILED
     }
     tx_id: [65]u8
@@ -320,7 +321,7 @@ PrepareRequestHeader :: (client: Client, session: *Session, device: Device,
     transaction.body_sha256_hex = TextUntilNul(body_hash[:])
     transaction.expires_at = server_now + 300
     return SignTransactionHeader(client, device, transaction, method, path,
-        transaction_header)
+        transaction_header, client.signed_protocol)
 }
 
 // Hosts that stream and hash a body themselves supply the finished digest and

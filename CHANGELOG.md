@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Let clients select the released Daochi signatures for login and sync with
+  `Client.signed_protocol`. The default remains Mesh and the selected protocol
+  applies through device registration and request retries.
+
 - Use native Ziran procedures for protocol callbacks. Go callers use native
   function values; the C test hosts supply the generated procedure context.
 

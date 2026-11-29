@@ -210,7 +210,7 @@ PollSync :: (pending: *PendingSync) -> bool {
         }
         prepared := PrepareDeviceRegistration(pending.client, pending.session,
             pending.device, pending.now, pending.random_context,
-            pending.random, pending.registration[:])
+            pending.random, pending.registration[:], pending.client.signed_protocol)
         if prepared != cast(AuthResult)AuthResult.AUTH_OK {
             FinishSync(pending, prepared)
             return true

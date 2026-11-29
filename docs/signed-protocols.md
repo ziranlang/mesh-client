@@ -18,7 +18,9 @@ The same final optional argument is available on `BuildLoginMessageHash`,
 buffer validation still applies. Invalid protocol values fail and clear output;
 preparation rejects them before invoking signing callbacks.
 
-This argument controls message preparation only. Blocking and asynchronous
-request orchestration keep the current Mesh format and headers. Callers that
-prepare their own released requests own the matching HTTP headers and transport.
-Account IDs, key files, result codes and encrypted record formats are unchanged.
+Set `Client.signed_protocol` before starting a blocking or asynchronous login
+or sync to use the same signing format for login, device registration and signed
+transactions. A zero-initialized `Client` uses Mesh. Transport keeps the
+`X-Mesh-*` header names, which the transitional node releases also accept.
+Callers that build their own requests supply their own HTTP headers. Account IDs,
+key files and encrypted record formats are independent of protocol selection.
