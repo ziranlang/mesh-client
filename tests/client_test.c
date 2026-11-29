@@ -13,8 +13,9 @@ typedef struct FakeServer {
     bool reject_sync_once;
 } FakeServer;
 
-static bool digest(String body, Slice output)
+static bool digest(void *closure, String body, Slice output)
 {
+    (void)closure;
     assert(body.length > 100);
     assert(output.length >= 65);
     memset(output.data, 'b', 64);
@@ -22,8 +23,9 @@ static bool digest(String body, Slice output)
     return true;
 }
 
-static bool sign_message(void *context, String message, Slice output)
+static bool sign_message(void *closure, void *context, String message, Slice output)
 {
+    (void)closure;
     assert(context == (void *)0x1);
     assert(message.length > 100);
     assert(output.length >= 4841);
@@ -32,9 +34,10 @@ static bool sign_message(void *context, String message, Slice output)
     return true;
 }
 
-static bool send_request(void *context, HttpRequest request,
+static bool send_request(void *closure, void *context, HttpRequest request,
                          Slice output, int32_t *status)
 {
+    (void)closure;
     FakeServer *server = context;
     ++server->calls;
     assert(output.length >= 256);
@@ -73,9 +76,10 @@ static bool send_request(void *context, HttpRequest request,
     return true;
 }
 
-static bool send_bearer(void *context, HttpRequest request,
+static bool send_bearer(void *closure, void *context, HttpRequest request,
                         Slice output, int32_t *status)
 {
+    (void)closure;
     FakeServer *server = context;
     if (request.method.length == 3 &&
         memcmp(request.method.data, "GET", 3) == 0) {
@@ -130,9 +134,9 @@ int main(void)
     client.identity.public_key = StringLiteral("public-key");
     client.identity.client_id = StringLiteral("client-1");
     client.identity.signing_context = (void *)0x1;
-    client.digest = digest;
-    client.signer = sign_message;
-    client.send = send_request;
+    client.digest = (DigestBody){.call = digest};
+    client.signer = (SignMessage){.call = sign_message};
+    client.send = (SendRequest){.call = send_request};
     client.transport_context = &server;
     Session session = {0};
     AuthResult result = Login(client, &session);
@@ -154,7 +158,7 @@ int main(void)
 
     memset(&server, 0, sizeof server);
     client.server_url = StringLiteral("http://127.0.0.1:8080");
-    client.send = send_bearer;
+    client.send = (SendRequest){.call = send_bearer};
     session = (Session){0};
     char output[256];
     int32_t status = 0;

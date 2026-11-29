@@ -8,9 +8,10 @@ typedef struct FakeNode {
     int calls;
 } FakeNode;
 
-static bool send_request(void *context, HttpRequest request,
+static bool send_request(void *closure, void *context, HttpRequest request,
                          Slice output, int32_t *status)
 {
+    (void)closure;
     FakeNode *node = context;
     ++node->calls;
     assert(request.method.length == 4 && memcmp(request.method.data, "POST", 4) == 0);
@@ -51,7 +52,7 @@ int main(void)
     Client client = {0};
     client.server_url = StringLiteral("http://127.0.0.1:8080");
     client.app_id = StringLiteral("shovey");
-    client.send = send_request;
+    client.send = (SendRequest){.call = send_request};
     client.transport_context = &node;
     Session session = {0};
     strcpy((char *)session.token, "token");

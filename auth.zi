@@ -54,9 +54,9 @@ Session :: struct {
     registration: Registration
 }
 
-DigestBody :: #type (body: string, output: []u8) -> bool #c_call;
+DigestBody :: #type (body: string, output: []u8) -> bool;
 SignMessage :: #type (context: *void, message: string,
-    output: []u8) -> bool #c_call;
+    output: []u8) -> bool;
 
 ValidJson :: (json: string) -> bool {
     end := ValueEnd(json, 0, 0)

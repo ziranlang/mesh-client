@@ -11,16 +11,18 @@ typedef struct FakeServer {
     int nonces;
 } FakeServer;
 
-static bool digest(String body, Slice output)
+static bool digest(void *closure, String body, Slice output)
 {
+    (void)closure;
     assert(body.length > 0 && output.length >= 65);
     memset(output.data, 'f', 64);
     ((char *)output.data)[64] = 0;
     return true;
 }
 
-static bool account_sign(void *context, String message, Slice output)
+static bool account_sign(void *closure, void *context, String message, Slice output)
 {
+    (void)closure;
     FakeServer *server = context;
     ++server->account_signs;
     if (server->account_signs == 1) {
@@ -42,8 +44,9 @@ static bool account_sign(void *context, String message, Slice output)
     return true;
 }
 
-static bool device_sign(void *context, String message, Slice output)
+static bool device_sign(void *closure, void *context, String message, Slice output)
 {
+    (void)closure;
     FakeServer *server = context;
     ++server->device_signs;
     assert(server->device_signs <= 2);
@@ -54,8 +57,9 @@ static bool device_sign(void *context, String message, Slice output)
     return true;
 }
 
-static bool nonce(void *context, Slice output)
+static bool nonce(void *closure, void *context, Slice output)
 {
+    (void)closure;
     FakeServer *server = context;
     ++server->nonces;
     assert(server->nonces <= 5 && output.length >= 65);
@@ -64,9 +68,10 @@ static bool nonce(void *context, Slice output)
     return true;
 }
 
-static bool send_request(void *context, HttpRequest request,
+static bool send_request(void *closure, void *context, HttpRequest request,
                          Slice output, int32_t *status)
 {
+    (void)closure;
     FakeServer *server = context;
     ++server->stage;
     assert(request.url.length < 1024);
@@ -122,8 +127,9 @@ typedef struct HeaderPreparation {
 
 static String expected_body;
 
-static bool request_digest(String body, Slice output)
+static bool request_digest(void *closure, String body, Slice output)
 {
+    (void)closure;
     assert(body.length == expected_body.length);
     assert(body.length == 0 || memcmp(body.data, expected_body.data, body.length) == 0);
     assert(output.length >= 65);
@@ -132,8 +138,9 @@ static bool request_digest(String body, Slice output)
     return true;
 }
 
-static bool request_account_sign(void *context, String message, Slice output)
+static bool request_account_sign(void *closure, void *context, String message, Slice output)
 {
+    (void)closure;
     HeaderPreparation *prepared = context;
     assert(message.length < sizeof prepared->message);
     memcpy(prepared->message, message.data, message.length);
@@ -145,8 +152,9 @@ static bool request_account_sign(void *context, String message, Slice output)
     return true;
 }
 
-static bool request_device_sign(void *context, String message, Slice output)
+static bool request_device_sign(void *closure, void *context, String message, Slice output)
 {
+    (void)closure;
     HeaderPreparation *prepared = context;
     assert(message.length == strlen(prepared->message));
     assert(memcmp(message.data, prepared->message, message.length) == 0);
@@ -158,8 +166,9 @@ static bool request_device_sign(void *context, String message, Slice output)
     return true;
 }
 
-static bool request_nonce(void *context, Slice output)
+static bool request_nonce(void *closure, void *context, Slice output)
 {
+    (void)closure;
     (void)context;
     assert(output.length >= 65);
     memset(output.data, 'b', 64);
@@ -171,10 +180,10 @@ static void check_request_preparation(Client client, Device device)
 {
     HeaderPreparation prepared = {0};
     client.identity.signing_context = &prepared;
-    client.signer = request_account_sign;
-    client.digest = request_digest;
+    client.signer = (SignMessage){.call = request_account_sign};
+    client.digest = (DigestBody){.call = request_digest};
     device.signing_context = &prepared;
-    device.signer = request_device_sign;
+    device.signer = (SignMessage){.call = request_device_sign};
     Session session = {.server_time = 1700000000, .login_local_time = 1000};
     char output[8192], legacy[8192];
     Slice buffer = {.data = output, .length = sizeof output};
@@ -184,7 +193,7 @@ static void check_request_preparation(Client client, Device device)
         expected_body = i < 2 ? StringLiteral("") : StringView(binary, sizeof binary);
         String method = StringView(methods[i], strlen(methods[i]));
         String path = StringLiteral("/api/v1/blobs/photos/abcdef?part=1");
-        assert(MESH_SYNC_SYMBOL(PrepareRequestHeader)(client, &session, device, 1007, NULL, request_nonce,
+        assert(MESH_SYNC_SYMBOL(PrepareRequestHeader)(client, &session, device, 1007, NULL, (RandomNonce){.call = request_nonce},
             method, path, expected_body, buffer) == AuthResult_AUTH_OK);
         char expected[128];
         snprintf(expected, sizeof expected, "\n%s\n/api/v1/blobs/photos/abcdef?part=1\n", methods[i]);
@@ -194,10 +203,10 @@ static void check_request_preparation(Client client, Device device)
     }
 
     expected_body = StringLiteral("{\"protocol_version\":6}");
-    assert(MESH_SYNC_SYMBOL(PrepareSyncHeader)(client, &session, device, 1007, NULL, request_nonce,
+    assert(MESH_SYNC_SYMBOL(PrepareSyncHeader)(client, &session, device, 1007, NULL, (RandomNonce){.call = request_nonce},
         expected_body, buffer) == AuthResult_AUTH_OK);
     strcpy(legacy, output);
-    assert(MESH_SYNC_SYMBOL(PrepareRequestHeader)(client, &session, device, 1007, NULL, request_nonce,
+    assert(MESH_SYNC_SYMBOL(PrepareRequestHeader)(client, &session, device, 1007, NULL, (RandomNonce){.call = request_nonce},
         StringLiteral("POST"), StringLiteral("/api/v1/sync"), expected_body,
         buffer) == AuthResult_AUTH_OK);
     assert(strcmp(legacy, output) == 0);
@@ -206,20 +215,20 @@ static void check_request_preparation(Client client, Device device)
     memset(path, 'x', sizeof path - 1);
     path[0] = '/';
     path[sizeof path - 1] = 0;
-    assert(MESH_SYNC_SYMBOL(PrepareRequestHeader)(client, &session, device, 1007, NULL, request_nonce,
+    assert(MESH_SYNC_SYMBOL(PrepareRequestHeader)(client, &session, device, 1007, NULL, (RandomNonce){.call = request_nonce},
         StringLiteral("PUT"), StringView(path, sizeof path - 1), expected_body,
         buffer) == AuthResult_AUTH_OK);
 
     int signs = prepared.account_signs;
-    assert(MESH_SYNC_SYMBOL(PrepareRequestHeader)(client, &session, device, 1007, NULL, request_nonce,
+    assert(MESH_SYNC_SYMBOL(PrepareRequestHeader)(client, &session, device, 1007, NULL, (RandomNonce){.call = request_nonce},
         StringLiteral("PUT"), StringLiteral("/bad\npath"), expected_body,
         buffer) == AuthResult_AUTH_PAYLOAD_FAILED);
     assert(output[0] == 0 && prepared.account_signs == signs);
-    assert(MESH_SYNC_SYMBOL(PrepareRequestHeader)(client, NULL, device, 1007, NULL, request_nonce,
+    assert(MESH_SYNC_SYMBOL(PrepareRequestHeader)(client, NULL, device, 1007, NULL, (RandomNonce){.call = request_nonce},
         StringLiteral("PUT"), StringLiteral("/valid"), expected_body,
         buffer) == AuthResult_AUTH_PAYLOAD_FAILED);
     assert(output[0] == 0 && prepared.account_signs == signs);
-    assert(MESH_SYNC_SYMBOL(PrepareRequestHeader)(client, &session, device, 1007, NULL, NULL,
+    assert(MESH_SYNC_SYMBOL(PrepareRequestHeader)(client, &session, device, 1007, NULL, (RandomNonce){0},
         StringLiteral("PUT"), StringLiteral("/valid"), expected_body,
         buffer) == AuthResult_AUTH_PAYLOAD_FAILED);
 
@@ -244,7 +253,7 @@ static void check_request_preparation(Client client, Device device)
     assert(output[0] == 0 && prepared.account_signs == signs);
     output[0] = 'x';
     assert(MESH_SYNC_SYMBOL(PrepareDeviceRegistration)(client, &session, device, 1007,
-        NULL, NULL, buffer, (SignedProtocol)99) == AuthResult_AUTH_PAYLOAD_FAILED);
+        NULL, (RandomNonce){0}, buffer, (SignedProtocol)99) == AuthResult_AUTH_PAYLOAD_FAILED);
     assert(output[0] == 0 && prepared.account_signs == signs);
     SyncTransaction wrong = transaction;
     wrong.account_id = StringView(hex, 64);
@@ -268,7 +277,7 @@ static void check_request_preparation(Client client, Device device)
     assert(MESH_SYNC_SYMBOL(SignTransactionHeader)(client, device, transaction, StringLiteral("HEAD"),
         StringLiteral("/valid"), tiny, SignedProtocolMesh) == AuthResult_AUTH_PAYLOAD_FAILED);
     assert(output[0] == 0);
-    device.signer = NULL;
+    device.signer = (SignMessage){0};
     assert(MESH_SYNC_SYMBOL(SignTransactionHeader)(client, device, transaction, StringLiteral("HEAD"),
         StringLiteral("/valid"), buffer, SignedProtocolMesh) == AuthResult_AUTH_PAYLOAD_FAILED);
     assert(output[0] == 0);
@@ -289,20 +298,20 @@ int main(void)
     client.identity.public_key = StringLiteral("public-key");
     client.identity.client_id = StringLiteral("client-1");
     client.identity.signing_context = &server;
-    client.digest = digest;
-    client.signer = account_sign;
-    client.send = send_request;
+    client.digest = (DigestBody){.call = digest};
+    client.signer = (SignMessage){.call = account_sign};
+    client.send = (SendRequest){.call = send_request};
     client.transport_context = &server;
     Device device = {
         .key_id = StringView(device_key, 64),
         .public_key_hex = StringView(device_key, 64),
         .signing_context = &server,
-        .signer = device_sign,
+        .signer = (SignMessage){.call = device_sign},
     };
     Session session = {0};
     char response[256];
     int32_t status = 0;
-    AuthResult result = Sync(client, &session, device, 1000, &server, nonce,
+    AuthResult result = Sync(client, &session, device, 1000, &server, (RandomNonce){.call = nonce},
         StringLiteral("{\"protocol_version\":6}"),
         (Slice){.data = response, .length = sizeof response}, &status);
     assert(result == AuthResult_AUTH_OK);
@@ -310,7 +319,7 @@ int main(void)
     assert(server.account_signs == 3 && server.device_signs == 1);
     assert(server.nonces == 3);
     assert(strcmp(response, "{\"server_version\":7}") == 0);
-    result = Sync(client, &session, device, 1000, &server, nonce,
+    result = Sync(client, &session, device, 1000, &server, (RandomNonce){.call = nonce},
         StringLiteral("{\"protocol_version\":6}"),
         (Slice){.data = response, .length = sizeof response}, &status);
     assert(result == AuthResult_AUTH_OK && status == 200 && server.stage == 5);

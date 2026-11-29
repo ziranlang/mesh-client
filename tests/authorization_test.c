@@ -46,8 +46,9 @@ static const TelegramRequestCase telegram_cases[] = {
 
 static const TelegramRequestCase *expected_telegram_request;
 static char telegram_signed_message[2048];
-static int64_t current_time(void *context)
+static int64_t current_time(void *closure, void *context)
 {
+    (void)closure;
     (void)context;
     return clock_now;
 }
@@ -103,8 +104,9 @@ static void field(String document, const char *name, char *output, size_t size)
     assert(ReadStringText(document, start, bytes(output, size)) >= 0);
 }
 
-static bool sign_delegate(void *context, String message, Slice output)
+static bool sign_delegate(void *closure, void *context, String message, Slice output)
 {
+    (void)closure;
     (void)context;
     assert(message.length > 20);
     if (StringEqual(message, text(expected_session_message))) {
@@ -121,8 +123,15 @@ static bool sign_delegate(void *context, String message, Slice output)
     return true;
 }
 
-static bool random_id(void *context, Slice output)
+static bool sign_account(void *closure, void *context, String message, Slice output)
 {
+    (void)closure;
+    return SignAccountMessage(context, message, output);
+}
+
+static bool random_id(void *closure, void *context, Slice output)
+{
+    (void)closure;
     (void)context;
     assert(output.length >= 33);
     nonce_counter++;
@@ -250,8 +259,9 @@ static void cancel(void *context)
     cancels++;
 }
 
-static bool send(void *context, HttpRequest request, Slice output, int32_t *status)
+static bool send(void *closure, void *context, HttpRequest request, Slice output, int32_t *status)
 {
+    (void)closure;
     if (!start(context, request, output)) {
         return false;
     }
@@ -313,7 +323,7 @@ static void configure(String document)
         .signing_key = text((char *)original.signing_key),
         .encryption_key = text((char *)original.encryption_key),
         .scopes = bytes(wanted, 1), .grant = &verified,
-        .signer = sign_delegate, .random = random_id, .send = send, .clock = current_time,
+        .signer = (SignMessage){.call = sign_delegate}, .random = (RandomID){.call = random_id}, .send = (SendRequest){.call = send}, .clock = (CurrentTime){.call = current_time},
         .bot_id = original.bot_id, .telegram_id = original.telegram_id,
     };
 }
@@ -660,7 +670,7 @@ static void check_advancing_clock(void)
     assert(MESH_DELEGATED_SYMBOL(RenewDelegateSession)(client, &session, 1791400000,
         bytes(output, sizeof output)) == AuthResult_AUTH_PAYLOAD_FAILED);
     DelegateClient no_clock = client;
-    no_clock.clock = NULL;
+    no_clock.clock = (CurrentTime){0};
     assert(!MESH_DELEGATED_SYMBOL(DelegateClientValid)(no_clock));
     assert(MESH_DELEGATED_SYMBOL(RenewDelegateSession)(no_clock, &session, 1791400000,
         bytes(output, sizeof output)) == AuthResult_AUTH_PAYLOAD_FAILED);
@@ -777,7 +787,7 @@ static void check_telegram_binding(String document)
     assert(strcmp(extended_message + strlen(message), "telegram-stars-purchases\n") == 0);
     assert(!MESH_AUTHORIZATION_SYMBOL(VerifyGrantSignature)(grant, text((char *)owner.public_key_hex), clock_now));
     Client approval = {.app_id = grant.app_id, .identity = {.account_id = grant.account_id, .signing_context = &owner},
-        .signer = SignAccountMessage};
+        .signer = (SignMessage){.call = sign_account}};
     assert(MESH_AUTHORIZATION_OWNER_SYMBOL(PrepareGrantApproval)(approval, grant, bytes(grant_json, sizeof grant_json)) == AuthResult_AUTH_OK);
     assert(strstr(grant_json, "\"telegram_stars\":true"));
     count = snprintf(telegram_answer, sizeof telegram_answer,

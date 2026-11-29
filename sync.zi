@@ -11,7 +11,7 @@
 #import "c_string"
 #import "json_scan"
 
-RandomNonce :: #type (context: *void, output: []u8) -> bool #c_call;
+RandomNonce :: #type (context: *void, output: []u8) -> bool;
 
 Device :: struct {
     key_id: string

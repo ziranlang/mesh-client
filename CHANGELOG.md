@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Use native Ziran procedures for protocol callbacks. Go callers use native
+  function values; the C test hosts supply the generated procedure context.
+
 - Let callers of low-level login, device-registration and transaction preparation
   explicitly select the node's released Daochi signed-message protocol through
   `SignedProtocol`. The default remains Mesh. Message and transaction-header

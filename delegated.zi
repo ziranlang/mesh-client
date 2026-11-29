@@ -9,8 +9,8 @@
 #import "text_buffer"
 #import "json_scan"
 
-CurrentTime :: #type (context: *void) -> s64 #c_call;
-RandomID :: #type (context: *void, output: []u8) -> bool #c_call;
+CurrentTime :: #type (context: *void) -> s64;
+RandomID :: #type (context: *void, output: []u8) -> bool;
 DelegateClient :: struct {
     server_url: string
     account_id: string

@@ -4,8 +4,9 @@
 #include <stdio.h>
 #include <string.h>
 
-static bool digest(String body, Slice output)
+static bool digest(void *closure, String body, Slice output)
 {
+    (void)closure;
     const char *prefix = "{\"user_id_hash\":\"";
     assert(body.length > strlen(prefix));
     assert(memcmp(body.data, prefix, strlen(prefix)) == 0);
@@ -15,8 +16,9 @@ static bool digest(String body, Slice output)
     return true;
 }
 
-static bool sign_message(void *context, String message, Slice output)
+static bool sign_message(void *closure, void *context, String message, Slice output)
 {
+    (void)closure;
     assert(context == (void *)0x1);
     const char prefix[] = "mesh-sync-v1\nPOST\n/api/v1/sync/login\n";
     size_t head = sizeof prefix - 1;
@@ -53,19 +55,19 @@ int main(void)
     snprintf(challenge, sizeof challenge, "{\"nonce\":\"%064d\"}", 0);
     memset(challenge + 10, 'c', 64);
     AuthResult result = PrepareLogin(identity,
-        StringView(challenge, strlen(challenge)), digest, sign_message,
+        StringView(challenge, strlen(challenge)), (DigestBody){.call = digest}, (SignMessage){.call = sign_message},
         body_buffer, signature_buffer, SignedProtocolMesh);
     assert(result == AuthResult_AUTH_OK);
     assert(strstr(body, "\"client_id\":\"client-1\"") != NULL);
     assert(strlen(signature) == 4840);
 
     result = PrepareLogin(identity, StringLiteral("{\"nonce\":\"short\"}"),
-        digest, sign_message, body_buffer, signature_buffer, SignedProtocolMesh);
+        (DigestBody){.call = digest}, (SignMessage){.call = sign_message}, body_buffer, signature_buffer, SignedProtocolMesh);
     assert(result == AuthResult_AUTH_CHALLENGE_FAILED);
     assert(body[0] == 0 && signature[0] == 0);
 
     body[0] = signature[0] = 'x';
-    result = PrepareLogin(identity, StringLiteral("{}"), NULL, NULL,
+    result = PrepareLogin(identity, StringLiteral("{}"), (DigestBody){0}, (SignMessage){0},
         body_buffer, signature_buffer, (SignedProtocol)99);
     assert(result == AuthResult_AUTH_PAYLOAD_FAILED);
     assert(body[0] == 0 && signature[0] == 0);

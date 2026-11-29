@@ -9,9 +9,10 @@ typedef struct FakeReceiver {
     const char *body;
 } FakeReceiver;
 
-static bool receive_event(void *context, String url, String token,
+static bool receive_event(void *closure, void *context, String url, String token,
                           Slice output, int32_t *status)
 {
+    (void)closure;
     FakeReceiver *receiver = context;
     ++receiver->calls;
     assert(url.length == strlen("wss://api.example.org/api/v1/sync/ws"));
@@ -55,7 +56,7 @@ int main(void)
     session.expires_at_local = 2000;
     FakeReceiver receiver = {.body = body};
     assert(WaitForEvent(client, &session, 1000, &receiver,
-        receive_event, &event) == AuthResult_AUTH_OK);
+        (ReceiveEvent){.call = receive_event}, &event) == AuthResult_AUTH_OK);
     assert(receiver.calls == 1);
     assert(event.kind == EventKind_EVENT_CHANGED && event.server_version == 7);
     puts("Mesh Ziran remote events passed");

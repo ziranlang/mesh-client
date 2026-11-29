@@ -11,9 +11,10 @@ typedef struct FakeServer {
     const char *body;
 } FakeServer;
 
-static bool send_request(void *context, HttpRequest request,
+static bool send_request(void *closure, void *context, HttpRequest request,
                          Slice output, int32_t *status)
 {
+    (void)closure;
     FakeServer *server = context;
     ++server->calls;
     assert(request.method.length == strlen(server->method));
@@ -76,7 +77,7 @@ int main(void)
     client.app_id = StringLiteral("inbe");
     client.identity.account_id = StringView(account, 64);
     client.identity.client_id = StringLiteral("client-1");
-    client.send = send_request;
+    client.send = (SendRequest){.call = send_request};
     client.transport_context = &server;
     Session session = {0};
     strcpy((char *)session.token, "token");

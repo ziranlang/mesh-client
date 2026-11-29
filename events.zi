@@ -19,7 +19,7 @@ RemoteEvent :: struct {
 }
 
 ReceiveEvent :: #type (context: *void, url: string, token: string,
-    output: []u8, status: *s32) -> bool #c_call;
+    output: []u8, status: *s32) -> bool;
 
 #scope_export
 #program_export

@@ -9,16 +9,18 @@ typedef struct FakeServer {
     int delete_status;
 } FakeServer;
 
-static bool digest(String body, Slice output)
+static bool digest(void *closure, String body, Slice output)
 {
+    (void)closure;
     assert(body.length > 100 && output.length >= 65);
     memset(output.data, 'f', 64);
     ((char *)output.data)[64] = 0;
     return true;
 }
 
-static bool signer(void *context, String message, Slice output)
+static bool signer(void *closure, void *context, String message, Slice output)
 {
+    (void)closure;
     assert(context == (void *)0x1);
     const char prefix[] = "mesh-sync-v1\nPOST\n/api/v1/account/delete\n";
     assert(message.length == sizeof prefix - 1 + 64 + 1 + 64 + 1);
@@ -30,9 +32,10 @@ static bool signer(void *context, String message, Slice output)
     return true;
 }
 
-static bool send_request(void *context, HttpRequest request,
+static bool send_request(void *closure, void *context, HttpRequest request,
                          Slice output, int32_t *status)
 {
+    (void)closure;
     FakeServer *server = context;
     ++server->requests;
     if (server->requests == 1) {
@@ -64,9 +67,9 @@ int main(void)
     client.identity.account_id = StringView(account, 64);
     client.identity.public_key = StringLiteral("public-key");
     client.identity.signing_context = (void *)0x1;
-    client.digest = digest;
-    client.signer = signer;
-    client.send = send_request;
+    client.digest = (DigestBody){.call = digest};
+    client.signer = (SignMessage){.call = signer};
+    client.send = (SendRequest){.call = send_request};
     client.transport_context = &server;
     assert(DeleteAccount(client) == AuthResult_AUTH_OK);
     assert(server.requests == 2);
