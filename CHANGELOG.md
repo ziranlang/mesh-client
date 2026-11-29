@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Release verification keeps message buffers in native Ziran vectors on C and
+  Go, avoiding a C free of Go-owned memory.
+
 - Let clients select the released Daochi signatures for login and sync with
   `Client.signed_protocol`. The default remains Mesh and the selected protocol
   applies through device registration and request retries.

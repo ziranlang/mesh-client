@@ -14,9 +14,6 @@
 #import "text"
 #import "mesh_client/crypto"
 
-release_c :: #system_library "c";
-ReleaseFree :: (data: *u8) #foreign release_c "free";
-
 MESH_RELEASE_ARTIFACTS :: 2
 MESH_RELEASE_DEPENDENCIES :: 16
 MESH_RELEASE_JSON_LIMIT :: 65536
@@ -238,7 +235,7 @@ MeshParseRelease :: (json: string, public_hex: string, maximum_size: s64,
         entry.size = size
         BuilderPrint(*message, "%\n%\n%\n%\n", id, dependency_version, hash, size)
     }
-    text := BuilderFinish(message)
+    text := TextFromBytes(message[:])
     descriptor := cast(*TextDescriptor)(*text)
     public_key: [32]u8
     signature_bytes: [64]u8
@@ -250,12 +247,12 @@ MeshParseRelease :: (json: string, public_hex: string, maximum_size: s64,
         // 1-year legacy fallback: replace leading "mesh-zib-release-v2" (19 bytes) with "daochi-zib-release-v2".
         legacy: Vec(u8)
         BuilderPrint(*legacy, "daochi-zib-release-v2%", text[19:text.count])
-        legacy_text := BuilderFinish(legacy)
+        legacy_text := TextFromBytes(legacy[:])
         legacy_desc := cast(*TextDescriptor)(*legacy_text)
         verified = verify(*signature_bytes[0], *public_key[0], legacy_desc.data, cast(usize)legacy_text.count)
-        ReleaseFree(legacy_desc.data)
+        VecFree(legacy)
     }
-    ReleaseFree(descriptor.data)
+    VecFree(message)
     if !verified {
         return MeshRelease.{}
     }
