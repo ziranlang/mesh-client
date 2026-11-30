@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Lock Ziran `101b3d2f` so portable bundles built from this package's lock
+  run under the same compiler as downstream applications.
+
 - Release verification keeps message buffers in native Ziran vectors on C and
   Go, avoiding a C free of Go-owned memory.
 
