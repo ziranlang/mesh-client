@@ -2,11 +2,11 @@
   "format": 1,
   "packages": [
     {
-      "commit": "aeaac6eeb1ac84c1bc4439d9aae5267ef9832ef0",
+      "commit": "3ad27a398f00c7066585aca4c5d2f210991f119b",
       "dependencies": {},
-      "id": "src_github_com_open_quantum_safe_liboqs_aeaac6eeb1ac",
+      "id": "src_github_com_open_quantum_safe_liboqs_3ad27a398f00",
       "name": "liboqs",
-      "ref": "main",
+      "ref": "3ad27a398f00c7066585aca4c5d2f210991f119b",
       "source": true,
       "url": "https://github.com/open-quantum-safe/liboqs.git"
     },
@@ -19,18 +19,18 @@
       "url": "https://git.waozi.xyz/ziranlang/crypto.git"
     },
     {
-      "commit": "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3",
-      "dependencies": {"liboqs": "src_github_com_open_quantum_safe_liboqs_aeaac6eeb1ac"},
-      "dependency_refs": {"liboqs": "main"},
-      "id": "waozi_xyz_ziranlang_oqs_22d2ddbdc236",
+      "commit": "1b46c469a469ad0f4f331e0de11c4524f44526ef",
+      "dependencies": {"liboqs": "src_github_com_open_quantum_safe_liboqs_3ad27a398f00"},
+      "dependency_refs": {"liboqs": "3ad27a398f00c7066585aca4c5d2f210991f119b"},
+      "id": "waozi_xyz_ziranlang_oqs_1b46c469a469",
       "name": "Oqs",
-      "ref": "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3",
+      "ref": "1b46c469a469ad0f4f331e0de11c4524f44526ef",
       "url": "https://git.waozi.xyz/ziranlang/oqs.git"
     }
   ],
   "root": {
-    "dependencies": {"crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "oqs": "waozi_xyz_ziranlang_oqs_22d2ddbdc236"},
-    "dependency_refs": {"crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "oqs": "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3"},
+    "dependencies": {"crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "oqs": "waozi_xyz_ziranlang_oqs_1b46c469a469"},
+    "dependency_refs": {"crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "oqs": "1b46c469a469ad0f4f331e0de11c4524f44526ef"},
     "name": "mesh_client"
   },
   "toolchain": {

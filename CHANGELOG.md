@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Update the Oqs dependency to `1b46c469` with its liboqs edge resolved at
+  `3ad27a39` so locked builds and CI use the verified post-quantum sources.
+
 - Lock Ziran `101b3d2f` so portable bundles built from this package's lock
   run under the same compiler as downstream applications.
 
