@@ -1,5 +1,16 @@
 # Mesh login
 
+This directory is the canonical checkout of the independent
+[Mesh module repository](https://git.waozi.xyz/ziran/mesh-module), pinned by
+Ziran as a Git submodule. It contains the portable client/protocol port; full
+Mesh parity is still in progress. The existing Mesh server has its own
+repository and is not replaced by this client code.
+
+The module imports shared byte, text, JSON and cryptographic contracts from
+neighboring SDK modules. Host HTTP, signing and Argon2id providers remain
+explicit optional dependencies. Source imports and build paths are unchanged
+by the repository boundary. Build consumers use the enclosing Ziran SDK.
+
 This optional module implements the current Mesh challenge/login exchange. It
 does not import a UI, select an account, store keys or start background work.
 Entity and other applications can use the same protocol without depending on
