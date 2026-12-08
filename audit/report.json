@@ -1,0 +1,136 @@
+{
+  "format": 1,
+  "module": "mesh",
+  "audit_kind": "source-review",
+  "reviewer": "Codex-assisted internal review",
+  "reviewed_at": "2026-12-08",
+  "source_commit": "2b7e1e393533f19f3868d7cb8eb53a1644e085e4",
+  "source_files": {
+    "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
+    "account.ts": "4fc113139d2f27c50ae710ba465fb83d147d634dfe579e4c9ec2f3a1f5f1c5b7",
+    "auth.ts": "4accac8e6090335fe57b0d0ae7107d62064ed7f39381ef8bc2c909e18c8581bd",
+    "authorization.ts": "7512720fda9bb6ff5eb363aa9e20fa6eb7b49f68628a7697db50f6e805abe70a",
+    "backup-operation.ts": "7de5d63a6d4f97f355f711cfe3c9e24a0ef220e08129b61173a02ec7a0d45c20",
+    "backup.ts": "1e957c7cb5a0a6f104242abf19efa64d82b73aa75b7017c7f8ed2b3b3f976973",
+    "device.ts": "f34fe8fa855a96f97b0ef1b44ee919e039a493dde2f6fe6070ac1cd0070c169d",
+    "entity.ts": "b0d1503c8757e00439ef0ac8f0459883635333cf0e73365f32e21b4c0e1faab1",
+    "envelope.ts": "ed73984e7996d8599ea2f5e4099d758a6407eb4a80bd7876daa93eeb77cd5987",
+    "events.ts": "c2d54cd872d6fcc760e4e9c69452b1afa1785bff8dce8f3130a0c4f1b70dbaa1",
+    "http.ts": "84ccc9449b9ad45b0eb930dbeda4357f8eca327cae7fd0fd9987be727330d118",
+    "keys.ts": "d9fbec5b54aed03362a67c004dde7da9250dc55df282582a5d6214c5bac9bcb0",
+    "login.ts": "e862df372493315b825069219bd33474e5066899c3c0166fbdebf013524ac601",
+    "oqs.ts": "8a155af242fbf99ecb8948774985461851319e6cca0b9e986da83dce13cea610",
+    "origin.c": "c8c77117af4f909126723addfd6b6845a7e7efd6889ef2b517e95bec6e8ebf91",
+    "origin.ts": "339f96320fe9dc305c4ec19c204b9c55e5ce73ed666f8df7082cc912faa4e994",
+    "passphrase.ts": "7d461dfa527bf5fdc91059179a5277e898aebdfdb59ad5eea464c5518214fd0a",
+    "record.ts": "9270637ac2a0dc14038171c83c1a313a4b146149bf47242295a4d4a2ed889ebe",
+    "records-http.ts": "964632e518e8b9cc7c0ab13cb569a7991d27cae8e97512cbb935c800d11e665b",
+    "records.ts": "c0ccd612508b211075965e61b920ca1e715f085edfaab212b257f0300843694f",
+    "recovery.ts": "29ec54258ce6532f9c925da3add52d3d30041863b1fee9b293071ac169fd8490",
+    "release.ts": "b1b49cba6d3255be5eec2a74fe31b380f67b3facfcce6821e41fda6884cbe364",
+    "rewards-http.ts": "959f06d3267c496e1939164e2837e14fc7bee9f8529a00f6dfcbbd6149af67c5",
+    "rewards.ts": "bdd0e88eacd9342fbd36ce0c06a1e91a3fa4ed0c0322d092c2cf2452b882b493",
+    "seed.ts": "e1349172208e9df5753077ad21b605c4c4f4400f6e810a450dfb1cc4b241f827",
+    "service.json": "b191dc6c233bfbaa181146834a7419ef60250aa76651683fde08b3436badb1fa",
+    "session.ts": "86431d5de7ed05966881faaaa6d40ffb4b625bd8984cd77776758cf378b83e6f",
+    "social-http.ts": "78277db363b7c2c7af8313e06d7d31b13e4450578bda5467ca01e5868e97904a",
+    "social.ts": "c168da476c9dabf6a4d901843a74c6e6be233d72c901e3bd03a901465639d765",
+    "storage.ts": "e2f9e0fc0d676cc10aae31bc897c4706368e2d461d43553af8a36bb0a40a12b4",
+    "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
+    "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
+    "url.ts": "2f9cb13e20ece2396e9b84237ded5705d67219290020535cbec8894812e09a9a",
+    "zx-package.json": "8b4082d56586fb0125faac7ecadeb82f7715bef1a2ff32d65109273238813986"
+  },
+  "status": "reviewed-with-findings",
+  "findings": [
+    {
+      "id": "MESH-1",
+      "severity": "medium",
+      "status": "fixed",
+      "title": "Invalid exported KEM buffers were not validated and wiped consistently",
+      "files": [
+        "envelope.ts"
+      ],
+      "evidence": "Key and shared-secret inputs now require exact lengths and integer byte values. Malformed provider key or shared-secret arrays are overwritten before returning.",
+      "recommendation": "Keep low-level provider ownership and buffer validation explicit."
+    },
+    {
+      "id": "MESH-2",
+      "severity": "medium",
+      "status": "open",
+      "title": "Collection-key decryption does not establish owner authorization",
+      "files": [
+        "authorization.ts",
+        "envelope.ts",
+        "oqs.ts"
+      ],
+      "evidence": "The envelope independently authenticates bound grant attributes. The owner signature and rights are checked through separate grant operations supplied by the caller.",
+      "recommendation": "Require the verified owner grant and current scope before applying a decrypted key."
+    },
+    {
+      "id": "MESH-3",
+      "severity": "low",
+      "status": "open",
+      "title": "The released v1 record key ID is routing metadata",
+      "files": [
+        "record.ts"
+      ],
+      "evidence": "The v1 AEAD binds canonical record metadata. The specified v1 metadata omits key ID, while MRV2 authenticates it alongside the schema.",
+      "recommendation": "Use an authoritative key mapping for v1 reads and prefer MRV2 for new records where peers support it."
+    },
+    {
+      "id": "MESH-4",
+      "severity": "medium",
+      "status": "open",
+      "title": "URL composition and credential origin have distinct input policies",
+      "files": [
+        "origin.c",
+        "origin.ts",
+        "url.ts",
+        "login.ts",
+        "records.ts"
+      ],
+      "evidence": "The released URL composition rules allow printable ASCII HTTPS bases with paths and private IPv4 HTTP bases. Credential operations use the stricter nodeOrigin check, which restricts HTTP to loopback and rejects user information, paths and query delimiters.",
+      "recommendation": "Keep credential requests on the strict origin boundary and select routes from application-owned values."
+    }
+  ],
+  "limitations": [
+    "Internal source review and scoped runtime checks. A deployed Mesh service, OS key storage, TLS configuration, application scope enforcement and the full ZX runtime were outside this review.",
+    "Callers own nonce uniqueness, authorization state, returned plaintext and durable key storage. Overwriting owned byte arrays does not prove process-wide erasure."
+  ],
+  "quantum": {
+    "classification": "mixed-post-quantum-and-classical",
+    "algorithms": [
+      "ML-KEM-768",
+      "ML-DSA-44",
+      "Ed25519",
+      "ChaCha20-Poly1305",
+      "XChaCha20-Poly1305",
+      "HKDF-SHA-256",
+      "Argon2id"
+    ],
+    "notes": "Account signatures and collection delivery include algorithms covered by FIPS 203 and 204. Classical device signatures and transport trust remain. This review does not establish system-wide post-quantum security or cryptographic module validation."
+  },
+  "references": [
+    {
+      "title": "NIST FIPS 203",
+      "url": "https://csrc.nist.gov/pubs/fips/203/final",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "NIST FIPS 204",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "NIST IR 8547",
+      "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "RFC 9106 Argon2 Memory-Hard Function",
+      "url": "https://www.rfc-editor.org/rfc/rfc9106",
+      "accessed_at": "2026-12-08"
+    }
+  ]
+}
