@@ -5,8 +5,8 @@ sources and their exact SHA-256 digests. The review covers the local
 Mesh contract, including protocol parsers, key handling and provider
 interfaces. It does not cover a deployed Mesh server or device storage.
 
-Account challenge preparation binds the account, client ID, server time,
-challenge material and body digest in the released signing message.
+Account challenge preparation binds the account and client ID through the
+request body digest, alongside the server nonce in the signing message.
 `login.ts` captures the selected origin and identity and returns that
 scope with the login result. Record requests use the scoped session and
 sign device data through an Ed25519 key. Device signatures and the
