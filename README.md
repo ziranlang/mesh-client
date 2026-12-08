@@ -99,6 +99,9 @@ metadata, nonce and decoding-capacity contracts.
 `account-http.ts` binds the optional HTTP provider. See [account operations](account.md)
 for action mappings, scope checks and cancellation.
 
+`seed.ts` implements all four released master-seed key derivations with portable
+HKDF-SHA-256. See [master-seed key separation](seed.md) for exact labels and bounds.
+
 Applications still supply durable key/storage providers, account selection and
 record merge rules. Resumable paging and the remaining Mesh client surfaces are
 still being ported.
