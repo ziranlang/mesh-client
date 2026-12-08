@@ -95,6 +95,10 @@ explicit host provenance and scope checks. See [device and session storage](devi
 formats with portable XChaCha20-Poly1305. See [encrypted records](record.md) for
 metadata, nonce and decoding-capacity contracts.
 
+`account.ts` supplies signed account deletion and all five two-factor operations.
+`account-http.ts` binds the optional HTTP provider. See [account operations](account.md)
+for action mappings, scope checks and cancellation.
+
 Applications still supply durable key/storage providers, account selection and
 record merge rules. Resumable paging and the remaining Mesh client surfaces are
 still being ported.
