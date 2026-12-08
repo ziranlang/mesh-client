@@ -106,8 +106,32 @@ HKDF-SHA-256. See [master-seed key separation](seed.md) for exact labels and bou
 formats, including metadata validation and collection/nonce/envelope helpers.
 See [Entity v1 data](entity.md) for the content-hash and capacity contracts.
 
+`sync.ts` adds the original resumable page state, page request/acceptance rules,
+registration caching and explicitly polled single-shot or paged synchronization.
+`sync-http.ts` binds the optional HTTP provider. See [synchronization](sync.md).
+
+`social.ts` supplies the seven original profile/alias/social requests and their
+polled bearer lifetimes. `rewards.ts` supplies claim validation, request bodies,
+response parsing and the reward operation. Their optional HTTP adapters are
+`social-http.ts` and `rewards-http.ts`. See [social requests](social.md) and
+[reward claims](rewards.md).
+
+`events.ts` validates WebSocket URLs and remote events, with the original
+session renewal and two-attempt receive lifetime through injected callbacks.
+`release.ts` validates signed release descriptors and canonical signed messages.
+See [remote events](events.md) and [signed releases](release.md).
+
+`authorization.ts` ports owner-signed grants, registration authorization,
+rendezvous claiming and challenge headers. `envelope.ts` seals collection keys
+with ML-KEM-768 and ChaCha20-Poly1305. See [authorization](authorization.md) and
+[collection-key envelopes](envelope.md) for the released wire contracts.
+
+`oqs.ts` explicitly connects these protocols to the [liboqs module](../oqs/README.md):
+`mlKem768Provider()` supplies the envelope provider, `envelopeNonce()` supplies a
+fresh nonce, and `verifyGrant()` checks ML-DSA-44 owner signatures. Native and
+Android use liboqs; the browser provider uses the pinned interoperable Noble
+implementation. The adapter chooses no account or persistent key store.
+
 Applications still supply durable key/storage providers, account selection and
-record merge rules. Resumable paging and the remaining Mesh client surfaces are
-still being ported.
-Importing the pure protocol modules
-does not bind an HTTP service; importing `http.ts` does.
+record merge rules. End-to-end application integration remains in progress. Importing pure protocol modules binds no
+HTTP service; importing an `*-http.ts` adapter or `http.ts` does.

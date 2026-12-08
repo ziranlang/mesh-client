@@ -60,7 +60,10 @@ transaction id and nonce, the SHA-256 body digest, a 300-second expiry from
 server-adjusted time, the ML-DSA-44 account signature and the Ed25519 device
 signature. Bodies pass through unchanged and responses stay bounded to the
 original request budget (5 MiB, 30 s; device registration replies 2,047
-bytes).
+bytes). The caller may lower the sync reply budget with `maxBytes`
+(whole bytes from 1 to 5,242,880, default 5,242,880); it is validated as
+payload before any byte is sent, and registration replies keep their
+2,047-byte bound.
 
 Errors preserve the Mesh client result numbers: 1 invalid origin, 2 invalid
 identity or foreign session, 3 invalid payload, 5 signing or randomness
@@ -75,3 +78,4 @@ operation had skipped registration through a cached hint. Other transport
 failures end the operation with their original HTTP-module error. Successful
 requests correspond to result 0 and report the response body with the scope
 snapshot; nothing is applied to application state implicitly.
+
