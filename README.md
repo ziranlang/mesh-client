@@ -87,7 +87,15 @@ with injected transport, ML-DSA-44 account signing and Ed25519 device signing.
 `records-http.ts` binds the optional HTTP provider. See [record requests](records.md)
 for wire limits, registration hints, cancellation and explicit recovery steps.
 
-Applications still supply key storage, account selection, persistent sessions and
+`device.ts` provisions and validates the original Ed25519 device identity.
+`storage.ts` provides the original bearer and registration-hint codecs with
+explicit host provenance and scope checks. See [device and session storage](device-storage.md).
+
+`record.ts` seals and opens the released v1 JSON and v2 MRV2 encrypted record
+formats with portable XChaCha20-Poly1305. See [encrypted records](record.md) for
+metadata, nonce and decoding-capacity contracts.
+
+Applications still supply durable key/storage providers, account selection and
 record merge rules. Resumable paging and the remaining Mesh client surfaces are
 still being ported.
 Importing the pure protocol modules
