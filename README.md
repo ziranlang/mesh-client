@@ -1,4 +1,4 @@
-# Mesh login
+# Mesh client
 
 This directory is the canonical checkout of the independent
 [Mesh module repository](https://git.waozi.xyz/ziran/mesh-module), pinned by
@@ -82,7 +82,13 @@ exact derivation parameters, authenticated format and recovery contract.
 `backup-operation.ts` adds explicitly polled, cancellable preparation/opening with
 a supplied KDF and random source; importing it binds no host service.
 
-Applications still need key storage, account creation/recovery screens, account
-switching, signed record requests and persistent sessions.
+`records.ts` implements signed device registration and bearer record transactions
+with injected transport, ML-DSA-44 account signing and Ed25519 device signing.
+`records-http.ts` binds the optional HTTP provider. See [record requests](records.md)
+for wire limits, registration hints, cancellation and explicit recovery steps.
+
+Applications still supply key storage, account selection, persistent sessions and
+record merge rules. Resumable paging and the remaining Mesh client surfaces are
+still being ported.
 Importing the pure protocol modules
 does not bind an HTTP service; importing `http.ts` does.
