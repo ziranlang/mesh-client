@@ -102,6 +102,10 @@ for action mappings, scope checks and cancellation.
 `seed.ts` implements all four released master-seed key derivations with portable
 HKDF-SHA-256. See [master-seed key separation](seed.md) for exact labels and bounds.
 
+`entity.ts` ports the legacy Entity record/blob/chunk keys and encrypted wire
+formats, including metadata validation and collection/nonce/envelope helpers.
+See [Entity v1 data](entity.md) for the content-hash and capacity contracts.
+
 Applications still supply durable key/storage providers, account selection and
 record merge rules. Resumable paging and the remaining Mesh client surfaces are
 still being ported.
