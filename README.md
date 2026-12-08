@@ -24,6 +24,15 @@ key and signature encodings and emits the current `X-Mesh-*` headers. The signer
 must belong to the supplied identity and return `undefined` on failure. This
 protocol code does not generate or verify ML-DSA signatures.
 
+`origin.c` implements the Entity origin check used by `origin.ts` and ports
+the four URL operations from the original Mesh client's `url.zi`. Linux,
+Android and browser WebAssembly compile this same C source through
+`service.json`. `url.ts` exposes the original base URL and path composition
+contract, which accepts HTTP on private IPv4 networks and permits paths in
+the base. Authentication and account operations use the stricter
+`nodeOrigin` policy. URL composition accepts the caller's route and should
+only be used with routes chosen by the application.
+
 `keys.ts` supplies account creation and the current `account-key-v1` plaintext
 key-file codec. Account IDs are SHA-256 of the decoded public-key bytes. Reading
 checks the ID, derives the public key from the private key and verifies a signed
@@ -133,5 +142,6 @@ Android use liboqs; the browser provider uses the pinned interoperable Noble
 implementation. The adapter chooses no account or persistent key store.
 
 Applications still supply durable key/storage providers, account selection and
-record merge rules. End-to-end application integration remains in progress. Importing pure protocol modules binds no
-HTTP service; importing an `*-http.ts` adapter or `http.ts` does.
+record merge rules. End-to-end application integration remains in progress.
+Importing an `*-http.ts` adapter or `http.ts` binds the HTTP service. The URL
+core has no networking capability.

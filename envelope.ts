@@ -5,6 +5,7 @@
 // daochi-* protocol constants below are released bytes; keep them unchanged.
 // Importing this module binds no host: the ML-KEM-768 provider and the nonce
 // random source are injected.
+import { validBytes } from "../bytes/array";
 import { decodeHex, encodeHex, isHex } from "../bytes/hex";
 import { open as aeadOpen, seal as aeadSeal } from "../crypto/chacha20-poly1305";
 import { digestSha256 } from "../crypto/sha256";
@@ -47,16 +48,21 @@ function wipe(bytes: number[]): void {
     bytes[i] = 0;
   }
 }
-// The original CreateEncryptionKeys: the secret is cleansed on every failure.
+// Clear the supplied key material when the provider rejects generation.
 export function createEncryptionKeys(
   kem: MlKem768Provider
 ): EncryptionKeys | undefined {
   const keys = kem.keygen();
+  if (keys === undefined) {
+    return undefined;
+  }
   if (
-    keys === undefined ||
     keys.public_key.length !== 1184 ||
-    keys.secret_key.length !== 2400
+    keys.secret_key.length !== 2400 ||
+    !validBytes(keys.public_key) ||
+    !validBytes(keys.secret_key)
   ) {
+    clearEncryptionKeys(keys);
     return undefined;
   }
   return { public_key: keys.public_key, secret_key: keys.secret_key };
@@ -181,7 +187,7 @@ export function sealCollectionKey(
   kem: MlKem768Provider,
   random: () => number[] | undefined
 ): string | undefined {
-  if (collection_key.length !== 32) {
+  if (collection_key.length !== 32 || !validBytes(collection_key)) {
     return undefined;
   }
   const aad = buildEnvelopeAAD(grant, scope);
@@ -193,15 +199,20 @@ export function sealCollectionKey(
     return undefined;
   }
   const encapsulated = kem.encapsulate(public_key);
+  if (encapsulated === undefined) {
+    return undefined;
+  }
   if (
-    encapsulated === undefined ||
     encapsulated.ciphertext.length !== 1088 ||
-    encapsulated.shared_secret.length !== 32
+    encapsulated.shared_secret.length !== 32 ||
+    !validBytes(encapsulated.ciphertext) ||
+    !validBytes(encapsulated.shared_secret)
   ) {
+    wipe(encapsulated.shared_secret);
     return undefined;
   }
   const nonce = random();
-  if (nonce === undefined || nonce.length !== 12) {
+  if (nonce === undefined || nonce.length !== 12 || !validBytes(nonce)) {
     wipe(encapsulated.shared_secret);
     return undefined;
   }
@@ -226,7 +237,8 @@ export function sealCollectionKey(
   );
 }
 // The original OpenCollectionKey: the caller's own key pair must match the
-// grant recipient, the envelope JSON is strict, and every failure wipes state.
+// grant recipient. The envelope JSON is strict and the ephemeral shared secret
+// is overwritten before returning.
 export function openCollectionKey(
   grant: Grant,
   scope: GrantScope,
@@ -236,7 +248,13 @@ export function openCollectionKey(
   if (!wholeJson(scope.key_envelope)) {
     return undefined;
   }
-  if (encryptionPublicHex(keys) !== grant.encryption_key) {
+  if (
+    keys.public_key.length !== 1184 ||
+    keys.secret_key.length !== 2400 ||
+    !validBytes(keys.public_key) ||
+    !validBytes(keys.secret_key) ||
+    encryptionPublicHex(keys) !== grant.encryption_key
+  ) {
     return undefined;
   }
   const fields = envelopeFields(scope.key_envelope);
@@ -278,7 +296,11 @@ export function openCollectionKey(
     return undefined;
   }
   const shared_secret = kem.decapsulate(kem_ciphertext, keys.secret_key);
-  if (shared_secret === undefined || shared_secret.length !== 32) {
+  if (shared_secret === undefined) {
+    return undefined;
+  }
+  if (shared_secret.length !== 32 || !validBytes(shared_secret)) {
+    wipe(shared_secret);
     return undefined;
   }
   const opened = aeadOpen(shared_secret, nonce, sealed, encodeUtf8(aad));

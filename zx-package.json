@@ -122,6 +122,10 @@
     "sync": {
       "source": "sync.ts",
       "kind": "library"
+    },
+    "url": {
+      "source": "url.ts",
+      "kind": "library"
     }
   },
   "dependencies": {
@@ -129,10 +133,15 @@
     "ziran/bytes": "latest",
     "ziran/crypto-module": "latest",
     "ziran/ed25519": "latest",
+    "ziran/host": "latest",
     "ziran/http": "latest",
     "ziran/json": "latest",
     "ziran/mldsa44": "latest",
     "ziran/oqs-module": "latest",
     "ziran/text": "latest"
+  },
+  "hosts": {
+    "service": "service.json",
+    "include": ["origin.c", "audit/"]
   }
 }
