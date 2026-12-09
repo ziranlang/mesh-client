@@ -200,7 +200,9 @@ export function startBackupRequest(
           identity: { accountId, publicKey, clientId: identity.id, restore: false },
           sign,
           now,
-          twoFactor
+          twoFactor,
+          // The released login accepts this signed field without an extra CORS header.
+          twoFactorInBody: true
         },
         transport
       );
@@ -217,9 +219,7 @@ export function startBackupRequest(
       return finish({
         state: "error",
         error:
-          authenticated.state === "error" && authenticated.code === 8
-            ? "two-factor"
-            : "node"
+          authenticated.state === "error" ? (authenticated.twoFactor ?? "node") : "node"
       });
     }
     if (!current()) {

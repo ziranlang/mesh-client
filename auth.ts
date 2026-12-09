@@ -8,6 +8,27 @@ import type { Header } from "../http/text";
 // Existing Mesh result numbers are part of the client contract.
 export type AuthCode = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
+export type TwoFactorRejection =
+  "two-factor" | "two-factor-invalid" | "two-factor-rate-limit";
+
+export function twoFactorRejection(
+  status: number,
+  error: unknown
+): TwoFactorRejection | undefined {
+  if (status === 401) {
+    if (error === "2fa_required") {
+      return "two-factor";
+    }
+    if (error === "invalid 2fa code") {
+      return "two-factor-invalid";
+    }
+  }
+  if (status === 429 && error === "2fa rate limit exceeded") {
+    return "two-factor-rate-limit";
+  }
+  return undefined;
+}
+
 export interface Identity {
   accountId: string;
   publicKey: string;
@@ -23,11 +44,12 @@ export function accountIdentity(identity: Identity): boolean {
   return isHex(identity.accountId, 64) && isHex(identity.publicKey, 2624);
 }
 
-export function loginBody(identity: Identity): string | undefined {
+export function loginBody(identity: Identity, twoFactor = ""): string | undefined {
   if (
     !accountIdentity(identity) ||
     !identity.clientId.length ||
-    identity.clientId.indexOf("\u0000") >= 0
+    identity.clientId.indexOf("\u0000") >= 0 ||
+    !twoFactorCode(twoFactor)
   ) {
     return undefined;
   }
@@ -38,6 +60,9 @@ export function loginBody(identity: Identity): string | undefined {
   };
   if (identity.restore) {
     fields.restore = true;
+  }
+  if (twoFactor) {
+    fields.two_factor_code = twoFactor;
   }
   const body = JSON.stringify(fields);
   return byteLength(body) < 4096 ? body : undefined;
@@ -62,16 +87,40 @@ export function twoFactorCode(value: string): boolean {
   return true;
 }
 
+export function normalizeTwoFactorCode(input: string): string {
+  let code = "";
+  for (let i = 0; i < input.length; i++) {
+    const c = input.charCodeAt(i);
+    if (c !== 9 && c !== 32 && c !== 45) {
+      code += input.charAt(i);
+    }
+  }
+  if (isHex(code, 16)) {
+    return code;
+  }
+  if (code.length !== 6) {
+    return "";
+  }
+  for (let i = 0; i < code.length; i++) {
+    const c = code.charCodeAt(i);
+    if (c < 48 || c > 57) {
+      return "";
+    }
+  }
+  return code;
+}
+
 export function prepareLogin(
   identity: Identity,
   challenge: string,
   sign: Signer,
-  twoFactor = ""
+  twoFactor = "",
+  twoFactorInBody = false
 ): PreparedLogin {
   if (!accountIdentity(identity)) {
     return { ok: false, code: 2 };
   }
-  const body = loginBody(identity);
+  const body = loginBody(identity, twoFactorInBody ? twoFactor : "");
   if (body === undefined || !twoFactorCode(twoFactor)) {
     return { ok: false, code: 3 };
   }
@@ -104,7 +153,7 @@ export function prepareLogin(
     { name: "X-Mesh-User", value: identity.accountId },
     { name: "X-Mesh-Signature", value: signature }
   ];
-  if (twoFactor.length) {
+  if (twoFactor.length && !twoFactorInBody) {
     headers.push({ name: "X-Mesh-2FA", value: twoFactor });
   }
   return { ok: true, body, headers };

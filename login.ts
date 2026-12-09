@@ -6,7 +6,7 @@ import {
   prepareLogin,
   twoFactorCode
 } from "./auth";
-import type { AuthCode, Identity, Signer } from "./auth";
+import type { AuthCode, Identity, Signer, TwoFactorRejection } from "./auth";
 import { acceptLogin } from "./session";
 import type { Session } from "./session";
 import { nodeOrigin } from "./origin";
@@ -23,6 +23,7 @@ export interface LoginOptions {
   sign: Signer;
   now: () => number;
   twoFactor?: string;
+  twoFactorInBody?: boolean;
 }
 
 export interface BoundSession {
@@ -36,14 +37,19 @@ export type LoginResult =
   | { state: "pending"; stage: "challenge" | "login" }
   | { state: "ready"; session: BoundSession }
   | { state: "cancelled" }
-  | { state: "error"; code: AuthCode; transport: string };
+  | {
+      state: "error";
+      code: AuthCode;
+      transport: string;
+      twoFactor?: TwoFactorRejection;
+    };
 
 // One explicit operation. Polling advances it; no timer, retry, redirect,
 // account selection or persistence is hidden in this module.
 export function startLogin(options: LoginOptions, transport: Transport) {
   const origin = nodeOrigin(options.origin),
     clock = options.now,
-    twoFactor = options.twoFactor ?? "";
+    twoFactorInBody = options.twoFactorInBody === true;
   const identity: Identity = {
     accountId: options.identity.accountId,
     publicKey: options.identity.publicKey,
@@ -51,11 +57,13 @@ export function startLogin(options: LoginOptions, transport: Transport) {
     restore: options.identity.restore
   };
   let sign: Signer | undefined = options.sign,
+    twoFactor = options.twoFactor ?? "",
     id = 0,
     stage: "challenge" | "login" = "challenge";
   let final: LoginResult | undefined;
   function fail(code: AuthCode, reason = ""): LoginResult {
     sign = undefined;
+    twoFactor = "";
     final = { state: "error", code, transport: reason };
     return final;
   }
@@ -79,7 +87,10 @@ export function startLogin(options: LoginOptions, transport: Transport) {
     fail(1);
   } else if (!accountIdentity(identity)) {
     fail(2);
-  } else if (loginBody(identity) === undefined || !twoFactorCode(twoFactor)) {
+  } else if (
+    loginBody(identity, twoFactorInBody ? twoFactor : "") === undefined ||
+    !twoFactorCode(twoFactor)
+  ) {
     fail(3);
   } else {
     send({
@@ -113,8 +124,15 @@ export function startLogin(options: LoginOptions, transport: Transport) {
       if (sign === undefined) {
         return fail(5);
       }
-      const prepared = prepareLogin(identity, reply.body, sign, twoFactor);
+      const prepared = prepareLogin(
+        identity,
+        reply.body,
+        sign,
+        twoFactor,
+        twoFactorInBody
+      );
       sign = undefined;
+      twoFactor = "";
       if (!prepared.ok) {
         return fail(prepared.code);
       }
@@ -131,6 +149,15 @@ export function startLogin(options: LoginOptions, transport: Transport) {
     }
     const accepted = acceptLogin(reply.status, reply.body, clock());
     if (accepted.state === "error") {
+      if (accepted.twoFactor !== undefined) {
+        final = {
+          state: "error",
+          code: accepted.code,
+          transport: "",
+          twoFactor: accepted.twoFactor
+        };
+        return final;
+      }
       return fail(accepted.code);
     }
     final = {
@@ -153,6 +180,7 @@ export function startLogin(options: LoginOptions, transport: Transport) {
     }
     id = 0;
     sign = undefined;
+    twoFactor = "";
     final = { state: "cancelled" };
     return final;
   }

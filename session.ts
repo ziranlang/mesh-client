@@ -1,7 +1,8 @@
 import { parseJson } from "ziran";
 import { isObject } from "../json/json";
 import { byteLength } from "../text/utf8";
-import type { AuthCode } from "./auth";
+import { twoFactorRejection } from "./auth";
+import type { AuthCode, TwoFactorRejection } from "./auth";
 
 export interface Session {
   token: string;
@@ -16,7 +17,8 @@ export interface Session {
 }
 
 export type AcceptedLogin =
-  { state: "ready"; session: Session } | { state: "error"; code: AuthCode };
+  | { state: "ready"; session: Session }
+  | { state: "error"; code: AuthCode; twoFactor?: TwoFactorRejection };
 
 function integer(value: unknown): value is number {
   return (
@@ -50,11 +52,19 @@ export function acceptLogin(
   }
   const decoded = parseJson(response),
     value = decoded.ok && isObject(decoded.value) ? decoded.value : undefined;
-  if (status === 401) {
+  const twoFactor = twoFactorRejection(
+    status,
+    value === undefined ? undefined : value.error
+  );
+  if (twoFactor !== undefined) {
     return {
       state: "error",
-      code: value !== undefined && value.error === "2fa_required" ? 8 : 7
+      code: twoFactor === "two-factor" ? 8 : status === 401 ? 7 : 6,
+      twoFactor
     };
+  }
+  if (status === 401) {
+    return { state: "error", code: 7 };
   }
   if (status < 200 || status >= 300) {
     return { state: "error", code: 6 };
