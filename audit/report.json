@@ -47,7 +47,7 @@
     "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
     "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
     "url.ts": "2f9cb13e20ece2396e9b84237ded5705d67219290020535cbec8894812e09a9a",
-    "zx-package.json": "551e2339decabd7210747bd9a720f9c4d4abd91291154c252b1692cfe0e0b27b"
+    "zx-package.json": "2988f5e058a0aa236f09b19b5a551b10215c6d70f93a38082e85476175c8f0fa"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -153,7 +153,7 @@
         "session.ts"
       ],
       "evidence": "The released server excludes X-Mesh-2FA from browser preflight headers. Backup login now supplies the released two_factor_code field in the signed body. Missing, invalid and rate-limited factor responses reach the caller separately. The operation drops its code reference after use or cancellation. Chromium verified live invalid-code feedback and retry, a recovery code consumed once, and a TOTP-authorized upload against the released native Mesh server.",
-      "recommendation": "Avoid logging factor headers or authentication bodies. Preserve the server’s attempt limits and bind retries to the user-selected account, node and action."
+      "recommendation": "Avoid logging factor headers or authentication bodies. Preserve the server\u2019s attempt limits and bind retries to the user-selected account, node and action."
     }
   ],
   "limitations": [
@@ -221,6 +221,15 @@
         "zx-package.json"
       ],
       "scope": "Compared the fixed Storage dependency with the pushed local cohort revision. All other reviewed Mesh source fingerprints match. The local ZX package build compiled the current package entries with this dependency."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "e79114ef9868070fbc804c9d73e4be27f5a6bcac",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the changed manifest pins against the exact registered Tao cohort commits for ziran/argon2id, ziran/ed25519, ziran/host, ziran/http, ziran/mldsa44, ziran/oqs-module, ziran/storage. Other source fingerprints match the preceding review."
     }
   ]
 }
