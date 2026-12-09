@@ -4,15 +4,15 @@
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
   "reviewed_at": "2026-12-09",
-  "source_commit": "d5f7216e53ff66abb9d49598ec7ab17677d0216b",
+  "source_commit": "cb10f35b381410eadb4c2852c09004ca8e2aa9bd",
   "source_files": {
     "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
     "account.ts": "4fc113139d2f27c50ae710ba465fb83d147d634dfe579e4c9ec2f3a1f5f1c5b7",
-    "auth.ts": "4accac8e6090335fe57b0d0ae7107d62064ed7f39381ef8bc2c909e18c8581bd",
+    "auth.ts": "c6420023b34929a30716bce186c8b61091b839df15d7e89736e972a6c5c832ea",
     "authorization.ts": "7512720fda9bb6ff5eb363aa9e20fa6eb7b49f68628a7697db50f6e805abe70a",
     "backup-online.ts": "e57dd20b9c4f71a46a76a4d7023e8707d22419f06d6058e66f002565e166f1cc",
     "backup-operation.ts": "48cfe8749b91c9097781484d6ab653f037338da9dead12622fe636f194cafecf",
-    "backup-request.ts": "6f567af873fba1391eb9942654cbdccb9e8eaa2a17986074fab0a9ef316e3b77",
+    "backup-request.ts": "8085e3ee4124788f47e852f37c1b59774fff5191c9d2d1f376f57f5fc642737d",
     "backup.ts": "1e957c7cb5a0a6f104242abf19efa64d82b73aa75b7017c7f8ed2b3b3f976973",
     "client-id.ts": "1c5b042deeb82d9914dbac201c53ad2a1b0b7e4115b3cf209e20743797f0a49c",
     "device.ts": "f34fe8fa855a96f97b0ef1b44ee919e039a493dde2f6fe6070ac1cd0070c169d",
@@ -26,7 +26,7 @@
     "inbe-sync.ts": "2c557ba1743364e2d23af0f5383c82866b1b1518c72a4986b81d25aeeef0597c",
     "inbe-wire.ts": "b72199c339b999aa4dd090074c68caeb182010ada7a3a83c0fce9050a03d73e9",
     "keys.ts": "d9fbec5b54aed03362a67c004dde7da9250dc55df282582a5d6214c5bac9bcb0",
-    "login.ts": "e862df372493315b825069219bd33474e5066899c3c0166fbdebf013524ac601",
+    "login.ts": "e578582ecadf5772dbafe73a7c8622752afcd8699b0990b21ba42f871e7c0bf6",
     "oqs.ts": "8a155af242fbf99ecb8948774985461851319e6cca0b9e986da83dce13cea610",
     "origin.c": "c8c77117af4f909126723addfd6b6845a7e7efd6889ef2b517e95bec6e8ebf91",
     "origin.ts": "339f96320fe9dc305c4ec19c204b9c55e5ce73ed666f8df7082cc912faa4e994",
@@ -40,7 +40,7 @@
     "rewards.ts": "bdd0e88eacd9342fbd36ce0c06a1e91a3fa4ed0c0322d092c2cf2452b882b493",
     "seed.ts": "e1349172208e9df5753077ad21b605c4c4f4400f6e810a450dfb1cc4b241f827",
     "service.json": "b191dc6c233bfbaa181146834a7419ef60250aa76651683fde08b3436badb1fa",
-    "session.ts": "86431d5de7ed05966881faaaa6d40ffb4b625bd8984cd77776758cf378b83e6f",
+    "session.ts": "3e8dede89b30c4c0243fc713d262b22ba0d48ff2aa63847907404936f89363be",
     "social-http.ts": "78277db363b7c2c7af8313e06d7d31b13e4450578bda5467ca01e5868e97904a",
     "social.ts": "c168da476c9dabf6a4d901843a74c6e6be233d72c901e3bd03a901465639d765",
     "storage.ts": "e2f9e0fc0d676cc10aae31bc897c4706368e2d461d43553af8a36bb0a40a12b4",
@@ -140,13 +140,27 @@
       ],
       "evidence": "A signed challenge scopes the session to the selected account, client ID and origin. The subsequent GET, POST and DELETE send the bearer in a request header. The client keeps its optional cache in memory, checks expiry and current selection, clears a rejected cached session on HTTP 401 and cancels pending work on a scope change. The released per-request contract does not establish proof of possession for the bearer. Request cancellation cannot reverse a deletion already accepted by the node.",
       "recommendation": "Keep sessions scoped and memory-only, redact authorization headers and preserve the protected-channel requirement. Evaluate proof-of-possession sessions through a protocol change with the server."
+    },
+    {
+      "id": "MESH-8",
+      "severity": "medium",
+      "status": "fixed",
+      "title": "Backup authentication could not complete a browser two-factor challenge",
+      "files": [
+        "auth.ts",
+        "backup-request.ts",
+        "login.ts",
+        "session.ts"
+      ],
+      "evidence": "The released server excludes X-Mesh-2FA from browser preflight headers. Backup login now supplies the released two_factor_code field in the signed body. Missing, invalid and rate-limited factor responses reach the caller separately. The operation drops its code reference after use or cancellation. Chromium verified live invalid-code feedback and retry, a recovery code consumed once, and a TOTP-authorized upload against the released native Mesh server.",
+      "recommendation": "Avoid logging factor headers or authentication bodies. Preserve the server’s attempt limits and bind retries to the user-selected account, node and action."
     }
   ],
   "limitations": [
     "Internal source review and scoped runtime checks. A deployed Mesh service, OS key storage, TLS configuration, application scope enforcement and the full ZX runtime were outside this review.",
     "Callers own nonce uniqueness, authorization state, returned plaintext and durable key storage. Overwriting owned byte arrays does not prove process-wide erasure.",
     "The Inbe opener uses each app's declared collection predicate and optional record opener. The shared client review covers their invocation boundaries. The wire comparison and private Chromium/real Mesh check cover representative app records and one registered device across concurrent first app starts.",
-    "Private Chromium and Mesh interoperability exercised upload, public ID and username recovery, wrong-password rejection, explicit selection and persistence, signed GET status and DELETE removal, HTTP 401 without authorization, a controlled transport failure, cancellation and encrypted local file save. Production TLS, two-factor enrollment and server-wide attempt limits were outside these runs."
+    "Private Chromium and Mesh interoperability exercised upload, public ID and username recovery, wrong-password rejection, explicit selection and persistence, signed GET status and DELETE removal, HTTP 401 without authorization, a controlled transport failure, cancellation and encrypted local file save. An additional Chromium run enrolled a disposable account through the private provider, then exercised signed backup login and online backup operations with both accepted factors. Deployed TLS, enrollment in client UI and live rate-limit thresholds were outside these runs."
   ],
   "quantum": {
     "classification": "mixed-post-quantum-and-classical",

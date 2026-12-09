@@ -43,6 +43,13 @@ removal. A cancellation can stop the client from applying a result even if the
 server has already applied the request. The released subsequent requests use
 bearer credentials, with proof of possession limited to login.
 
+Signed backup login carries a second factor in the released `two_factor_code`
+JSON field. The signature covers that field as part of the request body. The
+server’s browser preflight omits the optional `X-Mesh-2FA` header. The client
+distinguishes missing, rejected and rate-limited factors and clears its
+pending code reference on send or cancellation. Protected transport and
+redaction of authentication request bodies and headers remain necessary.
+
 Restore enforces the released fixed work factors, rejects salt and public-ID
 mismatches, and leaves account selection to the caller. The proof remains
 stable for a given password and salt. The strict Mesh origin policy requires
@@ -59,8 +66,12 @@ management tests also observed a signed GET changing from absent to stored and
 back to absent, 401 responses to unsigned GET and DELETE, cancellation before
 removal, a failed DELETE followed by explicit status refresh and a single
 successful removal. Local encrypted file save still worked after removal.
-Production TLS, two-factor enrollment and server throttling were outside these
-runs.
+A separate run enrolled a disposable account through the native Mesh provider
+and exercised the backup dialog in Chromium. Typed invalid-code feedback
+preserved the action for a retry. The provider accepted a formatted recovery
+code and an authenticator code and confirmed the backup upload and removal.
+Deployed TLS, client-side enrollment and live throttling thresholds were outside
+these runs.
 
 The Inbe v6 client compares and creates the shared client ID and device key in
 caller-owned storage. Concurrent starters reread the durable winner. Each app
