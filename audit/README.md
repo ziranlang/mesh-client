@@ -110,3 +110,16 @@ The package dependency follow-up reviewed `ea0ff77`. The
 manifest aligns the exact dependency commits with the shared C bytes
 revision. The previously reviewed provider source hashes matched.
 The bundle includes the sync store type declarations as an asset.
+
+The SDK follow-up reviewed `d7589e4`. Reviewed the migration from a raw
+account store types asset to four named type exports in the compiled inbe-
+sync declaration. Checked that no type export executes at runtime. Traced
+Text UTF-8 validation and the changed HTTP, storage, signing, Host, and sync
+dependency pins in the current package graph.
+
+The declaration refresh advances the peer manifest pins for
+ziran/argon2id@02f35d036d6c, ziran/bytes@346b36e1d0ea, ziran/crypto-
+module@58955b1a25ea, ziran/ed25519@e98e381be89b, ziran/host@3e9b517b8be8,
+ziran/http@592c6d54c776, ziran/mldsa44@4e87f6085834, ziran/oqs-
+module@c3a83b67a404, ziran/rpc@aa524f03ef9c, ziran/storage@e626bcebd723,
+ziran/sync@7870baa88ef1, ziran/text@699ee8292af7, ziran/time@7cd3f8b2353b.

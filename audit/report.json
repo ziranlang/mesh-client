@@ -23,7 +23,7 @@
     "inbe-cursor.ts": "9e680687b46934a069703a51917b75d9e3e40f72f6acf49980eedaba3fe010d6",
     "inbe-record.ts": "f4148d12eec127addc96c2c9fc39a57de08e3c9d1f5f1b1e3c0b90165cac24c9",
     "inbe-store.ts": "d1bbde33a4316badf205441cc90b229036a087b7f70193a4a782559a6ec74e8c",
-    "inbe-sync.ts": "2c557ba1743364e2d23af0f5383c82866b1b1518c72a4986b81d25aeeef0597c",
+    "inbe-sync.ts": "6eafd6cb87cf54b6a5fe9bc8eac24ebae5e160d471e6aa8829bec3958ff81e1f",
     "inbe-wire.ts": "b72199c339b999aa4dd090074c68caeb182010ada7a3a83c0fce9050a03d73e9",
     "keys.ts": "d9fbec5b54aed03362a67c004dde7da9250dc55df282582a5d6214c5bac9bcb0",
     "login.ts": "e578582ecadf5772dbafe73a7c8622752afcd8699b0990b21ba42f871e7c0bf6",
@@ -47,7 +47,7 @@
     "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
     "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
     "url.ts": "2f9cb13e20ece2396e9b84237ded5705d67219290020535cbec8894812e09a9a",
-    "zx-package.json": "8651c926833685d0060ff5d0c81de3313302fc1e4e2779969236d7e258fe8add"
+    "zx-package.json": "b9b4b8c5bcb460ff794e52b5ddc4f53cb8a34a6078ce4c7a5914074608567157"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -275,6 +275,25 @@
         "zx-package.json"
       ],
       "scope": "Reviewed exact package dependencies ziran/argon2id, ziran/bytes, ziran/crypto-module, ziran/ed25519, ziran/http, ziran/mldsa44, ziran/oqs-module, ziran/storage against the Ziran cohort. The shared bytes C implementation retains lowercase hex output and unpadded base64url with canonical trailing-bit checks. All previously reviewed provider source hashes matched. The bundled inbe-store source declares types only and adds no new runtime entry."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "d7589e47588d11c1ba3a3a04e39a6d7b74dcf55c",
+      "files": [
+        "inbe-sync.ts",
+        "zx-package.json"
+      ],
+      "scope": "Compared the package dependency targets ziran/argon2id@de9be02, ziran/bytes@71aa8c1, ziran/crypto-module@1e33a85, ziran/ed25519@a1c42a5, ziran/host@e3b4f6b, ziran/http@2219d99, ziran/json@3e41139, ziran/mldsa44@0c102bc, ziran/oqs-module@517712b, ziran/rpc@c73d999, ziran/storage@1537614, ziran/sync@95e7605, ziran/text@b1f8fbe, ziran/time@04152de with Tao SDK 39b6b8b. Reviewed the Host additions that resolve explicit native service names through the embedding. Reviewed the migration from a raw account store types asset to four named type exports in the compiled inbe-sync declaration. Checked that no type export executes at runtime. Traced Text UTF-8 validation and the changed HTTP, storage, signing, Host, and sync dependency pins in the current package graph."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "d7589e47588d11c1ba3a3a04e39a6d7b74dcf55c",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Checked the peer versions ziran/argon2id@02f35d036d6c, ziran/bytes@346b36e1d0ea, ziran/crypto-module@58955b1a25ea, ziran/ed25519@e98e381be89b, ziran/host@3e9b517b8be8, ziran/http@592c6d54c776, ziran/mldsa44@4e87f6085834, ziran/oqs-module@c3a83b67a404, ziran/rpc@aa524f03ef9c, ziran/storage@e626bcebd723, ziran/sync@7870baa88ef1, ziran/text@699ee8292af7, ziran/time@7cd3f8b2353b against the corrected SDK declarations at adf393fc3769. Existing provider source hashes remain covered by their preceding reviews."
     }
   ]
 }
