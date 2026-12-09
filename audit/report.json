@@ -47,7 +47,7 @@
     "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
     "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
     "url.ts": "2f9cb13e20ece2396e9b84237ded5705d67219290020535cbec8894812e09a9a",
-    "zx-package.json": "c75350ddd48c5bc4e4133f0ad3032b2436fa5bbc767ebb93d9c401b21ec583a0"
+    "zx-package.json": "551e2339decabd7210747bd9a720f9c4d4abd91291154c252b1692cfe0e0b27b"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -212,6 +212,15 @@
         "zx-package.json"
       ],
       "scope": "Compared the fixed dependency revisions with the local Tao package cohort for ziran/argon2id, ziran/ed25519, ziran/host, ziran/http, ziran/mldsa44, ziran/oqs-module, ziran/storage."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "479b8860784ea31baa4696cb13a6f873b7195359",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the fixed Storage dependency with the pushed local cohort revision. All other reviewed Mesh source fingerprints match. The local ZX package build compiled the current package entries with this dependency."
     }
   ]
 }
