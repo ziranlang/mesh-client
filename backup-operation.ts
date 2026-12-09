@@ -17,7 +17,7 @@ export interface Derivation {
 
 export type BackupResult =
   | { state: "pending" }
-  | { state: "sealed"; text: string }
+  | { state: "sealed"; text: string; verifier?: string }
   | { state: "opened"; recovery: Recovery }
   | { state: "cancelled" }
   | { state: "error"; error: string };
@@ -38,7 +38,7 @@ function clear(bytes: number[]) {
   }
 }
 
-function derive(
+export function deriveBackup(
   password: string,
   salt: string,
   provider: Derivation,
@@ -135,7 +135,8 @@ export function startSealBackup(
   recovery: Recovery,
   password: string,
   provider: Derivation,
-  random: () => string
+  random: () => string,
+  online = false
 ): BackupOperation {
   if (!newBackupPassword(password)) {
     return failedBackup("password-policy");
@@ -158,11 +159,13 @@ export function startSealBackup(
     return failedBackup("random");
   }
   const nonce = nonceSource.slice(0, 24);
-  return derive(password, salt, provider, (keys) => {
+  return deriveBackup(password, salt, provider, (keys) => {
     const text = sealBackup(captured, keys, salt, nonce);
     return text === undefined
       ? { state: "error", error: "format" }
-      : { state: "sealed", text };
+      : online
+        ? { state: "sealed", text, verifier: keys.verifier }
+        : { state: "sealed", text };
   });
 }
 
@@ -177,7 +180,7 @@ export function startOpenBackup(
     return failedBackup("format");
   }
   // Existing passwords are not subjected to the new-password policy.
-  return derive(password, backup.salt, provider, (derived) => {
+  return deriveBackup(password, backup.salt, provider, (derived) => {
     const opened = openBackup(backup, derived, keys);
     return opened.ok
       ? { state: "opened", recovery: opened.recovery }

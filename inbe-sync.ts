@@ -21,6 +21,7 @@ import { recordKey } from "./inbe-record";
 import { openPage, sealRequest } from "./inbe-wire";
 import type { SyncPolicy } from "./inbe-wire";
 import { now } from "../time/time";
+import { clientIdentity } from "./client-id";
 
 const application = "inbe";
 const deviceKeys = {
@@ -89,53 +90,12 @@ export function accountSync(
 
   // Every app may start here concurrently. Install each identity document
   // only if absent, and reopen whichever value wins the durable write.
-  const identityWrites: Record<string, DocumentWrite | undefined> = {};
+  const identityWrites: Record<string, DocumentWrite | undefined> = {},
+    clientRecord = clientIdentity(storage, randomId);
+  let clientWaiting = false;
 
   function identityWaiting(): boolean {
-    return (
-      identityWrites["client.id"] !== undefined ||
-      identityWrites["device.key"] !== undefined
-    );
-  }
-
-  function clientIdentity(): string | undefined {
-    const held = identityWrites["client.id"];
-    if (held !== undefined) {
-      if (held.done() || held.conflict()) {
-        identityWrites["client.id"] = undefined;
-        const saved = storage.read("client.id");
-        return saved.ok && !saved.missing && isHex(saved.text, 32)
-          ? saved.text
-          : undefined;
-      }
-      if (held.failed()) {
-        identityWrites["client.id"] = undefined;
-      }
-      return undefined;
-    }
-    const result = storage.read("client.id");
-    if (!result.ok) {
-      return undefined;
-    }
-    if (!result.missing) {
-      return isHex(result.text, 32) ? result.text : undefined;
-    }
-    const client = randomId();
-    if (!isHex(client, 32)) {
-      return undefined;
-    }
-    const write = storage.writeIf("client.id", client, { missing: true });
-    if (write === undefined) {
-      return undefined;
-    }
-    if (write.done()) {
-      return client;
-    }
-    if (write.failed()) {
-      return undefined;
-    }
-    identityWrites["client.id"] = write;
-    return undefined;
+    return clientWaiting || identityWrites["device.key"] !== undefined;
   }
 
   function deviceIdentity(): DeviceIdentity | undefined {
@@ -259,7 +219,11 @@ export function accountSync(
 
   function start(at: number) {
     if (client === undefined) {
-      client = clientIdentity();
+      const result = clientRecord.poll();
+      clientWaiting = result.state === "pending";
+      if (result.state === "ready") {
+        client = result.id;
+      }
     }
     if (device === undefined) {
       device = deviceIdentity();

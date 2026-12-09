@@ -27,6 +27,14 @@
       "source": "backup-operation.ts",
       "kind": "library"
     },
+    "backup-online": {
+      "source": "backup-online.ts",
+      "kind": "library"
+    },
+    "client-id": {
+      "source": "client-id.ts",
+      "kind": "library"
+    },
     "device": {
       "source": "device.ts",
       "kind": "library"

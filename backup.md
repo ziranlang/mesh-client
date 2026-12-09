@@ -46,6 +46,16 @@ arrays, consume provider completion once and support cancellation. They bind no
 host service, file picker, account store or timer. Providers must copy borrowed
 input arrays before returning from `start`.
 
+`backup-online.ts` composes the same codec with an injected HTTP transport. An
+upload uses a signed session for the selected origin and shared client ID, then
+sends the sealed text, salt and verifier. Ask for the verifier when sealing a
+backup that the user may save online. The open operation requests a salt for the
+provided username or public ID, computes one proof locally and opens the node's
+reply using the retained sealing key. It checks both the returned salt and the
+authenticated public ID before returning recovery material. Rate limiting and
+other failures end the current operation. The caller chooses any later retry
+and commits the recovered identity separately.
+
 `passphrase.ts` preserves Entity's creation policy: at least eight Unicode
 scalars, one supported decimal digit and one lowercase letter in the original
 supported ranges, within 511 UTF-8 bytes. Passwords are not trimmed or normalized;
