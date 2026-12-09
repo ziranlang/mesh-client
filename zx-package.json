@@ -3,12 +3,12 @@
   "name": "ziran/mesh-module",
   "description": "Generic Tao mesh module for portable ZX applications.",
   "entries": {
-    "account-http": {
-      "source": "account-http.ts",
-      "kind": "library"
-    },
     "account": {
       "source": "account.ts",
+      "kind": "library"
+    },
+    "account-http": {
+      "source": "account-http.ts",
       "kind": "library"
     },
     "auth": {
@@ -19,12 +19,12 @@
       "source": "authorization.ts",
       "kind": "library"
     },
-    "backup-operation": {
-      "source": "backup-operation.ts",
-      "kind": "library"
-    },
     "backup": {
       "source": "backup.ts",
+      "kind": "library"
+    },
+    "backup-operation": {
+      "source": "backup-operation.ts",
       "kind": "library"
     },
     "device": {
@@ -45,6 +45,22 @@
     },
     "http": {
       "source": "http.ts",
+      "kind": "library"
+    },
+    "inbe-cursor": {
+      "source": "inbe-cursor.ts",
+      "kind": "library"
+    },
+    "inbe-record": {
+      "source": "inbe-record.ts",
+      "kind": "library"
+    },
+    "inbe-sync": {
+      "source": "inbe-sync.ts",
+      "kind": "library"
+    },
+    "inbe-wire": {
+      "source": "inbe-wire.ts",
       "kind": "library"
     },
     "keys": {
@@ -71,12 +87,12 @@
       "source": "record.ts",
       "kind": "library"
     },
-    "records-http": {
-      "source": "records-http.ts",
-      "kind": "library"
-    },
     "records": {
       "source": "records.ts",
+      "kind": "library"
+    },
+    "records-http": {
+      "source": "records-http.ts",
       "kind": "library"
     },
     "recovery": {
@@ -87,12 +103,12 @@
       "source": "release.ts",
       "kind": "library"
     },
-    "rewards-http": {
-      "source": "rewards-http.ts",
-      "kind": "library"
-    },
     "rewards": {
       "source": "rewards.ts",
+      "kind": "library"
+    },
+    "rewards-http": {
+      "source": "rewards-http.ts",
       "kind": "library"
     },
     "seed": {
@@ -103,24 +119,24 @@
       "source": "session.ts",
       "kind": "library"
     },
-    "social-http": {
-      "source": "social-http.ts",
-      "kind": "library"
-    },
     "social": {
       "source": "social.ts",
+      "kind": "library"
+    },
+    "social-http": {
+      "source": "social-http.ts",
       "kind": "library"
     },
     "storage": {
       "source": "storage.ts",
       "kind": "library"
     },
-    "sync-http": {
-      "source": "sync-http.ts",
-      "kind": "library"
-    },
     "sync": {
       "source": "sync.ts",
+      "kind": "library"
+    },
+    "sync-http": {
+      "source": "sync-http.ts",
       "kind": "library"
     },
     "url": {
@@ -138,10 +154,17 @@
     "ziran/json": "latest",
     "ziran/mldsa44": "1f39fbb8d8786e64df84fa8bef8268b26f9de2c5",
     "ziran/oqs-module": "018754c99468d7f832908fda709de59d4e8d9e3e",
-    "ziran/text": "bc65d4ef4ee2de387714e399156c65e0d30dc2f2"
+    "ziran/rpc": "bb80e5c6a289d4fd046c986747aef6e1ca9c3fc3",
+    "ziran/storage": "4e69cebe7d08a94599b67ce57d3267b76caab897",
+    "ziran/sync": "321d7c143148c153056d0e37c7933a8ae3be0cf9",
+    "ziran/text": "bc65d4ef4ee2de387714e399156c65e0d30dc2f2",
+    "ziran/time": "7a5c69aae61393d4ac57b1ea7a0cd993f0b2a93e"
   },
   "hosts": {
     "service": "service.json",
-    "include": ["origin.c", "audit/"]
+    "include": [
+      "origin.c",
+      "audit/"
+    ]
   }
 }

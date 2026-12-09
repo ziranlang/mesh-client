@@ -12,7 +12,8 @@ explicit optional dependencies. Source imports and build paths are unchanged
 by the repository boundary. Build consumers use the enclosing Ziran SDK.
 
 This optional module implements the current Mesh challenge/login exchange. It
-does not import a UI, select an account, store keys or start background work.
+uses caller-selected accounts and caller-owned identity storage, with exchanges
+advanced explicitly by the application.
 Entity and other applications can use the same protocol without depending on
 each other's screens or storage.
 
@@ -95,6 +96,13 @@ a supplied KDF and random source; importing it binds no host service.
 with injected transport, ML-DSA-44 account signing and Ed25519 device signing.
 `records-http.ts` binds the optional HTTP provider. See [record requests](records.md)
 for wire limits, registration hints, cancellation and explicit recovery steps.
+
+`inbe-sync.ts` runs the released Inbe v6 exchange for an app-owned store. Its
+caller supplies the active-account guard, identity storage, collection predicate
+and change callback. The app advances it on its own frames and stops it on
+account changes. `inbe-wire.ts` and `inbe-record.ts` preserve the v6 request,
+cursor and encrypted record layout. Each store owns its outbox, staged pages,
+durable commits and collection-specific document rules.
 
 `device.ts` provisions and validates the original Ed25519 device identity.
 `storage.ts` provides the original bearer and registration-hint codecs with
