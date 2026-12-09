@@ -47,7 +47,7 @@
     "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
     "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
     "url.ts": "2f9cb13e20ece2396e9b84237ded5705d67219290020535cbec8894812e09a9a",
-    "zx-package.json": "a47f9c841e0533ba9ebf1c4f7395aac9ead3f2b4aad52ef3be8ccd952e31b98b"
+    "zx-package.json": "f374fb8eb5cd41b15dbea2e97f66ad3362d1868246285a52ba44c5e62e09672e"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -248,6 +248,15 @@
         "zx-package.json"
       ],
       "scope": "Compared the changed manifest pins against the exact registered Tao cohort commits for ziran/crypto-module, ziran/storage. Other source fingerprints match the preceding review."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "b885a78d76efcc971e707746d5b7212222ebc0f6",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Traced the changed crypto, HTTP and Storage pins to their current reviewed sources. Reviewed the HMAC-SHA-256 digest and pad inputs called by Mesh, the native HTTP default request header and the account document naming dependency. Every Mesh provider source matches its reviewed fingerprint."
     }
   ]
 }
