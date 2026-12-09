@@ -1,9 +1,10 @@
 # Mesh client source review
 
-Reviewed on December 8, 2026. `report.json` identifies the production
+Reviewed on December 9, 2026. `report.json` identifies the production
 sources and their exact SHA-256 digests. The review covers the local
-Mesh contract, including protocol parsers, key handling and provider
-interfaces. It does not cover a deployed Mesh server or device storage.
+Mesh client, including protocol parsers, key handling and provider
+interfaces. A private Mesh node was used for interoperability. The review
+excludes production deployments and their device storage configuration.
 
 Account challenge preparation binds the account and client ID through the
 request body digest, alongside the server nonce in the signing message.
@@ -28,6 +29,21 @@ approved key mapping. Both formats rely on the caller for unique nonces
 and appropriate storage and access decisions. Backups use the released
 fixed Argon2id v1.3 settings. Opening authenticates the ciphertext before
 validating and returning the account key.
+
+The Inbe v6 client compares and creates the shared client ID and device key in
+caller-owned storage. Concurrent starters reread the durable winner. Each app
+supplies its collection predicate and its own store. The wire layer bounds
+pages and authenticates live ciphertext against the record collection, record
+ID and key ID. Timestamps and schema metadata depend on the selected node and
+its connection. The released protocol sends content-free tombstones and an
+unkeyed content hash. The explicit Habits page metadata setting preserves its
+original parser policy.
+
+Ten deterministic ZX fixture results matched the original implementation byte
+for byte. A private Chromium and Mesh run started Habits, Practice and Diary
+against the same fresh account, verified one registered device identity, and
+observed encrypted records from all three apps. A cross-app Practice edit
+survived reload, and the installed Diary reopened the saved day.
 
 The shared C core provides the origin check used by login and account
 operations. The original Mesh URL primitives are available separately and
