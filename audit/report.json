@@ -39,7 +39,7 @@
     "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
     "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
     "url.ts": "2f9cb13e20ece2396e9b84237ded5705d67219290020535cbec8894812e09a9a",
-    "zx-package.json": "8b4082d56586fb0125faac7ecadeb82f7715bef1a2ff32d65109273238813986"
+    "zx-package.json": "c41f245f82d461cd50e0dd4a42c075b0fa6a8a1efbdc0649cb06cd70ce396509"
   },
   "status": "reviewed-with-findings",
   "findings": [
