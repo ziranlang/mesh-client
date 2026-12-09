@@ -30,6 +30,22 @@ and appropriate storage and access decisions. Backups use the released
 fixed Argon2id v1.3 settings. Opening authenticates the ciphertext before
 validating and returning the account key.
 
+Online backups share this codec and the compare-and-write installation identity.
+The upload obtains a scoped bearer through signed login and sends the ciphertext,
+salt and verifier to that same origin. Restore enforces the fixed work factors,
+rejects salt and public-ID mismatches, and leaves account selection to the caller.
+The released restore proof stays the same for a given password and salt. Its
+transport uses the strict Mesh origin policy and the HTTP providers reject
+redirects. The node's throttling and the account owner's password strength
+remain part of the protection. The source review compared these properties with
+NIST's channel, throttling and replay guidance for network authentication.
+[NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html).
+
+A private Chromium run against the released Mesh server verified signed upload,
+encrypted-only backup storage, one rejected password, explicit selection and
+account persistence after reloading the app. The test used a loopback server.
+Production TLS, username recovery and two-factor enrollment were outside that run.
+
 The Inbe v6 client compares and creates the shared client ID and device key in
 caller-owned storage. Concurrent starters reread the durable winner. Each app
 supplies its collection predicate and its own store. The wire layer bounds

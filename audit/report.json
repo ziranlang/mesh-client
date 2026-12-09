@@ -4,14 +4,16 @@
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
   "reviewed_at": "2026-12-09",
-  "source_commit": "031a76e431fcfaa1900c7c963268cf486d0c1cef",
+  "source_commit": "8a54135acd67c55143b794dbb3ff3838089f9e83",
   "source_files": {
     "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
     "account.ts": "4fc113139d2f27c50ae710ba465fb83d147d634dfe579e4c9ec2f3a1f5f1c5b7",
     "auth.ts": "4accac8e6090335fe57b0d0ae7107d62064ed7f39381ef8bc2c909e18c8581bd",
     "authorization.ts": "7512720fda9bb6ff5eb363aa9e20fa6eb7b49f68628a7697db50f6e805abe70a",
-    "backup-operation.ts": "7de5d63a6d4f97f355f711cfe3c9e24a0ef220e08129b61173a02ec7a0d45c20",
+    "backup-online.ts": "46fbd1c70bc3eeedf319230e5c9418405120434b0ffbe897c36f920f09630ea4",
+    "backup-operation.ts": "48cfe8749b91c9097781484d6ab653f037338da9dead12622fe636f194cafecf",
     "backup.ts": "1e957c7cb5a0a6f104242abf19efa64d82b73aa75b7017c7f8ed2b3b3f976973",
+    "client-id.ts": "1c5b042deeb82d9914dbac201c53ad2a1b0b7e4115b3cf209e20743797f0a49c",
     "device.ts": "f34fe8fa855a96f97b0ef1b44ee919e039a493dde2f6fe6070ac1cd0070c169d",
     "entity.ts": "b0d1503c8757e00439ef0ac8f0459883635333cf0e73365f32e21b4c0e1faab1",
     "envelope.ts": "ed73984e7996d8599ea2f5e4099d758a6407eb4a80bd7876daa93eeb77cd5987",
@@ -20,7 +22,7 @@
     "inbe-cursor.ts": "9e680687b46934a069703a51917b75d9e3e40f72f6acf49980eedaba3fe010d6",
     "inbe-record.ts": "f4148d12eec127addc96c2c9fc39a57de08e3c9d1f5f1b1e3c0b90165cac24c9",
     "inbe-store.ts": "d1bbde33a4316badf205441cc90b229036a087b7f70193a4a782559a6ec74e8c",
-    "inbe-sync.ts": "c228e58f16b856cad8aceb95e807f7c921e113dac42a0dfa3db8db583068619d",
+    "inbe-sync.ts": "2c557ba1743364e2d23af0f5383c82866b1b1518c72a4986b81d25aeeef0597c",
     "inbe-wire.ts": "b72199c339b999aa4dd090074c68caeb182010ada7a3a83c0fce9050a03d73e9",
     "keys.ts": "d9fbec5b54aed03362a67c004dde7da9250dc55df282582a5d6214c5bac9bcb0",
     "login.ts": "e862df372493315b825069219bd33474e5066899c3c0166fbdebf013524ac601",
@@ -44,7 +46,7 @@
     "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
     "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
     "url.ts": "2f9cb13e20ece2396e9b84237ded5705d67219290020535cbec8894812e09a9a",
-    "zx-package.json": "7e36613952a25dfe730f0b460ebb5c235d8a44b535b45c568aa17d348eb50ac6"
+    "zx-package.json": "6f435c6f23ce3a3c1c7fdbb6f933024ec66af8bfa8d1006f5cbb67555b23755c"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -110,12 +112,26 @@
       ],
       "evidence": "For live records, ChaCha20-Poly1305 authenticates the body, collection, record ID and key ID. Timestamps and schema fields remain outside its associated data. The protocol sends an unkeyed content hash and content-free tombstones. Upload transactions are device signed; downloaded metadata relies on the node and its connection.",
       "recommendation": "Keep v6-specific metadata scoped to the published Inbe protocol. If peers adopt a new format, authenticate all authoritative metadata and assess content-hash exposure before migration."
+    },
+    {
+      "id": "MESH-6",
+      "severity": "medium",
+      "status": "open",
+      "title": "The released online recovery proof is stable for a password and salt",
+      "files": [
+        "backup-online.ts",
+        "backup-operation.ts",
+        "backup.ts"
+      ],
+      "evidence": "Online backup retrieval sends a password-derived proof of the same value across requests for the same salt. The node stores its hash and releases encrypted recovery material. TLS protects proof transit outside loopback, while authenticated decryption and public-ID checks remain local. Transport providers disable redirects.",
+      "recommendation": "Protect backup requests and stored verifiers from logging and disclosure, keep server throttling in place, and evaluate challenge-bound retrieval for a future protocol revision."
     }
   ],
   "limitations": [
     "Internal source review and scoped runtime checks. A deployed Mesh service, OS key storage, TLS configuration, application scope enforcement and the full ZX runtime were outside this review.",
     "Callers own nonce uniqueness, authorization state, returned plaintext and durable key storage. Overwriting owned byte arrays does not prove process-wide erasure.",
-    "The Inbe opener uses each app's declared collection predicate and optional record opener. The shared client review covers their invocation boundaries. The wire comparison and private Chromium/real Mesh check cover representative app records and one registered device across concurrent first app starts."
+    "The Inbe opener uses each app's declared collection predicate and optional record opener. The shared client review covers their invocation boundaries. The wire comparison and private Chromium/real Mesh check cover representative app records and one registered device across concurrent first app starts.",
+    "A private Chromium and Mesh interoperability run exercised the same public-ID account, encrypted upload, one rejected password and confirmed restore. Live deployments, two-factor enrollment, username retrieval and server-wide attempt limits were outside that run."
   ],
   "quantum": {
     "classification": "mixed-post-quantum-and-classical",
@@ -151,6 +167,11 @@
       "title": "RFC 9106 Argon2 Memory-Hard Function",
       "url": "https://www.rfc-editor.org/rfc/rfc9106",
       "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "NIST SP 800-63B-4 Authentication and Authenticator Management",
+      "url": "https://pages.nist.gov/800-63-4/sp800-63b.html",
+      "accessed_at": "2026-12-09"
     }
   ]
 }
