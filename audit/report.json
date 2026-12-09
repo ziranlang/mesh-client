@@ -47,7 +47,7 @@
     "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
     "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
     "url.ts": "2f9cb13e20ece2396e9b84237ded5705d67219290020535cbec8894812e09a9a",
-    "zx-package.json": "2988f5e058a0aa236f09b19b5a551b10215c6d70f93a38082e85476175c8f0fa"
+    "zx-package.json": "3e480bd350b84e15f8461481b37bf3580232d5311818e444d9175bbb84463381"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -230,6 +230,15 @@
         "zx-package.json"
       ],
       "scope": "Compared the changed manifest pins against the exact registered Tao cohort commits for ziran/argon2id, ziran/ed25519, ziran/host, ziran/http, ziran/mldsa44, ziran/oqs-module, ziran/storage. Other source fingerprints match the preceding review."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "4b82f7cc42264c72d8d7387873b9be7871311172",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the changed manifest pins against the exact registered Tao cohort commits for ziran/crypto-module, ziran/storage. Other source fingerprints match the preceding review."
     }
   ]
 }
