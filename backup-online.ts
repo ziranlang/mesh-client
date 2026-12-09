@@ -1,18 +1,22 @@
 import { parseJson } from "ziran";
-import type { Header, Result } from "../http/text";
+import type { Result } from "../http/text";
 import { isHex } from "../bytes/hex";
 import { isObject } from "../json/json";
 import { openBackup, parseBackup } from "./backup";
 import { deriveBackup } from "./backup-operation";
 import type { BackupOperation, BackupResult, Derivation } from "./backup-operation";
-import type { ClientId } from "./client-id";
-import { accountSigner } from "./keys";
-import type { AccountKeys, KeyProvider } from "./keys";
-import { startLogin } from "./login";
-import type { LoginResult, Transport } from "./login";
+import { startBackupRequest } from "./backup-request";
+import type {
+  BackupRequestAuth,
+  BackupRequestOperation,
+  BackupRequestResult
+} from "./backup-request";
+import type { KeyProvider } from "./keys";
+import type { Transport } from "./login";
 import { nodeOrigin } from "./origin";
 import { validPasswordText } from "./passphrase";
-import { sessionValid } from "./session";
+
+export type { BackupRequestOperation, BackupRequestResult } from "./backup-request";
 
 function accountReference(input: string): string {
   let start = 0,
@@ -67,20 +71,15 @@ function post(
   transport: Transport,
   url: string,
   body: string,
-  maxBytes: number,
-  token: string
+  maxBytes: number
 ): Result {
-  const headers: Header[] = [
-    { name: "Accept", value: "application/json" },
-    { name: "Content-Type", value: "application/json" }
-  ];
-  if (token) {
-    headers.push({ name: "Authorization", value: "Bearer " + token });
-  }
   return transport.start({
     url,
     method: "POST",
-    headers,
+    headers: [
+      { name: "Accept", value: "application/json" },
+      { name: "Content-Type", value: "application/json" }
+    ],
     body,
     timeout: 10000,
     maxBytes
@@ -128,8 +127,7 @@ export function startOnlineBackupOpen(
       transport,
       origin + "/api/v1/account-backup/" + path,
       body,
-      maxBytes,
-      ""
+      maxBytes
     );
     if (request.state !== "started") {
       return { state: "error", error: "node" };
@@ -236,147 +234,48 @@ export interface OnlineSaveOperation {
   cancel: () => OnlineSaveResult;
 }
 
-interface SaveOptions {
-  origin: string;
-  keys: AccountKeys;
-  provider: KeyProvider;
-  client: () => ClientId;
-  now: () => number;
-  current: () => boolean;
+interface SaveOptions extends BackupRequestAuth {
   text: string;
   verifier: string;
-  twoFactor: string;
 }
 
 export function startOnlineBackupSave(
   options: SaveOptions,
   transport: Transport
 ): OnlineSaveOperation {
-  const origin = nodeOrigin(options.origin),
-    accountId = options.keys.accountId,
-    publicKey = options.keys.publicKey,
-    client = options.client,
-    now = options.now,
-    current = options.current,
-    backup = parseBackup(options.text);
-  let text = options.text,
-    verifier = options.verifier,
-    twoFactor = options.twoFactor;
-  let sign = accountSigner(options.keys, options.provider),
-    login: { poll: () => LoginResult; cancel: () => LoginResult } | undefined,
-    final: OnlineSaveResult | undefined,
-    id = 0;
-
-  function finish(result: OnlineSaveResult): OnlineSaveResult {
-    sign = () => undefined;
-    text = "";
-    verifier = "";
-    twoFactor = "";
-    login = undefined;
-    final = result;
-    return result;
+  const backup = parseBackup(options.text);
+  if (backup === undefined || !lowerHex(options.verifier, 64)) {
+    const result: OnlineSaveResult = { state: "error", error: "format" };
+    return { poll: () => result, cancel: () => result };
   }
-
-  if (!origin || backup === undefined || !lowerHex(verifier, 64)) {
-    finish({ state: "error", error: origin ? "format" : "node" });
+  const request = startBackupRequest(
+    options,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        backup: options.text,
+        salt: backup.salt,
+        verifier: options.verifier
+      })
+    },
+    transport
+  );
+  function saved(result: BackupRequestResult): OnlineSaveResult {
+    return result.state === "ready" ? { state: "saved" } : result;
   }
+  return { poll: () => saved(request.poll()), cancel: () => saved(request.cancel()) };
+}
 
-  function poll(): OnlineSaveResult {
-    if (final !== undefined) {
-      return final;
-    }
-    if (id) {
-      const reply = transport.poll(id);
-      if (reply.state === "pending") {
-        return { state: "pending" };
-      }
-      if (reply.state === "started") {
-        transport.cancel(id);
-      }
-      id = 0;
-      const value =
-        reply.state === "done" && reply.status === 200
-          ? response(reply.body)
-          : undefined;
-      return finish(
-        value !== undefined && value.stored === true
-          ? { state: "saved" }
-          : { state: "error", error: "node" }
-      );
-    }
-    if (login === undefined) {
-      const identity = client();
-      if (identity.state === "error") {
-        return finish(identity);
-      }
-      if (identity.state === "ready") {
-        if (!current()) {
-          return finish({ state: "error", error: "changed" });
-        }
-        login = startLogin(
-          {
-            origin,
-            identity: { accountId, publicKey, clientId: identity.id, restore: false },
-            sign,
-            now,
-            twoFactor
-          },
-          transport
-        );
-        sign = () => undefined;
-        twoFactor = "";
-      }
-      return { state: "pending" };
-    }
-    const authenticated = login.poll();
-    if (authenticated.state === "pending") {
-      return { state: "pending" };
-    }
-    login = undefined;
-    if (
-      authenticated.state !== "ready" ||
-      backup === undefined ||
-      !sessionValid(authenticated.session.value, now())
-    ) {
-      return finish({
-        state: "error",
-        error:
-          authenticated.state === "error" && authenticated.code === 8
-            ? "two-factor"
-            : "node"
-      });
-    }
-    if (!current()) {
-      return finish({ state: "error", error: "changed" });
-    }
-    const request = post(
-      transport,
-      origin + "/api/v1/account/backup",
-      JSON.stringify({ backup: text, salt: backup.salt, verifier }),
-      1024,
-      authenticated.session.value.token
-    );
-    text = "";
-    verifier = "";
-    if (request.state !== "started") {
-      return finish({ state: "error", error: "node" });
-    }
-    id = request.id;
-    return { state: "pending" };
-  }
+export function startOnlineBackupStatus(
+  options: BackupRequestAuth,
+  transport: Transport
+): BackupRequestOperation {
+  return startBackupRequest(options, { method: "GET" }, transport);
+}
 
-  function cancel(): OnlineSaveResult {
-    if (final !== undefined) {
-      return final;
-    }
-    if (login !== undefined) {
-      login.cancel();
-    }
-    if (id) {
-      transport.cancel(id);
-      id = 0;
-    }
-    return finish({ state: "cancelled" });
-  }
-  return { poll, cancel };
+export function startOnlineBackupRemoval(
+  options: BackupRequestAuth,
+  transport: Transport
+): BackupRequestOperation {
+  return startBackupRequest(options, { method: "DELETE" }, transport);
 }

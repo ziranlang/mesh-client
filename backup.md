@@ -56,6 +56,14 @@ authenticated public ID before returning recovery material. Rate limiting and
 other failures end the current operation. The caller chooses any later retry
 and commits the recovered identity separately.
 
+Status and removal use the same signed session as upload. They send a bodyless
+GET or DELETE to `/api/v1/account/backup`. A successful status response carries
+`stored` and may carry an integer `updated_at`. Removal acknowledges `deleted`,
+including when the backup was already absent. A failed response leaves the
+outcome unknown. Check the current status before asking the user to retry an
+ambiguous removal. Operations stop on account or origin changes. Callers may
+share a memory-only session and must clear it when its selection changes.
+
 `passphrase.ts` preserves Entity's creation policy: at least eight Unicode
 scalars, one supported decimal digit and one lowercase letter in the original
 supported ranges, within 511 UTF-8 bytes. Passwords are not trimmed or normalized;
