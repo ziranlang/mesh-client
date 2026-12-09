@@ -47,7 +47,7 @@
     "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
     "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
     "url.ts": "2f9cb13e20ece2396e9b84237ded5705d67219290020535cbec8894812e09a9a",
-    "zx-package.json": "6f435c6f23ce3a3c1c7fdbb6f933024ec66af8bfa8d1006f5cbb67555b23755c"
+    "zx-package.json": "c75350ddd48c5bc4e4133f0ad3032b2436fa5bbc767ebb93d9c401b21ec583a0"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -201,6 +201,17 @@
       "title": "NIST SP 800-63B-4 Authentication and Authenticator Management",
       "url": "https://pages.nist.gov/800-63-4/sp800-63b.html",
       "accessed_at": "2026-12-09"
+    }
+  ],
+  "follow_up_reviews": [
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "3c38c21de1fd2a2dbc802a1cdb4893e90c5f68f3",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the fixed dependency revisions with the local Tao package cohort for ziran/argon2id, ziran/ed25519, ziran/host, ziran/http, ziran/mldsa44, ziran/oqs-module, ziran/storage."
     }
   ]
 }
