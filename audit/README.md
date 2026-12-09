@@ -31,20 +31,36 @@ fixed Argon2id v1.3 settings. Opening authenticates the ciphertext before
 validating and returning the account key.
 
 Online backups share this codec and the compare-and-write installation identity.
-The upload obtains a scoped bearer through signed login and sends the ciphertext,
-salt and verifier to that same origin. Restore enforces the fixed work factors,
-rejects salt and public-ID mismatches, and leaves account selection to the caller.
-The released restore proof stays the same for a given password and salt. Its
-transport uses the strict Mesh origin policy and the HTTP providers reject
-redirects. The node's throttling and the account owner's password strength
-remain part of the protection. The source review compared these properties with
-NIST's channel, throttling and replay guidance for network authentication.
+The signed challenge produces a bearer session scoped to the selected origin,
+account and client ID. GET reads the stored state, POST uploads ciphertext,
+salt and verifier, and DELETE removes the selected account’s remote backup.
+`backup-request.ts` validates the response shape, bounds requests and checks
+current selection before sending and before returning results. Entity reuses
+its bearer in memory within the recovery dialog and clears it when selection
+changes or the dialog closes. An authorization rejection drops that cached
+session. An ambiguous deletion requires a fresh status check before another
+removal. A cancellation can stop the client from applying a result even if the
+server has already applied the request. The released subsequent requests use
+bearer credentials, with proof of possession limited to login.
+
+Restore enforces the released fixed work factors, rejects salt and public-ID
+mismatches, and leaves account selection to the caller. The proof remains
+stable for a given password and salt. The strict Mesh origin policy requires
+HTTPS outside loopback and the HTTP providers reject redirects. The server’s
+throttling and the account owner’s password strength remain part of the
+protection. The review compared the protocol with NIST guidance on protected
+channels, session secrets, rate limiting and replay resistance.
 [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html).
 
-A private Chromium run against the released Mesh server verified signed upload,
-encrypted-only backup storage, one rejected password, explicit selection and
-account persistence after reloading the app. The test used a loopback server.
-Production TLS, username recovery and two-factor enrollment were outside that run.
+Private Chromium tests used the released Mesh server with a disposable database.
+They verified encrypted-only backup storage, public ID and username recovery,
+wrong-password rejection, explicit restore and persistence after reload. Backup
+management tests also observed a signed GET changing from absent to stored and
+back to absent, 401 responses to unsigned GET and DELETE, cancellation before
+removal, a failed DELETE followed by explicit status refresh and a single
+successful removal. Local encrypted file save still worked after removal.
+Production TLS, two-factor enrollment and server throttling were outside these
+runs.
 
 The Inbe v6 client compares and creates the shared client ID and device key in
 caller-owned storage. Concurrent starters reread the durable winner. Each app

@@ -4,14 +4,15 @@
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
   "reviewed_at": "2026-12-09",
-  "source_commit": "8a54135acd67c55143b794dbb3ff3838089f9e83",
+  "source_commit": "d5f7216e53ff66abb9d49598ec7ab17677d0216b",
   "source_files": {
     "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
     "account.ts": "4fc113139d2f27c50ae710ba465fb83d147d634dfe579e4c9ec2f3a1f5f1c5b7",
     "auth.ts": "4accac8e6090335fe57b0d0ae7107d62064ed7f39381ef8bc2c909e18c8581bd",
     "authorization.ts": "7512720fda9bb6ff5eb363aa9e20fa6eb7b49f68628a7697db50f6e805abe70a",
-    "backup-online.ts": "46fbd1c70bc3eeedf319230e5c9418405120434b0ffbe897c36f920f09630ea4",
+    "backup-online.ts": "e57dd20b9c4f71a46a76a4d7023e8707d22419f06d6058e66f002565e166f1cc",
     "backup-operation.ts": "48cfe8749b91c9097781484d6ab653f037338da9dead12622fe636f194cafecf",
+    "backup-request.ts": "6f567af873fba1391eb9942654cbdccb9e8eaa2a17986074fab0a9ef316e3b77",
     "backup.ts": "1e957c7cb5a0a6f104242abf19efa64d82b73aa75b7017c7f8ed2b3b3f976973",
     "client-id.ts": "1c5b042deeb82d9914dbac201c53ad2a1b0b7e4115b3cf209e20743797f0a49c",
     "device.ts": "f34fe8fa855a96f97b0ef1b44ee919e039a493dde2f6fe6070ac1cd0070c169d",
@@ -125,13 +126,27 @@
       ],
       "evidence": "Online backup retrieval sends a password-derived proof of the same value across requests for the same salt. The node stores its hash and releases encrypted recovery material. TLS protects proof transit outside loopback, while authenticated decryption and public-ID checks remain local. Transport providers disable redirects.",
       "recommendation": "Protect backup requests and stored verifiers from logging and disclosure, keep server throttling in place, and evaluate challenge-bound retrieval for a future protocol revision."
+    },
+    {
+      "id": "MESH-7",
+      "severity": "medium",
+      "status": "open",
+      "title": "Released backup management requests use bearer session credentials",
+      "files": [
+        "backup-online.ts",
+        "backup-request.ts",
+        "login.ts",
+        "session.ts"
+      ],
+      "evidence": "A signed challenge scopes the session to the selected account, client ID and origin. The subsequent GET, POST and DELETE send the bearer in a request header. The client keeps its optional cache in memory, checks expiry and current selection, clears a rejected cached session on HTTP 401 and cancels pending work on a scope change. The released per-request contract does not establish proof of possession for the bearer. Request cancellation cannot reverse a deletion already accepted by the node.",
+      "recommendation": "Keep sessions scoped and memory-only, redact authorization headers and preserve the protected-channel requirement. Evaluate proof-of-possession sessions through a protocol change with the server."
     }
   ],
   "limitations": [
     "Internal source review and scoped runtime checks. A deployed Mesh service, OS key storage, TLS configuration, application scope enforcement and the full ZX runtime were outside this review.",
     "Callers own nonce uniqueness, authorization state, returned plaintext and durable key storage. Overwriting owned byte arrays does not prove process-wide erasure.",
     "The Inbe opener uses each app's declared collection predicate and optional record opener. The shared client review covers their invocation boundaries. The wire comparison and private Chromium/real Mesh check cover representative app records and one registered device across concurrent first app starts.",
-    "A private Chromium and Mesh interoperability run exercised the same public-ID account, encrypted upload, one rejected password and confirmed restore. Live deployments, two-factor enrollment, username retrieval and server-wide attempt limits were outside that run."
+    "Private Chromium and Mesh interoperability exercised upload, public ID and username recovery, wrong-password rejection, explicit selection and persistence, signed GET status and DELETE removal, HTTP 401 without authorization, a controlled transport failure, cancellation and encrypted local file save. Production TLS, two-factor enrollment and server-wide attempt limits were outside these runs."
   ],
   "quantum": {
     "classification": "mixed-post-quantum-and-classical",
