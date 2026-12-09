@@ -47,7 +47,7 @@
     "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
     "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
     "url.ts": "2f9cb13e20ece2396e9b84237ded5705d67219290020535cbec8894812e09a9a",
-    "zx-package.json": "f374fb8eb5cd41b15dbea2e97f66ad3362d1868246285a52ba44c5e62e09672e"
+    "zx-package.json": "f91bb4270d60cc63ed467c51f8c1ae0f10aebc44afd64ac4440b1a2c20342192"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -153,7 +153,7 @@
         "session.ts"
       ],
       "evidence": "The released server excludes X-Mesh-2FA from browser preflight headers. Backup login now supplies the released two_factor_code field in the signed body. Missing, invalid and rate-limited factor responses reach the caller separately. The operation drops its code reference after use or cancellation. Chromium verified live invalid-code feedback and retry, a recovery code consumed once, and a TOTP-authorized upload against the released native Mesh server.",
-      "recommendation": "Avoid logging factor headers or authentication bodies. Preserve the server\u2019s attempt limits and bind retries to the user-selected account, node and action."
+      "recommendation": "Avoid logging factor headers or authentication bodies. Preserve the server’s attempt limits and bind retries to the user-selected account, node and action."
     }
   ],
   "limitations": [
@@ -257,6 +257,15 @@
         "zx-package.json"
       ],
       "scope": "Traced the changed crypto, HTTP and Storage pins to their current reviewed sources. Reviewed the HMAC-SHA-256 digest and pad inputs called by Mesh, the native HTTP default request header and the account document naming dependency. Every Mesh provider source matches its reviewed fingerprint."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "6df9c83fc6e5ae6967e8907a9001dbe84f36fd11",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Traced the changed pins (ziran/argon2id, ziran/crypto-module, ziran/ed25519, ziran/host, ziran/http, ziran/mldsa44, ziran/oqs-module, ziran/storage) through the current package cohort. The Android host now resolves app Java classes through the application class loader on native-created threads. Peer manifest and review updates preserve the already reviewed provider source hashes."
     }
   ]
 }

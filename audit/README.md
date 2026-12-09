@@ -100,3 +100,8 @@ The manifest follow-up reviewed `b885a78`. It traced the libcurl default
 User-Agent, the Storage dependency and the shared HMAC-SHA-256 refactor.
 The refactored HMAC uses the same SHA-256 digest, block size and inner and
 outer padding. The Mesh provider sources matched their review hashes.
+
+The Android host dependency follow-up reviewed `6df9c83`.
+The shared host resolves app Java classes through the application class
+loader on native-created threads. The provider source files matched
+their review hashes and the manifest pins match the current cohort.
