@@ -23,6 +23,8 @@ import type { SyncPolicy } from "./inbe-wire";
 import { now } from "../time/time";
 import { clientIdentity } from "./client-id";
 
+export type { AccountSyncStore, Exchange, Request, Upload } from "./inbe-store";
+
 const application = "inbe";
 const deviceKeys = {
   generate: generateDevice,
