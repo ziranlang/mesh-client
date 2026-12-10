@@ -326,4 +326,5 @@ void zx_mesh_register(ZxRuntime *r, void *platform) {
   zx_mesh_register_envelope(r);
   zx_mesh_register_account(r);
   zx_mesh_register_social(r);
+  zx_mesh_register_sync(r);
 }

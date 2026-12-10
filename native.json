@@ -11,7 +11,8 @@
     "release.c",
     "envelope.c",
     "account.c",
-    "social.c"
+    "social.c",
+    "sync.c"
   ],
   "dependencies": [
     "bytes",

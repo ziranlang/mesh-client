@@ -1,6 +1,6 @@
 # Mesh resumable sync pages
 
-`sync.ts` implements the original Mesh resumable record-download flow: signed
+`sync.c` implements the original Mesh resumable record-download flow: signed
 `POST /api/v1/sync` page transactions from `records.ts`, advanced by explicit
 polls with cancellation, one page per transaction. It is a 1:1 port of the
 wire policy of the mesh client used by Entity and Habits
@@ -10,7 +10,8 @@ stages and recovery; `sync.zi` single-shot requests, caller reply capacity
 and registration caching). The module is pure protocol
 policy: no UI, storage, clock, randomness, login or network of its own. The
 host owns account/node-scoped durable page state and atomically merges each
-accepted page; importing `sync.ts` binds nothing.
+accepted page. The typed `sync.ts` entry uses the same C implementation on
+Linux, Android and the browser.
 
 Passing a null host selects the original's single-shot request instead: one
 signed sync transaction for a prepared body, with no page state at all.
