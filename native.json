@@ -21,7 +21,8 @@
     "device.c",
     "storage.c",
     "inbe.c",
-    "inbe_sync.c"
+    "inbe_sync.c",
+    "authorization.c"
   ],
   "dependencies": [
     "bytes",

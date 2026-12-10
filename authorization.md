@@ -1,7 +1,8 @@
 # Owner-signed authorization grants
 
-`authorization.ts` ports the released Mesh authorization surface
-(`authorization.zi`, `authorization_owner.zi` of mesh-client 490dd30). It keeps
+`authorization.c` implements the released Mesh authorization surface
+(`authorization.zi`, `authorization_owner.zi` of mesh-client 490dd30) behind the
+typed `authorization.ts`. It keeps
 the released wire bytes and result codes: grant messages, grant bodies,
 authorization requests, claim messages, owner transaction messages and the
 `X-Mesh-Tx` header JSON are byte-for-byte the released formats, and the legacy

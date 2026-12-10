@@ -40,7 +40,7 @@ static const ZxHeap *string_argument(ZxValue value, const char *function) {
   return value.heap;
 }
 
-static double byte_length(ZxValue value) {
+double zx_mesh_byte_length(ZxValue value) {
   const ZxHeap *text = string_argument(value, "text.byteLength");
   double length = 0;
   for (size_t at = 0; at < text->length; at++) {
@@ -88,7 +88,7 @@ static int valid_cursor(ZxRuntime *r, ZxValue cursor, ZxValue since) {
   if (cursor.type == ZX_STRING && !cursor.heap->length) {
     return 1;
   }
-  if (byte_length(cursor) > 511) {
+  if (zx_mesh_byte_length(cursor) > 511) {
     return 0;
   }
   ZxValue value = parsed_object(r, parse(r, cursor));
@@ -420,7 +420,7 @@ ZxValue zx_mesh_inbe_seal_request(ZxRuntime *r, const ZxValue *a) {
   }
   put(r, held[0], "encrypted_records", held[1]);
   ZxValue text = zx_json_stringify(r, held[0]);
-  if (byte_length(text) <= 1000000) {
+  if (zx_mesh_byte_length(text) <= 1000000) {
     result = text;
   }
 done:
@@ -431,7 +431,7 @@ done:
 ZxValue zx_mesh_inbe_open_page(ZxRuntime *r, ZxValue reply, ZxValue key,
                                ZxValue policy) {
   const ZxHeap *text = string_argument(reply, "text.byteLength");
-  if (!text->length || text->text[0] != '{' || byte_length(reply) >= 5242880) {
+  if (!text->length || text->text[0] != '{' || zx_mesh_byte_length(reply) >= 5242880) {
     return zx_void();
   }
   ZxValue value = parsed_object(r, parse(r, reply));

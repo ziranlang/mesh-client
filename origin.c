@@ -336,4 +336,5 @@ void zx_mesh_register(ZxRuntime *r, void *platform) {
   zx_mesh_register_storage(r);
   zx_mesh_register_inbe(r);
   zx_mesh_register_inbe_sync(r);
+  zx_mesh_register_authorization(r);
 }

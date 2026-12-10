@@ -140,7 +140,7 @@ session renewal and two-attempt receive lifetime through injected callbacks.
 `release.ts` validates signed release descriptors and canonical signed messages.
 See [remote events](events.md) and [signed releases](release.md).
 
-`authorization.ts` ports owner-signed grants, registration authorization,
+`authorization.c` implements owner-signed grants, registration authorization,
 rendezvous claiming and challenge headers. `envelope.ts` seals collection keys
 with ML-KEM-768 and ChaCha20-Poly1305. See [authorization](authorization.md) and
 [collection-key envelopes](envelope.md) for the released wire contracts.
