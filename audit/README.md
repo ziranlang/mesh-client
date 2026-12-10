@@ -159,3 +159,9 @@ client. The HTTP review records 58 result and wire comparisons, a local
 libcurl and private Chromium run, and builds for both Android ABIs. This
 follow-up changes the package pin. Existing Mesh findings retain their
 recorded disposition.
+
+## Follow-up 2026-12-10
+
+Source baseline `e088096`. The package pins the reviewed typed HTTP client and Storage at 45c5983f81a8cb9a7b294653a85285cc50291449. The Storage diff since the Lua text compatibility revision contains only its source review and matching fingerprints. The dependency reviews cover request validation, transport ownership and text conversion.
+
+Local checks compared 698 Linux and browser outputs and reopened the same client ID using the pinned Storage provider on Linux and in Chromium.

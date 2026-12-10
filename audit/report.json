@@ -3,8 +3,8 @@
   "module": "mesh",
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
-  "reviewed_at": "2026-12-09",
-  "source_commit": "cb10f35b381410eadb4c2852c09004ca8e2aa9bd",
+  "reviewed_at": "2026-12-10",
+  "source_commit": "e0880962e7893b184974654bc8b97f9d24d1623b",
   "source_files": {
     "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
     "account.ts": "4fc113139d2f27c50ae710ba465fb83d147d634dfe579e4c9ec2f3a1f5f1c5b7",
@@ -54,7 +54,7 @@
     "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
     "wire.h": "353a859026c65146be19c054d4826aa2d9057bbc5780bcd5425c0debc8f28f78",
-    "zx-package.json": "1c91d2feaf22a5f01a6c75c088dfe6fd6fb9ef2da9cff6dd10707f12506762b5"
+    "zx-package.json": "4da5bda99ae631841fb2d92b84e56998ecc6c19f0abadb03921b757372de41b8"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -370,6 +370,16 @@
         "zx-package.json"
       ],
       "scope": "Reviewed Mesh HTTP call sites against ziran/http@4a55de21dd4a. The C guest preserves request methods and bounds, transfer IDs, result states, status codes and optional ETags. Verified exact HTTP wire and results in managed run 42e40e164977dcf117306c0111871b828bb8 and native/browser loopback in ecf43c7b891cf16ef99575e816c097cdc398. The manifest pin is the only changed Mesh source."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "e0880962e7893b184974654bc8b97f9d24d1623b",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "The package pins the reviewed typed HTTP client and Storage at 45c5983f81a8cb9a7b294653a85285cc50291449. The Storage diff since the Lua text compatibility revision contains only its source review and matching fingerprints. The dependency reviews cover request validation, transport ownership and text conversion.",
+      "verification": "Local checks compared 698 Linux and browser outputs and reopened the same client ID using the pinned Storage provider on Linux and in Chromium."
     }
   ]
 }
