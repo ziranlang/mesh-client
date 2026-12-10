@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "ziran/mesh-module",
-  "description": "Generic Tao mesh module for portable ZX applications.",
+  "description": "Connect to the Mesh network.",
   "entries": {
     "account": {
       "source": "account.ts",
