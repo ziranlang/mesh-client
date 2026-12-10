@@ -1,6 +1,12 @@
 # Mesh signed releases
 
-`release.ts` ports the released `release.zi` signed-release codec. It has no
+`release.c` implements the released signed-release codec. `release.ts` supplies
+the public types and thin native bindings. JSON spans and byte-oriented string
+decoding use the JSON module's public C header. Hashing, hex and UTF-8 validation
+use the shared Crypto, Bytes and Text modules. Linux, Android and WebAssembly
+build the same source. See the [source review](audit/release.md).
+
+It has no
 transport: parsing is pure, and signature verification is injected as
 `verify(signature, publicKey, message)` over decoded byte arrays, so no
 signing service is bound by importing the module.
@@ -22,7 +28,8 @@ signing service is bound by importing the module.
 | `MeshParseRelease` | `parseRelease` |
 
 `parseRelease(json, publicHex, maximumSize, verify)` parses with the ported
-original scanner, not a general JSON reader: fields must appear once,
+original scanner: the first literal field spelling is selected, duplicate
+members retain their original order,
 strings cap at the JSON limit, hex strings decode by nibble, numbers scan
 with the original float loop, and nesting stays within the original depth of
 64. The public key must decode to exactly 32 bytes; an unusable key reports
@@ -33,10 +40,10 @@ The canonical signed message is
 host API, module API, data schema and key ID, then the artifact count and
 each artifact's variant, SHA-256 and size, then the dependency count and each
 dependency's app ID, version, SHA-256 and size, one field per line. A
-rejected signature still tries the released 1-year legacy message: the 19
+rejected signature still tries the released legacy message: the 19
 leading bytes are replaced with `daochi-zib-release-v2` and verification
 runs again. Both failures leave the release invalid; either success accepts
-it.
+it. The parser does not enforce a clock-based retirement date for that domain.
 
 Validation preserves the original bounds. The JSON document stays within
 65,536 bytes. Versions are exactly three dot-separated decimal components

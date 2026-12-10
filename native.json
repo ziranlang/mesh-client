@@ -7,11 +7,13 @@
     "backup.c",
     "policy.c",
     "backup_operation.c",
-    "backup_wire.c"
+    "backup_wire.c",
+    "release.c"
   ],
   "dependencies": [
     "bytes",
     "crypto",
-    "text"
+    "text",
+    "json"
   ]
 }

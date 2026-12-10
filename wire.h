@@ -93,4 +93,6 @@ int zx_mesh_session_valid(ZxRuntime *, ZxValue, ZxValue);
 ZxValue zx_mesh_start_login(ZxRuntime *, ZxValue, const ZxValue *, size_t);
 ZxValue zx_mesh_account_signer(ZxRuntime *, ZxValue, const ZxValue *, size_t);
 
+void zx_mesh_register_release(ZxRuntime *);
+
 #endif
