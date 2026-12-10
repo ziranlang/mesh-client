@@ -190,3 +190,18 @@ Local Linux and private Chromium matched all 492 original TypeScript cases, incl
 Source baseline `656c647`. Reviewed raw JSON spans, cursor field bounds, bytewise ordering, request limits, snapshot lifetime, cancellation and recovery. The host commits each accepted page before the operation adopts its cursor. The typed adapter retains the caller's transport across page callbacks on all targets.
 
 The original TypeScript and C matched 854 Linux and Chromium rows, including malformed and oversized cursors, raw request bodies, retry and cancellation traces, and merge rejection. Both Linux clients uploaded 66 encrypted records to a private Mesh node using real account and device signatures, cancelled after committing 64, then resumed the final two and verified the decrypted documents. Strict C99, `make check`, Practice, Diary and both unsigned Android ARM builds passed. Habits passed its normal checks using committed `896652b` in private scratch. The active Habits manifest and lock described different dependencies. Scoped formatting passed. Global formatting reported `apps/waozi/habits/host/installed-client.ts`.
+
+## Records follow-up 2026-12-10
+
+Source baseline `f78fefe`. Reviewed canonical v1 metadata and envelope fields, MRV2 frame bounds,
+Base64url and AEAD calls, scoped session snapshots, exact registration and
+transaction transcripts, the two replay attempts, one re-registration after a
+cached device rejection, and callback lifetimes across polling and
+cancellation.
+
+Local verification matched 266 released Linux and Chromium cases byte for byte,
+24 independent libsodium v1 and v2 encryption comparisons and a clean ASan and
+UBSan run. Both clients used a private Mesh node for a signed 66-record
+encrypted upload, cancellation after 64 records and exact two-record resume.
+The canonical unsigned APK linked arm64-v8a and armeabi-v7a. Habits, Practice
+and Diary passed stock TypeScript and Tao checks.

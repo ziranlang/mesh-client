@@ -4,7 +4,7 @@
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
   "reviewed_at": "2026-12-10",
-  "source_commit": "656c64757b8e80076902a7d2c6be10a1041d8dde",
+  "source_commit": "f78fefe4de4a46fd34ceed2d2535b484b31be80b",
   "source_files": {
     "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
     "account.c": "3d68e362b8b40c5d070590e325579af11f6415ae0eda652a7c9599e40bbb772b",
@@ -34,15 +34,17 @@
     "keys.ts": "f51a4b0f6c1e8776673c28cb6da9c62c923f9015d9eb523eedb25f5cba5cc36c",
     "login.ts": "74352a3d9ddea40f077d5f2d3951962b2e6d5adc48594ef60538a3a247011482",
     "login_wire.c": "e48e97ef755d8c305df9d8d9673cf4ee092b95f7eff668573769a664206d0f98",
-    "native.json": "47909730d1741a2eff5e11454a25e0bafa7e6c98ab97c97051a87ade9aac6360",
+    "native.json": "f90ea5a1b29c45a56ac0242a37eea40ede573ceced9fbffbb89d2dc3048a916c",
     "oqs.ts": "8a155af242fbf99ecb8948774985461851319e6cca0b9e986da83dce13cea610",
-    "origin.c": "2ef38f24a33a237591add87db08edba8203ac93510ce79be844a3819f50b8470",
+    "origin.c": "e8a2d914a13adb249e81fd1d6b3be0eb3c22e174410bf091acccc0b3115f7143",
     "origin.ts": "ac068400d4225f44f18516039dbecf0e3b85d0c0f1fed263fff14041e2b2570e",
     "passphrase.ts": "800d48a0dcd7c5df1bc546fc9add87d1b1df5555d1f96981c3b08811bde9cb07",
     "policy.c": "47eda5b4a1b14b06268dc388bca9fcf84b6cb8d8dc586c2a282140335837fd63",
-    "record.ts": "9270637ac2a0dc14038171c83c1a313a4b146149bf47242295a4d4a2ed889ebe",
+    "record.c": "759e24f227773ecd88d6ebde3ff850420648d4add0c1c0b2289c01663ed9986b",
+    "record.ts": "6c714559254401cac072dc8b172296a199e09b930cc26aa7d9aa5fd29f159927",
     "records-http.ts": "964632e518e8b9cc7c0ab13cb569a7991d27cae8e97512cbb935c800d11e665b",
-    "records.ts": "c0ccd612508b211075965e61b920ca1e715f085edfaab212b257f0300843694f",
+    "records.c": "9d40914b3f3cb478dce84edd2d47fc47b2180d10fbe48ac5a9233e90b39b4aa6",
+    "records.ts": "28f76276cd3cec2d8d9d563c02ca8fe24afb954c059ee6c1607b653c1fc0546b",
     "recovery.ts": "33e17e6967dc917c2356221dfd7cf016dc2d7f8e2bc674e5ac180001b2fec46e",
     "release.c": "83db1bf0517e8b50cbd189d8f393b45bd453e756b343a2a370a823555d449ccc",
     "release.ts": "774a4ba1d5d5749dc04fdf4c8c79d5096cc84f762f24e3ea50ccdd1720077d15",
@@ -58,7 +60,7 @@
     "sync.c": "332eb9a71fee23512cb2833bb22608b29e52d3407ab74ad137d065ad44b87838",
     "sync.ts": "f23dfbc9a390a7e0ab5553fd19bfc200f4b008fc3d44bb74e1cc2ede3c6bff3f",
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
-    "wire.h": "329d64c45538570a92225adb4c0fd202a4fa955f92015d13f239246082e44b51",
+    "wire.h": "5b0dcb731ee60921acc3429a71efdf9483bb30679e014c8904d9792e2904e35b",
     "zx-package.json": "b170102e0614e39a9df18749095d52f480a725138d63fa739f61c38913fd8af3"
   },
   "status": "reviewed-with-findings",
@@ -93,7 +95,7 @@
       "status": "open",
       "title": "The released v1 record key ID is routing metadata",
       "files": [
-        "record.ts"
+        "record.c"
       ],
       "evidence": "The v1 AEAD binds canonical record metadata. The specified v1 metadata omits key ID, while MRV2 authenticates it alongside the schema.",
       "recommendation": "Use an authoritative key mapping for v1 reads and prefer MRV2 for new records where peers support it."
@@ -108,7 +110,7 @@
         "origin.ts",
         "url.ts",
         "login_wire.c",
-        "records.ts"
+        "records.c"
       ],
       "evidence": "The released URL composition rules allow printable ASCII HTTPS bases with paths and private IPv4 HTTP bases. Credential operations use the stricter nodeOrigin check, which restricts HTTP to loopback and rejects user information, paths and query delimiters.",
       "recommendation": "Keep credential requests on the strict origin boundary and select routes from application-owned values."
@@ -449,6 +451,22 @@
       ],
       "scope": "Reviewed bounded UTF-16 JSON span scanning and raw field copies, cursor decoding and unsigned UTF-8 ordering, snapshot and callback lifetime, reply capacity recovery, and cursor adoption only after the host commits the page. The typed native adapter retains the caller’s transport across page callbacks.",
       "verification": "Compared 854 original TypeScript rows byte-for-byte on Linux and Chromium. Both Linux clients logged in and signed an upload of 66 encrypted records against a private Mesh node, cancelled after committing 64, then resumed and decrypted the final two. Strict C99, make check, Practice, Diary, Habits at committed 896652b, both Android ARM builds and scoped formatting passed. The concurrent Habits manifest and lock differed; global formatting reported apps/waozi/habits/host/installed-client.ts."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "f78fefe4de4a46fd34ceed2d2535b484b31be80b",
+      "files": [
+        "native.json",
+        "origin.c",
+        "record.c",
+        "record.ts",
+        "records.c",
+        "records.ts",
+        "wire.h"
+      ],
+      "scope": "Reviewed canonical v1 metadata and envelope fields, MRV2 frame bounds, Base64url and AEAD calls, scoped session snapshots, exact registration and transaction transcripts, the two replay attempts, one re-registration after a cached device rejection, and callback lifetimes across polling and cancellation.",
+      "verification": "Local verification matched 266 released Linux and Chromium cases byte for byte, 24 independent libsodium v1 and v2 encryption comparisons and a clean ASan and UBSan run. Both clients used a private Mesh node for a signed 66-record encrypted upload, cancellation after 64 records and exact two-record resume. The canonical unsigned APK linked arm64-v8a and armeabi-v7a. Habits, Practice and Diary passed stock TypeScript and Tao checks."
     }
   ]
 }
