@@ -165,7 +165,7 @@
     "ziran/storage": "630e211599340923f80205614ee2dee098c73db0",
     "ziran/sync": "f026806463d16736a4b9843f60558efd6ac53cd2",
     "ziran/text": "b5d2735c74c67ba8f6cf0dc6cd7d1b41a1f940d2",
-    "ziran/time": "71090585f70d2a076499491c561366855b366374"
+    "ziran/time": "2be56105ce2374c116e018ec2d575244f9004c18"
   },
   "hosts": {
     "native": "native.json",
