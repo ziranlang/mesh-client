@@ -1,0 +1,654 @@
+{
+  "format": 1,
+  "module": "mesh",
+  "audit_kind": "source-review",
+  "reviewer": "Codex-assisted internal review",
+  "reviewed_at": "2026-12-10",
+  "source_commit": "be85530e750db0dba5f2ba90bd31117316125337",
+  "source_files": {
+    "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
+    "account-request.ts": "15b4fc08d020db85b22b96dfbc16bc521af043b6e84891e02eaaddfb7b3f93c3",
+    "account.c": "3d68e362b8b40c5d070590e325579af11f6415ae0eda652a7c9599e40bbb772b",
+    "account.ts": "b864ff82c50f748444b363e2b80ffa2b97161004a228fa157c0eaf666019c5ad",
+    "account_request.c": "31224a629763c16b1613dd00d82547a1aa94dcc0fa4938fb956d5677fe3dba9c",
+    "auth.ts": "44c3528b73f51c109f99dbeb619d0511db4c4e61e4832c4474a868e4cd240c02",
+    "authorization.c": "b607042de2954e24d228fed40768629139d43295a63547a24cadb92c46b89264",
+    "authorization.ts": "93f8bf7cfd3c729e1f19810914d60d51f1c488739cf244ca65aa2303e3dae739",
+    "backup-online.ts": "042ec7202bdfcd957620d47362d01ecdb5dbe47bb1b3dcbf4f99ad5959af3063",
+    "backup-operation.ts": "2b3698807ef702eeb84069556d7130ab4a883d9ef31a70c5880a3965ca5ce79f",
+    "backup-request.ts": "5c166314e91800cf793217fb2233ae3cddea81896a9ccbae5b1000cced55922c",
+    "backup.c": "b699b9a2243f0b572a291b703e723cae3d6fb5455cd491389a4c8f102469dd2c",
+    "backup.ts": "aa2d34b631496f25cbcfcc44f8be6df34c98266ad2e8ca73f3232a5dd4e41505",
+    "backup_operation.c": "91ee900961805f08cb81465ff64a3e7aece5d539905454a3f592e4b7d94f6b4e",
+    "backup_wire.c": "69da5701e4e61bb05257fba5e0af945a34ced45d39942dfb916c52f78684f8fb",
+    "client-id.ts": "7cb5e6cecc360f954b987f0944b334971ad7b4b0a7d2ab9e0de850cd990c743f",
+    "client_id.c": "9844d40e2047196132e31b5435db944de43c409ba727843cd37a8341a7507b60",
+    "device.c": "052f169304de18b2dc6b12964c0723def3805600f4c8ed0109845d288b24f1a8",
+    "device.ts": "ed296a1760a6cd6a14bb5dc8ef68a4b65344649f71e561a4bc11f7870123e29d",
+    "entity.c": "d399e8e19e5ae1bda89a985175d6791484aee904e742b9f65c790cc230d379f8",
+    "entity.ts": "c75b8c929426e6c311800c4f98470485f389ff2592337a14d790682f33713f65",
+    "envelope.c": "a7a7c696705c722da9e3e9784c3c104f9cb5ee349e2ce4e3129d68c891580ce6",
+    "envelope.ts": "7c88790e768853295acde65541b417aa5c558a3b2af43f53baa2656639777a1f",
+    "events.c": "83fe72350fd82cf0e4e67d2ea5dc85775d84dcc891337a79724aa7ad84394bf0",
+    "events.ts": "b16260f1cfc08298f9fcc38ea166518a0a3edac61837f176d615feb07f5ce439",
+    "http.ts": "84ccc9449b9ad45b0eb930dbeda4357f8eca327cae7fd0fd9987be727330d118",
+    "inbe-cursor.ts": "36751f4aab681891b9fa2d6bb3cda20399abebb5f17876c936d639660fabe762",
+    "inbe-record.ts": "66beb3f3e1b214dc507ffaeb80b51b64d8383d8200064cfbc7456f17fdb6a5c0",
+    "inbe-store.ts": "d1bbde33a4316badf205441cc90b229036a087b7f70193a4a782559a6ec74e8c",
+    "inbe-sync.ts": "57fd8182c6942760b659194af60097b453b73f369f6823caf63020b3c9da3b2c",
+    "inbe-wire.ts": "877c296ff52af0fbfdc191cae843633a2a116aeb25ad687a74765ac50fb5bbe3",
+    "inbe.c": "87e57c5aea36107635e8c7e5e5635ce1d92e6add34c23a4ca222a6d62302df09",
+    "inbe_sync.c": "6be75a57f2e62bb2c70af5ffb0f43ec8bf3b9e026f721920f14a4492954d4039",
+    "keys.c": "9a0139b61a35fbc56803517f518aa8211f56f048e9f08b089383cfa9b9de18f6",
+    "keys.ts": "f51a4b0f6c1e8776673c28cb6da9c62c923f9015d9eb523eedb25f5cba5cc36c",
+    "login.ts": "74352a3d9ddea40f077d5f2d3951962b2e6d5adc48594ef60538a3a247011482",
+    "login_wire.c": "e48e97ef755d8c305df9d8d9673cf4ee092b95f7eff668573769a664206d0f98",
+    "native.json": "54838e7008d7aadbe2d43fd137aa9a2a9d8e2be3165ef8981c2f9aceb85e00fa",
+    "oqs.ts": "8a155af242fbf99ecb8948774985461851319e6cca0b9e986da83dce13cea610",
+    "origin.c": "7640fb085dfe334077cbc19f59a869cbd07cc86406f1e7aa7fe03883b98b2ab2",
+    "origin.ts": "ac068400d4225f44f18516039dbecf0e3b85d0c0f1fed263fff14041e2b2570e",
+    "passphrase.ts": "800d48a0dcd7c5df1bc546fc9add87d1b1df5555d1f96981c3b08811bde9cb07",
+    "policy.c": "47eda5b4a1b14b06268dc388bca9fcf84b6cb8d8dc586c2a282140335837fd63",
+    "record.c": "e23e6e691abc19d17f910c8bc8e553315c6d474865c9c28b7b33e80dabddd93b",
+    "record.ts": "6c714559254401cac072dc8b172296a199e09b930cc26aa7d9aa5fd29f159927",
+    "records-http.ts": "964632e518e8b9cc7c0ab13cb569a7991d27cae8e97512cbb935c800d11e665b",
+    "records.c": "9d40914b3f3cb478dce84edd2d47fc47b2180d10fbe48ac5a9233e90b39b4aa6",
+    "records.ts": "28f76276cd3cec2d8d9d563c02ca8fe24afb954c059ee6c1607b653c1fc0546b",
+    "recovery.ts": "33e17e6967dc917c2356221dfd7cf016dc2d7f8e2bc674e5ac180001b2fec46e",
+    "release.c": "83db1bf0517e8b50cbd189d8f393b45bd453e756b343a2a370a823555d449ccc",
+    "release.ts": "774a4ba1d5d5749dc04fdf4c8c79d5096cc84f762f24e3ea50ccdd1720077d15",
+    "rewards-http.ts": "959f06d3267c496e1939164e2837e14fc7bee9f8529a00f6dfcbbd6149af67c5",
+    "rewards.c": "a39baa33b71d1bfca7bb490d8198c7cdd8a485fe7f94457a034faf546c316aa1",
+    "rewards.ts": "74eaf78f1b2ba8547ac8e87daed1261b38eca833cb0eb1f9f823ef7ba04b2f00",
+    "seed.ts": "0d46b9c11eb14ed20281adb31340e6cd959800dd6d60280432f94cfa0d93b06f",
+    "session.ts": "7035bea22afc82f989dfd973a4dc71d28c8e017cdce718270170974e7c3726dc",
+    "social-http.ts": "78277db363b7c2c7af8313e06d7d31b13e4450578bda5467ca01e5868e97904a",
+    "social.c": "f6c5ea47c02206f3d32d9fa6ec2b50543c7e4e18168610a7fbc58819f5408fd3",
+    "social.ts": "36a18db42acf2ffe62416c59444876280c5f6b992a63e1b0cc8e9cc312cde6a5",
+    "storage.c": "39405d5c934c3b0ccebe8c899596a35c4c4fadf4a81dafc91b36f3ec900b78d9",
+    "storage.ts": "c97dfcc183cdbd85859eb4157f70f31ac9f1e4204d0a26a4183634a1efbe07fd",
+    "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
+    "sync.c": "332eb9a71fee23512cb2833bb22608b29e52d3407ab74ad137d065ad44b87838",
+    "sync.ts": "f23dfbc9a390a7e0ab5553fd19bfc200f4b008fc3d44bb74e1cc2ede3c6bff3f",
+    "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
+    "wire.h": "287de883d430641b04ad00251d19d511851a03881571535d60fa2f5b1f59a4f0",
+    "ziran_mesh.h": "407cff828f5895f4c73422e420b6c01d1454ba5d1649e44d2766b17d86266893",
+    "zx-package.json": "0da5d21a4ad593b787290d49254f8d83161806dcea458c321e9f702f2a157506"
+  },
+  "status": "reviewed-with-findings",
+  "findings": [
+    {
+      "id": "MESH-1",
+      "severity": "medium",
+      "status": "fixed",
+      "title": "Invalid exported KEM buffers were not validated and wiped consistently",
+      "files": [
+        "envelope.ts"
+      ],
+      "evidence": "Key and shared-secret inputs now require exact lengths and integer byte values. Malformed provider key or shared-secret arrays are overwritten before returning.",
+      "recommendation": "Keep low-level provider ownership and buffer validation explicit."
+    },
+    {
+      "id": "MESH-2",
+      "severity": "medium",
+      "status": "open",
+      "title": "Collection-key decryption does not establish owner authorization",
+      "files": [
+        "authorization.ts",
+        "envelope.ts",
+        "oqs.ts"
+      ],
+      "evidence": "The envelope independently authenticates bound grant attributes. The owner signature and rights are checked through separate grant operations supplied by the caller.",
+      "recommendation": "Require the verified owner grant and current scope before applying a decrypted key."
+    },
+    {
+      "id": "MESH-3",
+      "severity": "low",
+      "status": "open",
+      "title": "The released v1 record key ID is routing metadata",
+      "files": [
+        "record.c"
+      ],
+      "evidence": "The v1 AEAD binds canonical record metadata. The specified v1 metadata omits key ID, while MRV2 authenticates it alongside the schema.",
+      "recommendation": "Use an authoritative key mapping for v1 reads and prefer MRV2 for new records where peers support it."
+    },
+    {
+      "id": "MESH-4",
+      "severity": "medium",
+      "status": "open",
+      "title": "URL composition and credential origin have distinct input policies",
+      "files": [
+        "origin.c",
+        "origin.ts",
+        "url.ts",
+        "login_wire.c",
+        "records.c"
+      ],
+      "evidence": "The released URL composition rules allow printable ASCII HTTPS bases with paths and private IPv4 HTTP bases. Credential operations use the stricter nodeOrigin check, which restricts HTTP to loopback and rejects user information, paths and query delimiters.",
+      "recommendation": "Keep credential requests on the strict origin boundary and select routes from application-owned values."
+    },
+    {
+      "id": "MESH-5",
+      "severity": "low",
+      "status": "open",
+      "title": "The released Inbe v6 envelope uses server-trusted record metadata",
+      "files": [
+        "inbe-record.ts",
+        "inbe-wire.ts",
+        "inbe-sync.ts"
+      ],
+      "evidence": "For live records, ChaCha20-Poly1305 authenticates the body, collection, record ID and key ID. Timestamps and schema fields remain outside its associated data. The protocol sends an unkeyed content hash and content-free tombstones. Upload transactions are device signed; downloaded metadata relies on the node and its connection.",
+      "recommendation": "Keep v6-specific metadata scoped to the published Inbe protocol. If peers adopt a new format, authenticate all authoritative metadata and assess content-hash exposure before migration."
+    },
+    {
+      "id": "MESH-6",
+      "severity": "medium",
+      "status": "open",
+      "title": "The released online recovery proof is stable for a password and salt",
+      "files": [
+        "backup.c",
+        "backup_operation.c",
+        "backup_wire.c"
+      ],
+      "evidence": "Online backup retrieval sends a password-derived proof of the same value across requests for the same salt. The node stores its hash and releases encrypted recovery material. TLS protects proof transit outside loopback, while authenticated decryption and public-ID checks remain local. Transport providers disable redirects.",
+      "recommendation": "Protect backup requests and stored verifiers from logging and disclosure, keep server throttling in place, and evaluate challenge-bound retrieval for a future protocol revision."
+    },
+    {
+      "id": "MESH-7",
+      "severity": "medium",
+      "status": "open",
+      "title": "Released backup management requests use bearer session credentials",
+      "files": [
+        "backup_wire.c",
+        "login_wire.c"
+      ],
+      "evidence": "A signed challenge scopes the session to the selected account, client ID and origin. The subsequent GET, POST and DELETE send the bearer in a request header. The client keeps its optional cache in memory, checks expiry and current selection, clears a rejected cached session on HTTP 401 and cancels pending work on a scope change. The released per-request contract does not establish proof of possession for the bearer. Request cancellation cannot reverse a deletion already accepted by the node.",
+      "recommendation": "Keep sessions scoped and memory-only, redact authorization headers and preserve the protected-channel requirement. Evaluate proof-of-possession sessions through a protocol change with the server."
+    },
+    {
+      "id": "MESH-8",
+      "severity": "medium",
+      "status": "fixed",
+      "title": "Backup authentication could not complete a browser two-factor challenge",
+      "files": [
+        "auth.ts",
+        "backup_wire.c",
+        "login_wire.c",
+        "session.ts"
+      ],
+      "evidence": "The released server excludes X-Mesh-2FA from browser preflight headers. The C backup login supplies two_factor_code in the signed JSON body and returns distinct factor rejections. The operation drops its code reference after use or cancellation. Earlier Chromium interoperability exercised an invalid-code retry, a recovery code and a TOTP-authorized upload. The C follow-up checked the invalid-code result independently on native.",
+      "recommendation": "Avoid logging factor headers or authentication bodies. Preserve the server’s attempt limits and bind retries to the user-selected account, node and action."
+    },
+    {
+      "id": "MESH-9",
+      "severity": "low",
+      "status": "fixed",
+      "title": "The C session parser accepted malformed transport statuses",
+      "files": [
+        "login_wire.c",
+        "session.ts"
+      ],
+      "evidence": "The parser previously compared a status as a double without checking type or finiteness. A NaN or fractional value from an invalid adapter could reach the success branch. The parser now requires an unsigned safe integer and only recognizes integer HTTP success statuses. The native follow-up covered NaN, infinity, negative and fractional statuses, a valid response and a second-factor rejection.",
+      "recommendation": "Keep transport adapters typed and validate status at response parsing boundaries."
+    }
+  ],
+  "limitations": [
+    "Internal source review and scoped runtime checks. A deployed Mesh service, OS key storage, TLS configuration, application scope enforcement and the full ZX runtime were outside this review.",
+    "Callers own nonce uniqueness, authorization state, returned plaintext and durable key storage. Overwriting owned byte arrays does not prove process-wide erasure.",
+    "The Inbe opener uses each app's declared collection predicate and optional record opener. The shared client review covers their invocation boundaries. The wire comparison and private Chromium/real Mesh check cover representative app records and one registered device across concurrent first app starts.",
+    "Earlier private Chromium and Mesh interoperability exercised upload, public ID and username recovery, wrong-password rejection, explicit selection and persistence, signed GET status and DELETE removal, HTTP 401 without authorization, a controlled transport failure, cancellation and encrypted local file save. An earlier Chromium run also exercised signed backup login and online backup operations with both accepted factors. These were tests of the preceding client implementation. Deployed TLS, enrollment in client UI and live rate-limit thresholds were outside these runs.",
+    "The C follow-up reviewed the current native registration, parsers, typed transport and provider boundaries. A private generated native executable checked session acceptance, factor rejection, clock limits and encrypted recovery with the shared OpenSSL provider. This check did not read live application data, audit the remote server or inspect provider internals.",
+    "The signed-release follow-up preserves both released signing domains and byte-oriented decoding, including control characters in the runtime field. Callers still select a trusted publisher key and enforce app identity, rollback, runtime/API compatibility, dependency policy and actual artifact hashes. Ed25519 release authentication is classical. Android evidence for this follow-up is compilation, not installation."
+  ],
+  "quantum": {
+    "classification": "mixed-post-quantum-and-classical",
+    "algorithms": [
+      "ML-KEM-768",
+      "ML-DSA-44",
+      "Ed25519",
+      "ChaCha20-Poly1305",
+      "XChaCha20-Poly1305",
+      "HKDF-SHA-256",
+      "Argon2id",
+      "HMAC-SHA-256"
+    ],
+    "notes": "Account signatures and collection delivery include algorithms covered by FIPS 203 and 204. Classical device signatures and transport trust remain. This review does not establish system-wide post-quantum security or cryptographic module validation."
+  },
+  "references": [
+    {
+      "title": "NIST FIPS 203",
+      "url": "https://csrc.nist.gov/pubs/fips/203/final",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "NIST FIPS 204",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "NIST IR 8547",
+      "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "RFC 9106 Argon2 Memory-Hard Function",
+      "url": "https://www.rfc-editor.org/rfc/rfc9106",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "NIST SP 800-63B-4 Authentication and Authenticator Management",
+      "url": "https://pages.nist.gov/800-63-4/sp800-63b.html",
+      "accessed_at": "2026-12-09"
+    }
+  ],
+  "follow_up_reviews": [
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "3c38c21de1fd2a2dbc802a1cdb4893e90c5f68f3",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the fixed dependency revisions with the local Tao package cohort for ziran/argon2id, ziran/ed25519, ziran/host, ziran/http, ziran/mldsa44, ziran/oqs-module, ziran/storage."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "479b8860784ea31baa4696cb13a6f873b7195359",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the fixed Storage dependency with the pushed local cohort revision. All other reviewed Mesh source fingerprints match. The local ZX package build compiled the current package entries with this dependency."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "e79114ef9868070fbc804c9d73e4be27f5a6bcac",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the changed manifest pins against the exact registered Tao cohort commits for ziran/argon2id, ziran/ed25519, ziran/host, ziran/http, ziran/mldsa44, ziran/oqs-module, ziran/storage. Other source fingerprints match the preceding review."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "4b82f7cc42264c72d8d7387873b9be7871311172",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the changed manifest pins against the exact registered Tao cohort commits for ziran/crypto-module, ziran/storage. Other source fingerprints match the preceding review."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "a1a7d2f32da304fac3a94ebd5e34d00bf31f8762",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the changed manifest pins against the exact registered Tao cohort commits for ziran/crypto-module, ziran/storage. Other source fingerprints match the preceding review."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "b885a78d76efcc971e707746d5b7212222ebc0f6",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Traced the changed crypto, HTTP and Storage pins to their current reviewed sources. Reviewed the HMAC-SHA-256 digest and pad inputs called by Mesh, the native HTTP default request header and the account document naming dependency. Every Mesh provider source matches its reviewed fingerprint."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "6df9c83fc6e5ae6967e8907a9001dbe84f36fd11",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Traced the changed pins (ziran/argon2id, ziran/crypto-module, ziran/ed25519, ziran/host, ziran/http, ziran/mldsa44, ziran/oqs-module, ziran/storage) through the current package cohort. The Android host now resolves app Java classes through the application class loader on native-created threads. Peer manifest and review updates preserve the already reviewed provider source hashes."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "ea0ff77419dda567c523287d60fb36e78006a1fc",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Reviewed exact package dependencies ziran/argon2id, ziran/bytes, ziran/crypto-module, ziran/ed25519, ziran/http, ziran/mldsa44, ziran/oqs-module, ziran/storage against the Ziran cohort. The shared bytes C implementation retains lowercase hex output and unpadded base64url with canonical trailing-bit checks. All previously reviewed provider source hashes matched. The bundled inbe-store source declares types only and adds no new runtime entry."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "d7589e47588d11c1ba3a3a04e39a6d7b74dcf55c",
+      "files": [
+        "inbe-sync.ts",
+        "zx-package.json"
+      ],
+      "scope": "Compared the package dependency targets ziran/argon2id@de9be02, ziran/bytes@71aa8c1, ziran/crypto-module@1e33a85, ziran/ed25519@a1c42a5, ziran/host@e3b4f6b, ziran/http@2219d99, ziran/json@3e41139, ziran/mldsa44@0c102bc, ziran/oqs-module@517712b, ziran/rpc@c73d999, ziran/storage@1537614, ziran/sync@95e7605, ziran/text@b1f8fbe, ziran/time@04152de with Tao SDK 39b6b8b. Reviewed the Host additions that resolve explicit native service names through the embedding. Reviewed the migration from a raw account store types asset to four named type exports in the compiled inbe-sync declaration. Checked that no type export executes at runtime. Traced Text UTF-8 validation and the changed HTTP, storage, signing, Host, and sync dependency pins in the current package graph."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "d7589e47588d11c1ba3a3a04e39a6d7b74dcf55c",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Checked the peer versions ziran/argon2id@02f35d036d6c, ziran/bytes@346b36e1d0ea, ziran/crypto-module@58955b1a25ea, ziran/ed25519@e98e381be89b, ziran/host@3e9b517b8be8, ziran/http@592c6d54c776, ziran/mldsa44@4e87f6085834, ziran/oqs-module@c3a83b67a404, ziran/rpc@aa524f03ef9c, ziran/storage@e626bcebd723, ziran/sync@7870baa88ef1, ziran/text@699ee8292af7, ziran/time@7cd3f8b2353b against the corrected SDK declarations at adf393fc3769. Existing provider source hashes remain covered by their preceding reviews."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "81ee7199d080cba98fa0ba4a0b7d605d23c4b2a8",
+      "files": [
+        "auth.ts",
+        "backup-online.ts",
+        "backup-operation.ts",
+        "backup-request.ts",
+        "backup.c",
+        "backup.ts",
+        "backup_operation.c",
+        "backup_wire.c",
+        "keys.c",
+        "keys.ts",
+        "login.ts",
+        "login_wire.c",
+        "native.json",
+        "origin.c",
+        "origin.ts",
+        "passphrase.ts",
+        "policy.c",
+        "recovery.ts",
+        "seed.ts",
+        "session.ts",
+        "url.ts",
+        "wire.h",
+        "zx-package.json"
+      ],
+      "scope": "Reviewed the C port of account login, challenge scope, key validation, recovery document import, authenticated encrypted backup, asynchronous recovery, URL policy, and domain-separated seed derivation. Verified the native descriptors and canonical core bindings. Compared response and operation boundaries with the previous TypeScript implementation. The follow-up also validated HTTP status types and wipes temporary login body bytes after hashing. Native behavior and strict C99 verification passed in managed run 64eaaa1e77e769ec734d011c94d356eb1cef."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "81ee7199d080cba98fa0ba4a0b7d605d23c4b2a8",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Aligned exact package peer versions to the integrated SDK graph. ziran/argon2id@09316b7d5831, ziran/crypto-module@6e4bb006b6da, ziran/ed25519@d9a675c6b70a, ziran/http@28b6f6b3adb3, ziran/mldsa44@2db696b9aad7, ziran/oqs-module@561f0b0aca91, ziran/storage@d2b486fa918b, ziran/sync@f026806463d1."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "76fd6b6e299b526a7329229e257d5e959aa91131",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Verified exact SDK peer pins for ziran/ed25519@f2fabad1f9e5, ziran/mldsa44@d6e43faaa42d, ziran/storage@1cb610c4ab74. The storage C port retains the typed document, account-scope and compare-and-write contracts used by this module."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "0d3c200b0da50d2603549614ad94b054d15e836e",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Reviewed Mesh HTTP call sites against ziran/http@4a55de21dd4a. The C guest preserves request methods and bounds, transfer IDs, result states, status codes and optional ETags. Verified exact HTTP wire and results in managed run 42e40e164977dcf117306c0111871b828bb8 and native/browser loopback in ecf43c7b891cf16ef99575e816c097cdc398. The manifest pin is the only changed Mesh source."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "e0880962e7893b184974654bc8b97f9d24d1623b",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "The package pins the reviewed typed HTTP client and Storage at 45c5983f81a8cb9a7b294653a85285cc50291449. The Storage diff since the Lua text compatibility revision contains only its source review and matching fingerprints. The dependency reviews cover request validation, transport ownership and text conversion.",
+      "verification": "Local checks compared 698 Linux and browser outputs and reopened the same client ID using the pinned Storage provider on Linux and in Chromium."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "cbc02ae9011c9b048f1eb22e3dd75ab0c82587d5",
+      "files": [
+        "release.c",
+        "release.ts",
+        "native.json",
+        "origin.c",
+        "wire.h",
+        "zx-package.json"
+      ],
+      "scope": "Reviewed the C signed-release parser, thin typed interface and native registration. Traced input, nesting, integer and field bounds; first-literal-key selection; byte-oriented string decoding; exact current and legacy signing messages; callback roots and mutation; invalid-result clearing; and full-length SHA-256 comparison. See audit/release.md for trust, rollback, delimiter and classical-signature limitations. The shared JSON span API is pinned to 20c1bbba5ade0214c946c78719188485133345c8 and its public header is included in the package. OQS and Storage peer pins advance to the separately reviewed 48277b1082d21d02d0e5b79e560714689dcc7220 and 630e211599340923f80205614ee2dee098c73db0; their reviewed source fingerprints match.",
+      "verification": "Local source VM, native executable, Node WebAssembly and private Chromium comparisons matched 334 original-TS release results and every verifier byte array. Explicit collections inside callbacks matched all 334 cases. Native ASan/UBSan had no diagnostics. Both Android ARM compilers accepted strict C99; no app was installed by this check. A real Ed25519 provider passed eight acceptance/tamper cases across both released domains. Separate comparisons matched 1400 helper results and 24 prior/current JSON member cases. JSON and Mesh package builds include the public header, release entry and C provider source."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "25f7f420b242f04b2e84149ae49f42d762a88fdf",
+      "files": [
+        "account.c",
+        "account.ts",
+        "authorization.ts",
+        "envelope.c",
+        "envelope.ts",
+        "login_wire.c",
+        "native.json",
+        "origin.c",
+        "policy.c",
+        "wire.h"
+      ],
+      "scope": "The C collection-envelope implementation preserves the released ciphertext and header field order, verifies recipient and grant scope, and clears temporary secrets, used shared-secret arrays and invalid key buffers. The typed browser facade preserves the provider key-array identities. The account C bindings retain the signed deletion body, request bounds, reentrant cancellation and cached terminal results.",
+      "verification": "Local checks compared 324 account and envelope results in Linux and Chromium with the original implementation, including real ML-KEM providers, byte-exact signed requests and transport callbacks. The Linux origin suite matched 698 results, and the Habits storage fixture matched 230 lines. Strict C99 compilation, the unsigned APK for both ARM ABIs, make check, npm run format:check and npm run check:habits passed."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "7097da4c5c44e67ba5e9aee55af0e1d3bd5c694e",
+      "files": [
+        "login_wire.c",
+        "native.json",
+        "origin.c",
+        "social.c",
+        "social.ts",
+        "wire.h"
+      ],
+      "scope": "Reviewed the native Social wire builders, UTF-8 query and alias byte limits, legacy JSON escaping, strict action paths, scoped bearer credentials, session replacement, login signing, one unauthorized retry and transport polling and cancellation. Shared login preparation and acceptance use the existing account provider. The typed adapter keeps the caller’s bound session live across native and browser calls.",
+      "verification": "Local Linux and private Chromium matched all 492 original TypeScript cases, including complete outbound request objects, signing messages, session replacement, reentrant pending cancellation and cached terminal results. Linux clients both completed the same eight-operation lifecycle against a fresh private Mesh node with real ML-DSA-44 login and a rejected cached bearer. Strict C99, make check, Habits, Practice and Diary entry checks and both Android ARM APK builds succeeded. Scoped formatting passed. Global formatting reported an unrelated Breeze stylesheet parse error."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "656c64757b8e80076902a7d2c6be10a1041d8dde",
+      "files": [
+        "native.json",
+        "origin.c",
+        "sync.c",
+        "sync.ts",
+        "wire.h"
+      ],
+      "scope": "Reviewed bounded UTF-16 JSON span scanning and raw field copies, cursor decoding and unsigned UTF-8 ordering, snapshot and callback lifetime, reply capacity recovery, and cursor adoption only after the host commits the page. The typed native adapter retains the caller’s transport across page callbacks.",
+      "verification": "Compared 854 original TypeScript rows byte-for-byte on Linux and Chromium. Both Linux clients logged in and signed an upload of 66 encrypted records against a private Mesh node, cancelled after committing 64, then resumed and decrypted the final two. Strict C99, make check, Practice, Diary, Habits at committed 896652b, both Android ARM builds and scoped formatting passed. The concurrent Habits manifest and lock differed; global formatting reported apps/waozi/habits/host/installed-client.ts."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "f78fefe4de4a46fd34ceed2d2535b484b31be80b",
+      "files": [
+        "native.json",
+        "origin.c",
+        "record.c",
+        "record.ts",
+        "records.c",
+        "records.ts",
+        "wire.h"
+      ],
+      "scope": "Reviewed canonical v1 metadata and envelope fields, MRV2 frame bounds, Base64url and AEAD calls, scoped session snapshots, exact registration and transaction transcripts, the two replay attempts, one re-registration after a cached device rejection, and callback lifetimes across polling and cancellation.",
+      "verification": "Local verification matched 266 released Linux and Chromium cases byte for byte, 24 independent libsodium v1 and v2 encryption comparisons and a clean ASan and UBSan run. Both clients used a private Mesh node for a signed 66-record encrypted upload, cancellation after 64 records and exact two-record resume. The canonical unsigned APK linked arm64-v8a and armeabi-v7a. Habits, Practice and Diary passed stock TypeScript and Tao checks."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "5a3147e8c1cd1d13ab881bab5f99008aed120a29",
+      "files": [
+        "events.c",
+        "events.ts",
+        "native.json",
+        "origin.c",
+        "rewards.c",
+        "rewards.ts",
+        "wire.h"
+      ],
+      "scope": "Reviewed node origin and event account binding, raw JSON field and number bounds, reward name and body validation, bearer status handling, the signed login and retry sequence, callback lifetimes and terminal result identity across Linux and WebAssembly.",
+      "verification": "Local verification matched all 439 released Linux, Chromium, ASan and UBSan cases byte for byte. A private Mesh node exercised a WebSocket 401 and signed login, ready and change frames after an encrypted upload, and live reward statuses 401, 200, 200, 403 and 404. Both unsigned Android ARM builds linked. Habits, Practice and Diary passed stock TypeScript and Tao checks."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "5a3147e8c1cd1d13ab881bab5f99008aed120a29",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "The Mesh manifest pins Crypto 74200ed70a687f5ce7c567012d3869219d892d1c and Argon2id b0a9b32401971d402e9989240a2d5b0bbd991c9a. Argon2id pins the same Crypto revision. The audit records the native Mesh source revision and file digests."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Claude-assisted internal review",
+      "source_commit": "af8c32dd069e02d9ccce08f684606b5ce95a3585",
+      "files": [
+        "device.c",
+        "device.ts",
+        "entity.c",
+        "entity.ts",
+        "native.json",
+        "origin.c",
+        "record.c",
+        "storage.c",
+        "storage.ts",
+        "wire.h",
+        "zx-package.json"
+      ],
+      "scope": "Reviewed the Entity v1 record and chunk key derivation, sealing and metadata bounds; device seed, public-key and key-ID checks, provider failure passthrough, the captured signer and seed release; the bearer settings, scope provenance, stored-second parsing, media key names and the one-hour registration window. Also reviewed callback rooting across provider calls and the ziran/time pin to 2be5610.",
+      "verification": "Local verification matched the preserved TypeScript outputs byte for byte: 320 Entity, 80 device and 419 storage rows on Linux and in Chromium, from both the scratch candidate and the canonical module. The ASan and UBSan runs were clean and identical. The canonical unsigned APK linked arm64-v8a and armeabi-v7a. The package built and verified with the new sources, and Habits passed the Tao check with Mesh linked to this revision. These codecs make no network calls, so no private node was needed."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Claude-assisted internal review",
+      "source_commit": "d3e56aadb88107be7e1704a16704757abbfbf424",
+      "files": [
+        "inbe-cursor.ts",
+        "inbe-record.ts",
+        "inbe-wire.ts",
+        "inbe.c",
+        "native.json",
+        "origin.c",
+        "wire.h"
+      ],
+      "scope": "Reviewed Inbe ID and cursor validation, the HMAC record key, record sealing bounds, timestamps and free-note accounting, AEAD metadata, strict UTF-8 and JSON checks on opened records, content hashes, the app collection predicate and optional opener, the v6 request and page envelopes, and callback rooting across nonce and policy calls.",
+      "verification": "Local verification matched 165 preserved TypeScript rows byte for byte on Linux, in Chromium and under ASan and UBSan, from both the scratch candidate and the canonical module, including sealed request and page round trips. The canonical unsigned APK linked arm64-v8a and armeabi-v7a. The package built and verified, and Habits, Practice and Diary passed Tao checks with Mesh linked to this revision. The codecs make no network calls and their request bytes are identical to the previous implementation."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Claude-assisted internal review",
+      "source_commit": "f40df30204c78dd959e914084784e7c0252f0929",
+      "files": [
+        "device.c",
+        "inbe-sync.ts",
+        "inbe.c",
+        "inbe_sync.c",
+        "native.json",
+        "origin.c",
+        "wire.h"
+      ],
+      "scope": "Reviewed the Inbe account sync loop: client and device identity installation with compare-and-write, pending identity writes, signed login on a missing or expired bearer, registration hint reuse, record exchange paging, finish polling, the retry and idle schedule, stop and the stale-account guard, and callback rooting across storage, store, transport and signer calls.",
+      "verification": "A private Mesh node ran the same 41-line lifecycle for the previous TypeScript and the C version on fresh databases, three rounds each with identical output. Client A uploaded 20 encrypted records, including a deletion, in two exchanges. Client B downloaded them across a cursor page and refreshed on request. The run also covered stop, stale-account, unreachable-node and bad-key paths. The ASan and UBSan run was clean and identical. A synchronous 70-line fixture matched on Linux and in Chromium. The canonical unsigned APK linked arm64-v8a and armeabi-v7a, the package verified, and Habits, Practice and Diary passed Tao checks against this revision."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Claude-assisted internal review",
+      "source_commit": "96ba2c5eac7b884e7718edc299b250cae0b2509e",
+      "files": [
+        "entity.c",
+        "zx-package.json"
+      ],
+      "scope": "Recorded the manifest description change and the removal of three explanatory comments from entity.c. Neither change alters code or dependency revisions.",
+      "verification": "The Entity fixture still matched its 320 preserved rows on Linux after the comment removal."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Claude-assisted internal review",
+      "source_commit": "ec499e0bb143b35cca2ceab059ac19237abb6221",
+      "files": [
+        "authorization.c",
+        "authorization.ts",
+        "inbe.c",
+        "native.json",
+        "origin.c",
+        "wire.h"
+      ],
+      "scope": "Reviewed the native owner authorization: grant validity limits and scope ordering, the exact grant message and body bytes including upper-case control escapes, the raw member scanner with duplicate, alias and unknown member rejection, per-field byte limits and NUL truncation, the challenge, credential, owner and public rendezvous readers, claim messages and bodies, the owner transaction message and X-Mesh-Tx header, server clock use, grant approval signing, the registration-then-request owner operation with its transport states, cancellation and terminal result identity, and callback rooting across signer, verifier, random and transport calls.",
+      "verification": "A 176-row fixture with valid and invalid grants matched the preserved TypeScript byte for byte on Linux and in Chromium, and under ASan and UBSan, after ASan found and the review fixed an unrooted result held across signer callbacks. A private Mesh node ran the same seven-line owner lifecycle for the TypeScript and C versions: signed login, device registration, an authorization request read back as an owner rendezvous, cancellation, an unknown-grant revocation, early cancellation and a scope mismatch; it also ran clean under ASan and UBSan. Both Android ARM builds linked the natives, and authorization.ts and its envelope.ts consumer passed ziran check. The package verification could not run because the sibling argon2id checkout is ahead of the Mesh pin."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Claude-assisted internal review",
+      "source_commit": "ccc2fe537fc0a397e508610a88e79618d5ee2ac9",
+      "files": [
+        "client-id.ts",
+        "client_id.c",
+        "native.json",
+        "origin.c",
+        "wire.h"
+      ],
+      "scope": "Reviewed the native client ID record: the stored-ID check, the not-ready and failed storage states, the random-ID check, the compare-and-write install with the missing expectation, write failure and rejection, adoption of a competing writer's value after a conflict, and callback rooting across storage calls.",
+      "verification": "A 168-line fixture covering ready, invalid, created, conflicting, failed, rejected, not-ready and failed-storage cases matched the preserved TypeScript byte for byte on Linux, in Chromium and under ASan and UBSan. The private-node Inbe sync lifecycle, which installs the client ID, still produced its 41 identical lines. Both Android ARM builds linked the native."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "159218bb448ea08e28cf3c336398ef978b15db7e",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared dependency changes with the prior review and checked each new exact commit against its canonical module checkout. All other manifest fields and reviewed source fingerprints matched."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Claude-assisted internal review",
+      "source_commit": "be85530e750db0dba5f2ba90bd31117316125337",
+      "files": [
+        "account-request.ts",
+        "account_request.c",
+        "native.json",
+        "origin.c",
+        "rewards.c",
+        "wire.h",
+        "ziran_mesh.h",
+        "zx-package.json"
+      ],
+      "scope": "Reviewed the shared bearer account request: route, method, body, timeout and reply limit checks, the live-bearer shortcut, challenge, signed login and bearer stages, the single re-login after a 401, terminal result identity, cancellation, the HTTP status on failed requests, the Content-Type header only for a non-empty body, the reward claim result built on the shared machine, and rooting of the request object across host callbacks.",
+      "verification": "A scripted transport recorded the full request bytes and results of 30 reward scenarios before the change; the refactored reward claim reproduced them byte for byte on Linux, in Chromium and under ASan and UBSan. A private Mesh node ran the same reward lifecycle before and after, in two rounds and under the sanitizers, after the node run exposed and the review fixed an unrooted request object. A 26-scenario generic fixture covered GET without a body, POST with one, 402 and 403 statuses, the 401 re-login, transport failures, cancellation and invalid routes, and matched in Chromium. Both Android ARM builds linked the natives."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "97d8a79f7149aca81c93b9c078714ca16a8a9a77",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared dependency changes with the prior review and checked each new exact commit against its canonical module checkout. All other manifest fields and reviewed source fingerprints matched."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "6f983742d99c29e1e8b886a9c4809e4c77379bf6",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared dependency changes with the prior review and checked each new exact commit against its canonical module checkout. All other manifest fields and reviewed source fingerprints matched."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "a1f2d552fb3057f6d08bd224f1f8dcbdc61901b6",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared dependency changes with the prior review and checked each new exact commit against its canonical module checkout. All other manifest fields and reviewed source fingerprints matched."
+    }
+  ]
+}

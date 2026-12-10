@@ -1,5 +1,1 @@
-build/
-*.log
-ziran.local.toml
-
-backup/
+/build/

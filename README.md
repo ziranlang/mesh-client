@@ -1,164 +1,163 @@
-# Mesh Client
+# Mesh client
 
-Ziran library for applications that sync with
-[Mesh](https://mesh.ziran-lang.org). Package name and public namespace:
-`mesh_client`. No server, mesh node, database, or UI implementation; no Kryon
-dependency. Add it with
-`ziran add https://git.waozi.xyz/ziranlang/mesh-client.git`.
+This directory is the canonical checkout of the independent
+[Mesh module repository](https://git.waozi.xyz/ziran/mesh-module), pinned by
+Ziran as a Git submodule. It contains the portable client/protocol port; full
+Mesh parity is still in progress. The existing Mesh server has its own
+repository and is not replaced by this client code.
 
-## Quick start
+The module imports shared byte, text, JSON and cryptographic contracts from
+neighboring SDK modules. Host HTTP, signing and Argon2id providers remain
+explicit optional dependencies. Source imports and build paths are unchanged
+by the repository boundary. Build consumers use the enclosing Ziran SDK.
 
-Import `mesh_client/client` and `mesh_client/sync`, then:
+This optional module implements the current Mesh challenge/login exchange. It
+uses caller-selected accounts and caller-owned identity storage, with exchanges
+advanced explicitly by the application.
+Entity and other applications can use the same protocol without depending on
+each other's screens or storage.
 
-- Set `Client.app_id`; supply a `Device` with a persisted Ed25519 key and signer,
-  and a cryptographically random 64-digit hex nonce callback.
-- Implement the host boundaries `SendRequest` (bounded HTTP) and `ReceiveEvent`
-  (bounded WebSocket); every response buffer must be NUL terminated, including on
-  error. A native host can adapt both to Ziran's curl HTTP and WebSocket modules.
-- Persist `Session` to keep bearer tokens across restarts; account keys must
-  outlive them.
-- Own in the app: payload format, response merge, key store, platform transport.
-  The library does not provision keys, revoke devices, store account data, or
-  merge application records.
+`origin.ts` validates node origins using Entity's existing contract: HTTPS, or
+HTTP on loopback for local development, without credentials, paths or parameters.
+`auth.ts` prepares the exact login JSON, hashes its UTF-8 bytes and asks the
+caller to sign the canonical `mesh-sync-v1` message. It validates ML-DSA-44 public
+key and signature encodings and emits the current `X-Mesh-*` headers. The signer
+must belong to the supplied identity and return `undefined` on failure. This
+protocol code does not generate or verify ML-DSA signatures.
 
-## Wire compatibility
+`origin.c` implements the Entity origin check used by `origin.ts` and ports
+the four URL operations from the original Mesh client's `url.zi`. Linux,
+Android and browser WebAssembly compile this same C source through
+`native.json`. `url.ts` exposes the original base URL and path composition
+contract, which accepts HTTP on private IPv4 networks and permits paths in
+the base. Authentication and account operations use the stricter
+`nodeOrigin` policy. URL composition accepts the caller's route and should
+only be used with routes chosen by the application.
 
-Released protocol bytes keep their original spelling; renaming them would
-invalidate signatures or stop existing users from decrypting:
+`keys.ts` supplies account creation and the current `account-key-v1` plaintext
+key-file codec. Account IDs are SHA-256 of the decoded public-key bytes. Reading
+checks the ID, derives the public key from the private key and verifies a signed
+proof before returning normalized keys. Unknown fields, duplicate fields and
+older formats fail; the current file accepts LF or CRLF and an optional UTF-8
+BOM. Writing emits the original five fields in their canonical order.
 
-- `daochi-*` signature contexts, `X-Daochi-*` HTTP headers;
-- `daochi-record-v1` envelopes and `daochi-entity-v1/*` key derivation strings;
-- `account-key-v1` and `ksync-account-key-v2` key files, account IDs, stored
-  state, and result codes.
+`recovery.ts` extends that private device document with the current optional
+`self_context` hex field. It preserves up to 127 UTF-8 bytes of recovery context,
+including spaces and Unicode, and rejects controls, malformed Unicode, duplicate
+fields and unknown fields. Device storage and sealed-backup plaintext use this
+same codec so restoring an account retains its app recovery material. These
+plaintext documents are internal storage; user-facing backups use `backup.ts`.
 
-Old `daochi_client` imports and `Daochi*` source aliases are not provided.
-Release APIs are `MeshRelease`, `MeshParseRelease`, `MeshSha256Matches`, and the
-`MESH_RELEASE_*` limits. The package rename does not migrate stored data.
+The codec accepts an explicit key provider; its type-only dependency does not
+bind a signing service. The optional `../mldsa44/keys.ts` implements that provider
+on native, Android and browser targets. `accountSigner` connects validated keys to the
+login operation without selecting or persisting an identity.
 
-## Modules
+`session.ts` parses the response, preserves known/unknown public-profile fields,
+and calculates expiry with the existing 30-second margin. `sessionValid` checks
+expiry against an integer Unix-seconds clock, including clock rollback. Invalid
+or overflowing expiry calculations yield an immediately expired session.
 
-Import as `mesh_client/<name>`; the export list in `ziran.toml` is the source
-of truth.
+`login.ts` accepts an explicit transport and returns one operation with `poll`
+and `cancel`. `http.ts` binds that operation to the optional HTTP module:
 
-| Module | Provides |
-| --- | --- |
-| `wire`, `protocol` | canonical challenge, login body, and signed message builders; canonical protocol constants |
-| `url` | HTTPS and local network URL policy |
-| `auth` | challenge parsing, signed login preparation, token parsing; `AUTH_2FA_REQUIRED` result |
-| `client` | login and bearer requests with one fresh login after a `401`; `X-Mesh-2FA` pass-through |
-| `account`, `async_account` | challenge-signed account deletion without transmitting a key backup; TOTP setup/confirm (`SetupTwoFactorTotp`, `ConfirmTwoFactorTotp`); async variant that never blocks the host event loop |
-| `social` | alias and friend requests, actions, lists, stats |
-| `transaction` | canonical device registration and protocol v6 transaction messages |
-| `sync` | signed device registration and protocol v6 sync requests; `PrepareRequestHeader`, `SignTransactionHeader`, `PrepareSyncHeader` |
-| `record` | encrypted profile v1 (`daochi-record-v1`) envelopes with canonical authenticated metadata; native, link libsodium |
-| `record_v2` | compact single-encoded record envelope v2 (`MRV2`): ~25% smaller wire payload and ~2x faster encode/decode than v1 |
-| `record_codec` | optional bounded gzip packing (`gzip-v1`) before encryption; native, link zlib |
-| `entity`, `entity_native` | per-kind record keys and convergent 8 MiB chunk sealing; `entity_native` is SIMD accelerated through libsodium with byte-identical output |
-| `keys`, `keys_native` | ML-DSA-44 key pair with SHA-256 public id, message signing, plain and passphrase-encrypted key files; `keys_native` adds Argon2id `mesh-account-key-v3` export/import (libsodium); `keys.ValidateIdentity` verifies an existing account and private-key proof without creating or replacing keys |
-| `crypto` | PBKDF2 for key files, ChaCha20-Poly1305 and XChaCha20-Poly1305; passes SHA-256, HMAC-SHA-256, and hex from the [crypto](https://git.waozi.xyz/ziranlang/crypto) package |
-| `crypto_native` | libsodium provider: bounded SHA-256, streaming digests, HMAC-SHA-256, XChaCha20-Poly1305, secure random bytes, buffer clearing, compatible Argon2id exports; same 24-byte nonces and appended authentication tags as existing encrypted content |
-| `seed` | HKDF-SHA-256 master-seed key separation: isolated 32-byte subkeys from a 32-byte account master seed, so apps never need the raw ML-DSA-44 signing key |
-| `envelope` | approved collection keys; the host stores the separate recipient key |
-| `authorization`, `authorization_owner` | owner-signed authorization wire values; owner operations keep protocol v6 ML-DSA and registered-device signatures |
-| `delegated`, `async_delegated` | key-bound session and scoped sync transports that never populate `HttpRequest.token`; poll-driven counterpart for session renewal and scoped requests |
-| `async_client`, `async_sync` | polled login, bearer requests, and signed sync operations |
-| `sync_flow` | resumable record pages, bounded transfer recovery, cursor validation |
-| `events` | WebSocket URL and event validation, one event wait through a host callback |
-| `release` | signed app releases (`daochi-zib-release-v2`) |
-| `rewards` | node-issued rewards an account claims; the client names only the reward, never an amount, and re-claiming credits nothing |
+```ts
+import {login} from "../../modules/mesh/http";
 
-## Native links
-
-- `record`, `crypto_native`, `entity_native`, `keys_native`: link libsodium.
-- `record_codec`: native hosts link zlib (`-lz`); Emscripten hosts use `-sUSE_ZLIB=1`.
-- `keys` signing uses the [oqs](https://git.waozi.xyz/ziranlang/oqs) package.
-
-## Registration hint
-
-`Session.registration` remembers one successful device registration for up to an
-hour between successful requests, scoped to the normalized node URL, account,
-app, client, device key ID, and public key; sync then sends only its signed
-transaction. The node still verifies both signatures and revocation on every
-request. A missing-device response permits one fresh registration and a newly
-signed transaction; revoked devices cannot register again. Clearing or renewing
-the bearer session clears the hint. Hosts may save this public metadata with
-`WriteRegistration` and restore it with `ReadRegistration`; it contains no
-private key or bearer token.
-
-## Async transport
-
-`BeginRequest`/`PollRequest` and `BeginSync`/`PollSync` with `AsyncTransport`:
-the poll returns `-1` while pending, `0` on transport failure, or `1` with the
-HTTP status when complete; every completed response must be NUL terminated. Keep
-the pending operation, session, client identity, signing contexts, body, and
-extra header strings alive until completion or cancellation; each pending
-operation has its own transport context. `CancelRequest` and `CancelSync`
-release an active transfer and finish with `AUTH_REQUEST_FAILED`. Both modes
-share the one-login retry after a `401`; sync modes share the registration and
-transaction builders. A transport may resend a signed POST when a reused
-connection drops after the node committed it; sync recognizes the exact replay
-response and retries with a fresh nonce inside its bounded recovery budget. The
-node's replay protection remains enforced.
-
-## SyncFlow: accounts larger than one buffer
-
-- After a capacity failure, sync switches to the server's encrypted record
-  pages: it signs each page request, retries interrupted transfers, and
-  validates forward cursor progress. One bounded response buffer spans pages;
-  total account size has no fixed client buffer limit. Smaller record pages are
-  tried when a page overflows; other failures keep the existing result codes. An
-  optional transport `failure` callback reports `TRANSFER_FAILURE_CAPACITY`.
-- Host callbacks load and save account-and-node-local `SyncPageState`, prepare
-  the app's current encrypted records, and accept each response. `accept` must
-  atomically merge records and persist the proposed next state; returning false
-  does not advance durable progress. Only a terminal page may advance the
-  account watermark. On restart the library resumes the saved cursor; cancel
-  releases the current transfer and owned request memory. The `clock` callback
-  refreshes transaction time between pages. These callbacks contain app storage
-  policy, not page requests or transport retry decisions.
-- `prepare` receives the maximum encrypted record count for the next upload,
-  including any reduction after an oversized page; retain its returned body
-  until the next `prepare` call or completion.
-- Zero means download only: after overflow recovery or while resuming a partial
-  download, uploads are omitted until the terminal page, so the download cursor
-  cannot keep moving. A later sync uploads the retained local queue.
-
-## Signed request headers
-
-`sync.PrepareRequestHeader` prepares the same account/device signed v6
-transaction for an exact HTTP method, path, and byte-counted body, including
-empty GET/HEAD bodies and binary blob uploads. Hosts that already stream and
-hash the body can use `sync.SignTransactionHeader` with an explicit
-`transaction.SyncTransaction`; its account, app, and device must match the
-supplied client. `PrepareSyncHeader` retains the existing POST sync behavior.
-The host still owns transport, pinned-node policy, session/key storage, and
-remote acknowledgment handling.
-
-## Tests
-
-```
-sh tests/run.sh
+const operation = login({origin, identity, sign, now});
+// Poll on application ticks while state is "pending". Stop when ready,
+// cancelled or error. Cancel when navigating away or switching accounts.
+const result = operation.poll();
 ```
 
-Runs with the toolchain selected by `ziran pkg path ziran`; includes portable
-`.zx` URL and wire tests and a saved `.zir` to `.zx` round trip. An ignored
-`ziran.local.toml` selects the local compiler at `../../ziran`; otherwise
-`ziran.lock` is used. Overrides: `ZIRAN_BIN` (launcher), `ZIRAN_DIR` and
-`ZI2C_BIN` (compiler), `OQS_DIR`, `CRYPTO_DIR`.
+The operation snapshots the origin, account and client identity before sending
+the challenge request. A ready result includes that scope with the session; it
+does not silently apply the result to the application's currently selected
+account. Polling a terminal result or cancelling again preserves the result.
+Cancellation releases the outstanding request. Challenge and login responses are
+bounded to 4,095 and 8,191 UTF-8 bytes, respectively. Each request times out after
+10 seconds. The application owns polling and any explicit subsequent attempt.
 
-## Pinned dependencies
+Errors preserve the Mesh client result numbers: 1 invalid origin, 2 invalid
+identity, 3 invalid payload/response, 4 challenge failure, 5 signing failure,
+6 login request failure, 7 authentication rejection, and 8 two-factor required.
+Transport failures also carry their original HTTP-module error. Successful
+preparation corresponds to result 0. There are no retries, redirects or legacy
+protocol-domain attempts. A two-factor challenge is terminal; a subsequent
+operation receives the user's code explicitly.
 
-| Dependency | Ref |
-| --- | --- |
-| [Ziran](https://git.waozi.xyz/ziranlang/ziran) toolchain | `5db3d3c39425d5dfe4bfe4a84e6f6e2e5a810ad0` |
-| [oqs](https://git.waozi.xyz/ziranlang/oqs) | `22d2ddbdc236796953c905a05a2cebf5ab1b4ff3` |
-| [crypto](https://git.waozi.xyz/ziranlang/crypto) | `cd4a75b3383e49dd5eb10a18b2181fe74b161880` |
+`backup.ts` exposes the C encrypted backup codec without selecting a
+KDF provider, UI, storage or transport. See [encrypted backups](backup.md) for the
+exact derivation parameters, authenticated format and recovery contract.
+`backup-operation.ts` exposes cancellable preparation and opening with a supplied
+KDF and random source. `backup-online.ts` uses the same C codec and state
+machines through a supplied account transport.
 
-## Portability
+`records.ts` implements signed device registration and bearer record transactions
+with injected transport, ML-DSA-44 account signing and Ed25519 device signing.
+`records-http.ts` binds the optional HTTP provider. See [record requests](records.md)
+for wire limits, registration hints, cancellation and explicit recovery steps.
 
-URL policy, wire builders, and signed device registration message construction
-compile and run as portable `.zx`. The full HTTP client is not yet a `.zx`
-bundle: host transport, digest, and signer callbacks need bundle capabilities.
-Native Linux integration is tested; browser and Android transports are
-application host work. Strings use Ziran's `TextView` and bounded
-`TextUntilNul` instead of a native string-layout adapter.
+`inbe_sync.c` runs the released Inbe v6 exchange for an app-owned store behind
+the typed `inbe-sync.ts`. Its caller supplies the active-account guard, identity
+storage, collection predicate and change callback. The app advances it on its
+own frames and stops it on account changes. `inbe.c` implements the v6 request,
+cursor and encrypted record layout behind the typed `inbe-cursor.ts`,
+`inbe-record.ts` and `inbe-wire.ts`. Each store owns its outbox, staged pages,
+durable commits and collection-specific document rules.
+
+`device.c` provisions and validates the original Ed25519 device identity.
+`storage.c` provides the original bearer and registration-hint codecs with
+explicit host provenance and scope checks. See [device and session storage](device-storage.md).
+
+`record.ts` seals and opens the released v1 JSON and v2 MRV2 encrypted record
+formats with portable XChaCha20-Poly1305. See [encrypted records](record.md) for
+metadata, nonce and decoding-capacity contracts.
+
+`account.ts` supplies signed account deletion and all five two-factor operations.
+`account-http.ts` binds the optional HTTP provider. See [account operations](account.md)
+for action mappings, scope checks and cancellation.
+
+`seed.ts` implements all four released master-seed key derivations with portable
+HKDF-SHA-256. See [master-seed key separation](seed.md) for exact labels and bounds.
+
+`entity.ts` ports the legacy Entity record/blob/chunk keys and encrypted wire
+formats, including metadata validation and collection/nonce/envelope helpers.
+See [Entity v1 data](entity.md) for the content-hash and capacity contracts.
+
+`sync.ts` adds the original resumable page state, page request/acceptance rules,
+registration caching and explicitly polled single-shot or paged synchronization.
+`sync-http.ts` binds the optional HTTP provider. See [synchronization](sync.md).
+
+`social.ts` supplies the seven original profile/alias/social requests and their
+polled bearer lifetimes. `rewards.ts` supplies claim validation, request bodies,
+response parsing and the reward operation. Their optional HTTP adapters are
+`social-http.ts` and `rewards-http.ts`. See [social requests](social.md) and
+[reward claims](rewards.md).
+
+`account-request.ts` sends one bearer request to an `/api/v1/` route of the
+account's node. `account_request.c` runs the shared challenge, login and bearer
+stages with one retry after a 401, and reward claims use the same machine. A
+failed request reports its HTTP status beside the result code. Other modules
+reach it from C through `ziran_mesh.h`.
+
+`events.ts` validates WebSocket URLs and remote events, with the original
+session renewal and two-attempt receive lifetime through injected callbacks.
+`release.ts` validates signed release descriptors and canonical signed messages.
+See [remote events](events.md) and [signed releases](release.md).
+
+`authorization.c` implements owner-signed grants, registration authorization,
+rendezvous claiming and challenge headers. `envelope.ts` seals collection keys
+with ML-KEM-768 and ChaCha20-Poly1305. See [authorization](authorization.md) and
+[collection-key envelopes](envelope.md) for the released wire contracts.
+
+`oqs.ts` explicitly connects these protocols to the [liboqs module](../oqs/README.md):
+`mlKem768Provider()` supplies the envelope provider, `envelopeNonce()` supplies a
+fresh nonce, and `verifyGrant()` checks ML-DSA-44 owner signatures. Native and
+Android use liboqs; the browser provider uses the pinned interoperable Noble
+implementation. The adapter chooses no account or persistent key store.
+
+Applications still supply durable key/storage providers, account selection and
+record merge rules. End-to-end application integration remains in progress.
+Importing an `*-http.ts` adapter or `http.ts` binds the HTTP service. The URL
+core has no networking capability.

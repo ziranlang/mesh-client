@@ -1,0 +1,178 @@
+{
+  "format": 1,
+  "name": "ziran/mesh-module",
+  "description": "Connect to the Mesh network.",
+  "entries": {
+    "account": {
+      "source": "account.ts",
+      "kind": "library"
+    },
+    "account-http": {
+      "source": "account-http.ts",
+      "kind": "library"
+    },
+    "account-request": {
+      "source": "account-request.ts",
+      "kind": "library"
+    },
+    "auth": {
+      "source": "auth.ts",
+      "kind": "library"
+    },
+    "authorization": {
+      "source": "authorization.ts",
+      "kind": "library"
+    },
+    "backup": {
+      "source": "backup.ts",
+      "kind": "library"
+    },
+    "backup-operation": {
+      "source": "backup-operation.ts",
+      "kind": "library"
+    },
+    "backup-online": {
+      "source": "backup-online.ts",
+      "kind": "library"
+    },
+    "client-id": {
+      "source": "client-id.ts",
+      "kind": "library"
+    },
+    "device": {
+      "source": "device.ts",
+      "kind": "library"
+    },
+    "entity": {
+      "source": "entity.ts",
+      "kind": "library"
+    },
+    "envelope": {
+      "source": "envelope.ts",
+      "kind": "library"
+    },
+    "events": {
+      "source": "events.ts",
+      "kind": "library"
+    },
+    "http": {
+      "source": "http.ts",
+      "kind": "library"
+    },
+    "inbe-cursor": {
+      "source": "inbe-cursor.ts",
+      "kind": "library"
+    },
+    "inbe-record": {
+      "source": "inbe-record.ts",
+      "kind": "library"
+    },
+    "inbe-sync": {
+      "source": "inbe-sync.ts",
+      "kind": "library"
+    },
+    "inbe-wire": {
+      "source": "inbe-wire.ts",
+      "kind": "library"
+    },
+    "keys": {
+      "source": "keys.ts",
+      "kind": "library"
+    },
+    "login": {
+      "source": "login.ts",
+      "kind": "library"
+    },
+    "oqs": {
+      "source": "oqs.ts",
+      "kind": "library"
+    },
+    "origin": {
+      "source": "origin.ts",
+      "kind": "library"
+    },
+    "passphrase": {
+      "source": "passphrase.ts",
+      "kind": "library"
+    },
+    "record": {
+      "source": "record.ts",
+      "kind": "library"
+    },
+    "records": {
+      "source": "records.ts",
+      "kind": "library"
+    },
+    "records-http": {
+      "source": "records-http.ts",
+      "kind": "library"
+    },
+    "recovery": {
+      "source": "recovery.ts",
+      "kind": "library"
+    },
+    "release": {
+      "source": "release.ts",
+      "kind": "library"
+    },
+    "rewards": {
+      "source": "rewards.ts",
+      "kind": "library"
+    },
+    "rewards-http": {
+      "source": "rewards-http.ts",
+      "kind": "library"
+    },
+    "seed": {
+      "source": "seed.ts",
+      "kind": "library"
+    },
+    "session": {
+      "source": "session.ts",
+      "kind": "library"
+    },
+    "social": {
+      "source": "social.ts",
+      "kind": "library"
+    },
+    "social-http": {
+      "source": "social-http.ts",
+      "kind": "library"
+    },
+    "storage": {
+      "source": "storage.ts",
+      "kind": "library"
+    },
+    "sync": {
+      "source": "sync.ts",
+      "kind": "library"
+    },
+    "sync-http": {
+      "source": "sync-http.ts",
+      "kind": "library"
+    },
+    "url": {
+      "source": "url.ts",
+      "kind": "library"
+    }
+  },
+  "dependencies": {
+    "ziran/argon2id": "ffa3a6be45f3662e13915266e0435bab9c2e0415",
+    "ziran/bytes": "42bf5b19ca80f6256a2316f0a56e53eef94e5d95",
+    "ziran/crypto-module": "8f92887f00d7deda6f652b0e5105a66574033be9",
+    "ziran/ed25519": "ed9352b742b8365e3ec17719d7d752a6bcaffa00",
+    "ziran/http": "ff89e9ebe14e72dc1d01467ce416a10d5d78cf3a",
+    "ziran/json": "4929d3672cedc718aec032b6fb339c842572a647",
+    "ziran/mldsa44": "68a32f1cf2e15a94a4aba140d519559331764459",
+    "ziran/oqs-module": "7da11a57d009d2a8e7188234d17690a4cc6d7000",
+    "ziran/rpc": "bd492409a951e0adc74405ae7832056bd8bcadb1",
+    "ziran/storage": "b92dcebd7c588faaea6182385825c36542a70b04",
+    "ziran/sync": "622e24ae692592ce35d5fa82b0bbec0e2fb19414",
+    "ziran/text": "cb95a3b5353d14850aac9aa560cd5070dc422d99",
+    "ziran/time": "dfec92faf12d60713396c24e10924f327b5512a2"
+  },
+  "hosts": {
+    "native": "native.json",
+    "include": ["audit/", "wire.h", "ziran_mesh.h"]
+  }
+}
