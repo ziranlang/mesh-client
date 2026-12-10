@@ -73,7 +73,7 @@
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
     "wire.h": "287de883d430641b04ad00251d19d511851a03881571535d60fa2f5b1f59a4f0",
     "ziran_mesh.h": "407cff828f5895f4c73422e420b6c01d1454ba5d1649e44d2766b17d86266893",
-    "zx-package.json": "83939c13b0c69ae833b8acc1acc3f49e8e7af3635df680fee802093783f5f432"
+    "zx-package.json": "08202804c0deeb8be5927054de93809a1aa750cd0ae0f6686bea60ca9a6529ed"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -669,6 +669,15 @@
       ],
       "scope": "Updated only the exact ziran/storage dependency from b92dceb to reviewed C browser provider 2317e56f26618343997554a2ccbfd29e6ccdd461. All other manifest fields and reviewed source fingerprints match the preceding review.",
       "verification": "A normal current-tree WebAssembly build linked the exact canonical storage 2317e56 checkout. Private headless Chromium storage suites matched the preserved TypeScript provider on 36, 38 and 37 assertions, including peer refresh, conditional conflicts, origin isolation and accepted writes after disposal. Published SDK/app lock integration is owned by the cohort coordinator."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "d9999a9786ca3b30d30132d5dbec8f62f75ab9b5",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Kept the canonical Mesh history as the first parent and retained the reviewed storage pin as the second parent. Aligned the exact Crypto, OQS, Argon2id and Storage dependency commits. All other reviewed source fingerprints match the canonical Mesh baseline."
     }
   ]
 }
