@@ -4,7 +4,7 @@
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
   "reviewed_at": "2026-12-10",
-  "source_commit": "5a3147e8c1cd1d13ab881bab5f99008aed120a29",
+  "source_commit": "af8c32dd069e02d9ccce08f684606b5ce95a3585",
   "source_files": {
     "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
     "account.c": "3d68e362b8b40c5d070590e325579af11f6415ae0eda652a7c9599e40bbb772b",
@@ -19,8 +19,10 @@
     "backup_operation.c": "91ee900961805f08cb81465ff64a3e7aece5d539905454a3f592e4b7d94f6b4e",
     "backup_wire.c": "69da5701e4e61bb05257fba5e0af945a34ced45d39942dfb916c52f78684f8fb",
     "client-id.ts": "1c5b042deeb82d9914dbac201c53ad2a1b0b7e4115b3cf209e20743797f0a49c",
-    "device.ts": "f34fe8fa855a96f97b0ef1b44ee919e039a493dde2f6fe6070ac1cd0070c169d",
-    "entity.ts": "b0d1503c8757e00439ef0ac8f0459883635333cf0e73365f32e21b4c0e1faab1",
+    "device.c": "78171ca43c6de59decaf78dc2b5950246bf45787d36ca50098a606154ec5aa8f",
+    "device.ts": "ed296a1760a6cd6a14bb5dc8ef68a4b65344649f71e561a4bc11f7870123e29d",
+    "entity.c": "aa9be031911130752b0ab8fcf6e146d3647094ec3af110211360d8ec90f77dab",
+    "entity.ts": "c75b8c929426e6c311800c4f98470485f389ff2592337a14d790682f33713f65",
     "envelope.c": "a7a7c696705c722da9e3e9784c3c104f9cb5ee349e2ce4e3129d68c891580ce6",
     "envelope.ts": "7c88790e768853295acde65541b417aa5c558a3b2af43f53baa2656639777a1f",
     "events.c": "83fe72350fd82cf0e4e67d2ea5dc85775d84dcc891337a79724aa7ad84394bf0",
@@ -35,13 +37,13 @@
     "keys.ts": "f51a4b0f6c1e8776673c28cb6da9c62c923f9015d9eb523eedb25f5cba5cc36c",
     "login.ts": "74352a3d9ddea40f077d5f2d3951962b2e6d5adc48594ef60538a3a247011482",
     "login_wire.c": "e48e97ef755d8c305df9d8d9673cf4ee092b95f7eff668573769a664206d0f98",
-    "native.json": "e84fa4d506d3df0e9b52d7e76a21955cde45876d25550cefb821d714995b04a3",
+    "native.json": "3d562424b37d611338176576854451571be234dc9821b8b05589e145c52dc602",
     "oqs.ts": "8a155af242fbf99ecb8948774985461851319e6cca0b9e986da83dce13cea610",
-    "origin.c": "1f355d4ae88ee7c389826d500ba48703d8eff515ab8c0410ed8c857cddf4ade7",
+    "origin.c": "2bf416e9cc712122fe49f34240a59addc94d6a7fe6f3dbcb06d07bda51523bcf",
     "origin.ts": "ac068400d4225f44f18516039dbecf0e3b85d0c0f1fed263fff14041e2b2570e",
     "passphrase.ts": "800d48a0dcd7c5df1bc546fc9add87d1b1df5555d1f96981c3b08811bde9cb07",
     "policy.c": "47eda5b4a1b14b06268dc388bca9fcf84b6cb8d8dc586c2a282140335837fd63",
-    "record.c": "759e24f227773ecd88d6ebde3ff850420648d4add0c1c0b2289c01663ed9986b",
+    "record.c": "e23e6e691abc19d17f910c8bc8e553315c6d474865c9c28b7b33e80dabddd93b",
     "record.ts": "6c714559254401cac072dc8b172296a199e09b930cc26aa7d9aa5fd29f159927",
     "records-http.ts": "964632e518e8b9cc7c0ab13cb569a7991d27cae8e97512cbb935c800d11e665b",
     "records.c": "9d40914b3f3cb478dce84edd2d47fc47b2180d10fbe48ac5a9233e90b39b4aa6",
@@ -57,13 +59,14 @@
     "social-http.ts": "78277db363b7c2c7af8313e06d7d31b13e4450578bda5467ca01e5868e97904a",
     "social.c": "f6c5ea47c02206f3d32d9fa6ec2b50543c7e4e18168610a7fbc58819f5408fd3",
     "social.ts": "36a18db42acf2ffe62416c59444876280c5f6b992a63e1b0cc8e9cc312cde6a5",
-    "storage.ts": "e2f9e0fc0d676cc10aae31bc897c4706368e2d461d43553af8a36bb0a40a12b4",
+    "storage.c": "39405d5c934c3b0ccebe8c899596a35c4c4fadf4a81dafc91b36f3ec900b78d9",
+    "storage.ts": "c97dfcc183cdbd85859eb4157f70f31ac9f1e4204d0a26a4183634a1efbe07fd",
     "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
     "sync.c": "332eb9a71fee23512cb2833bb22608b29e52d3407ab74ad137d065ad44b87838",
     "sync.ts": "f23dfbc9a390a7e0ab5553fd19bfc200f4b008fc3d44bb74e1cc2ede3c6bff3f",
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
-    "wire.h": "32c7adda2d6901152c2cc2aaf7754bbddc7701f88ce874166758d13329e704e0",
-    "zx-package.json": "fe9b9b67bc8e92b88c1801a80b7a92864df35324c12dcb57c4820450c1bf99c4"
+    "wire.h": "8762925c3b675fde347dc54d8b0687366ba918d71d3fa93d921803d1219a2f69",
+    "zx-package.json": "96384909cccf0a0cc6cde68171679efb3f80fbae471dab16bb6465d5f51300f5"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -494,6 +497,26 @@
         "zx-package.json"
       ],
       "scope": "The Mesh manifest pins Crypto 74200ed70a687f5ce7c567012d3869219d892d1c and Argon2id b0a9b32401971d402e9989240a2d5b0bbd991c9a. Argon2id pins the same Crypto revision. The audit records the native Mesh source revision and file digests."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Claude-assisted internal review",
+      "source_commit": "af8c32dd069e02d9ccce08f684606b5ce95a3585",
+      "files": [
+        "device.c",
+        "device.ts",
+        "entity.c",
+        "entity.ts",
+        "native.json",
+        "origin.c",
+        "record.c",
+        "storage.c",
+        "storage.ts",
+        "wire.h",
+        "zx-package.json"
+      ],
+      "scope": "Reviewed the Entity v1 record and chunk key derivation, sealing and metadata bounds; device seed, public-key and key-ID checks, provider failure passthrough, the captured signer and seed release; the bearer settings, scope provenance, stored-second parsing, media key names and the one-hour registration window. Also reviewed callback rooting across provider calls and the ziran/time pin to 2be5610.",
+      "verification": "Local verification matched the preserved TypeScript outputs byte for byte: 320 Entity, 80 device and 419 storage rows on Linux and in Chromium, from both the scratch candidate and the canonical module. The ASan and UBSan runs were clean and identical. The canonical unsigned APK linked arm64-v8a and armeabi-v7a. The package built and verified with the new sources, and Habits passed the Tao check with Mesh linked to this revision. These codecs make no network calls, so no private node was needed."
     }
   ]
 }

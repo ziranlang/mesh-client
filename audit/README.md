@@ -224,3 +224,17 @@ Habits, Practice and Diary passed stock TypeScript and Tao checks.
 The Mesh manifest pins Crypto `74200ed70a687f5ce7c567012d3869219d892d1c` and
 Argon2id `b0a9b32401971d402e9989240a2d5b0bbd991c9a`. Argon2id pins the same Crypto
 revision. The audited Mesh native source baseline is `5a3147e`.
+
+## Entity, device and storage follow-up 2026-12-10
+
+Source baseline `af8c32d`. Reviewed the Entity v1 record and chunk key
+derivation, sealing and metadata bounds. The review covered the device seed,
+public-key and key-ID checks, provider failure passthrough, the captured signer
+and seed release. It also covered the bearer settings, scope provenance,
+stored-second parsing, media key names and the one-hour registration window.
+
+Local verification matched the preserved TypeScript outputs byte for byte:
+320 Entity, 80 device and 419 storage rows on Linux and in Chromium. The ASan
+and UBSan runs were clean and identical. The canonical unsigned APK linked
+arm64-v8a and armeabi-v7a, and Habits passed the Tao check against this
+revision. These codecs make no network calls.
