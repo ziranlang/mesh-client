@@ -9,7 +9,7 @@ switch, cancel outstanding operations and check that a result still belongs to
 the active scope before applying it. Deletion may already have reached the
 server when cancelled.
 
-| Original `mesh_client` API | Tao API |
+| Original `mesh_client` API | Ziran API |
 | --- | --- |
 | `BuildDeleteBody` | `buildDeleteBody` |
 | `BuildTwoFactorActionBody` | `buildTwoFactorActionBody` |

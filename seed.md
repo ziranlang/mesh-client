@@ -1,6 +1,6 @@
 # Master-seed key separation
 
-`seed.ts` ports all four exports of the original Mesh `seed.zi` using portable
+`seed.ts` ports all four exports of the original Mesh `seed.zi` using
 HKDF-SHA-256. Each input key is exactly 32 bytes and each result is 32 bytes;
 invalid bytes or labels return `undefined`. Importing it binds no service and
 does not select, generate or persist an account or seed.
@@ -19,6 +19,6 @@ accept the account master seed in its place. Legacy derivations from an expanded
 account private key belong to the separate Entity codec.
 
 The shared `crypto/hkdf.ts` implements RFC 5869 extract and expand with the
-existing portable HMAC-SHA-256, including empty salt/info and output lengths
+existing HMAC-SHA-256, including empty salt/info and output lengths
 0–8160. Callers own input/output buffers and their lifetimes. JavaScript strings,
 arrays and serialized guest values do not guarantee secure erasure.

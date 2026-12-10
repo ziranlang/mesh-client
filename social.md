@@ -8,7 +8,7 @@ can stop an in-flight request with `cancel()`. Terminal results carry the
 origin, account ID and client ID captured at creation, so an account switch
 cannot apply an older operation's result.
 
-| Original `mesh_client` API | Tao API |
+| Original `mesh_client` API | Ziran API |
 | --- | --- |
 | `NormalizeFriendTarget` | `normalizeFriendTarget` |
 | `BuildFriendRequestBody` | `buildFriendRequestBody` |

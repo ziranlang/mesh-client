@@ -4,7 +4,7 @@
 provides the typed bindings. The caller supplies the WebSocket transport as
 `receive(url, token)`, which returns `{ok, status, body}`.
 
-| Original `mesh_client` API | Tao API |
+| Original `mesh_client` API | Ziran API |
 | --- | --- |
 | `EventKind`, `RemoteEvent` | `EventKind`, `RemoteEvent` |
 | `ReceiveEvent` | `ReceiveEvent` |

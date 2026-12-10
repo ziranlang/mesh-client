@@ -28,7 +28,7 @@ member aliases decode before matching, so `{"key":1,"\u006bey":2}` cannot
 bypass duplicate detection. `wholeJson` accepts one complete value with at
 most 1 MiB and optional trailing space.
 
-| Original `mesh_client` API | Tao API |
+| Original `mesh_client` API | Ziran API |
 | --- | --- |
 | `Grant`, `GrantScope`, `RequestedScope`, `SessionChallenge`, `DelegateSession`, `OwnerRendezvous`, `PublicRendezvous` | Same-named interfaces |
 | `SyncTransaction` | `SyncTransaction` |
@@ -62,7 +62,7 @@ header JSON with `signature_context: "mesh-tx-v1"`, the 4,840-hex account
 signature and the 128-hex device signature. `serverNow` applies the login
 clock pair within the original 86,400-second window.
 
-| Original `mesh_client` API | Tao API |
+| Original `mesh_client` API | Ziran API |
 | --- | --- |
 | `OwnerAuthorizationRoute` | `ownerAuthorizationRoute` |
 | `TransactionValid` | `transactionValid` |

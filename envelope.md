@@ -7,7 +7,7 @@ under the grant recipient, sealed with ChaCha20-Poly1305 over the
 grant-bound AAD. The legacy `daochi-collection-key-v1` protocol constants are
 released bytes and stay unchanged. The module binds no host: the ML-KEM-768
 provider and the nonce random source are injected, and the AEAD comes from the
-portable `modules/crypto/chacha20-poly1305` module.
+`modules/crypto/chacha20-poly1305` module.
 
 The injected provider mirrors the original oqs contract over `number[]`
 bytes: `keygen()` returns 1,184-byte public and 2,400-byte secret keys
@@ -17,7 +17,7 @@ was created), `encapsulate(public_key)` returns a 1,088-byte ciphertext and
 32-byte shared secret. A native, browser or Android liboqs provider can
 implement this interface without touching the protocol code.
 
-| Original `mesh_client` API | Tao API |
+| Original `mesh_client` API | Ziran API |
 | --- | --- |
 | `EncryptionKeys` | `EncryptionKeys` (`public_key`, `secret_key`) |
 | `CreateEncryptionKeys` | `createEncryptionKeys(kem)` |

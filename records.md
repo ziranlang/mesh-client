@@ -18,7 +18,7 @@ The module is pure: no UI, storage, clock, randomness, login or network of its
 own. It takes the injected transport shape of `login.ts`, the account signer,
 the device signer, an integer Unix-seconds clock and a random callback that
 returns 64 hex digits (`undefined` on failure). Importing `records-http.ts`
-binds the optional HTTP module instead of a caller transport:
+binds the HTTP module instead of a caller transport:
 
 ```ts
 import {records} from "../../modules/mesh/records-http";

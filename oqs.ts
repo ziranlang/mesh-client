@@ -1,4 +1,4 @@
-// Explicit host adapter for the portable Mesh protocol. Importing this file
+// Explicit host adapter for the Mesh protocol. Importing this file
 // selects the liboqs service on native targets and the interoperable Noble
 // provider in browsers. Pure authorization/envelope imports remain host-free.
 import {

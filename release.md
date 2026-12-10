@@ -11,7 +11,7 @@ transport: parsing is pure, and signature verification is injected as
 `verify(signature, publicKey, message)` over decoded byte arrays, so no
 signing service is bound by importing the module.
 
-| Original `mesh_client` API | Tao API |
+| Original `mesh_client` API | Ziran API |
 | --- | --- |
 | `MESH_RELEASE_ARTIFACTS` | `RELEASE_ARTIFACTS` (2) |
 | `MESH_RELEASE_DEPENDENCIES` | `RELEASE_DEPENDENCIES` (16) |

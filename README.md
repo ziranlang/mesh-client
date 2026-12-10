@@ -2,16 +2,16 @@
 
 This directory is the canonical checkout of the independent
 [Mesh module repository](https://git.waozi.xyz/ziran/mesh-module), pinned by
-Ziran as a Git submodule. It contains the portable client/protocol port; full
+Ziran as a Git submodule. It contains the client/protocol port; full
 Mesh parity is still in progress. The existing Mesh server has its own
 repository and is not replaced by this client code.
 
 The module imports shared byte, text, JSON and cryptographic contracts from
 neighboring SDK modules. Host HTTP, signing and Argon2id providers remain
-explicit optional dependencies. Source imports and build paths are unchanged
+explicit dependencies. Source imports and build paths are unchanged
 by the repository boundary. Build consumers use the enclosing Ziran SDK.
 
-This optional module implements the current Mesh challenge/login exchange. It
+This module implements the current Mesh challenge/login exchange. It
 uses caller-selected accounts and caller-owned identity storage, with exchanges
 advanced explicitly by the application.
 Entity and other applications can use the same protocol without depending on
@@ -49,7 +49,7 @@ same codec so restoring an account retains its app recovery material. These
 plaintext documents are internal storage; user-facing backups use `backup.ts`.
 
 The codec accepts an explicit key provider; its type-only dependency does not
-bind a signing service. The optional `../mldsa44/keys.ts` implements that provider
+bind a signing service. The `../mldsa44/keys.ts` implements that provider
 on native, Android and browser targets. `accountSigner` connects validated keys to the
 login operation without selecting or persisting an identity.
 
@@ -59,7 +59,7 @@ expiry against an integer Unix-seconds clock, including clock rollback. Invalid
 or overflowing expiry calculations yield an immediately expired session.
 
 `login.ts` accepts an explicit transport and returns one operation with `poll`
-and `cancel`. `http.ts` binds that operation to the optional HTTP module:
+and `cancel`. `http.ts` binds that operation to the HTTP module:
 
 ```ts
 import {login} from "../../modules/mesh/http";
@@ -95,7 +95,7 @@ machines through a supplied account transport.
 
 `records.ts` implements signed device registration and bearer record transactions
 with injected transport, ML-DSA-44 account signing and Ed25519 device signing.
-`records-http.ts` binds the optional HTTP provider. See [record requests](records.md)
+`records-http.ts` binds the HTTP provider. See [record requests](records.md)
 for wire limits, registration hints, cancellation and explicit recovery steps.
 
 `inbe_sync.c` runs the released Inbe v6 exchange for an app-owned store behind
@@ -111,14 +111,14 @@ durable commits and collection-specific document rules.
 explicit host provenance and scope checks. See [device and session storage](device-storage.md).
 
 `record.ts` seals and opens the released v1 JSON and v2 MRV2 encrypted record
-formats with portable XChaCha20-Poly1305. See [encrypted records](record.md) for
+formats with XChaCha20-Poly1305. See [encrypted records](record.md) for
 metadata, nonce and decoding-capacity contracts.
 
 `account.ts` supplies signed account deletion and all five two-factor operations.
-`account-http.ts` binds the optional HTTP provider. See [account operations](account.md)
+`account-http.ts` binds the HTTP provider. See [account operations](account.md)
 for action mappings, scope checks and cancellation.
 
-`seed.ts` implements all four released master-seed key derivations with portable
+`seed.ts` implements all four released master-seed key derivations with
 HKDF-SHA-256. See [master-seed key separation](seed.md) for exact labels and bounds.
 
 `entity.ts` ports the legacy Entity record/blob/chunk keys and encrypted wire
@@ -127,11 +127,11 @@ See [Entity v1 data](entity.md) for the content-hash and capacity contracts.
 
 `sync.ts` adds the original resumable page state, page request/acceptance rules,
 registration caching and explicitly polled single-shot or paged synchronization.
-`sync-http.ts` binds the optional HTTP provider. See [synchronization](sync.md).
+`sync-http.ts` binds the HTTP provider. See [synchronization](sync.md).
 
 `social.ts` supplies the seven original profile/alias/social requests and their
 polled bearer lifetimes. `rewards.ts` supplies claim validation, request bodies,
-response parsing and the reward operation. Their optional HTTP adapters are
+response parsing and the reward operation. Their HTTP adapters are
 `social-http.ts` and `rewards-http.ts`. See [social requests](social.md) and
 [reward claims](rewards.md).
 

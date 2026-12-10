@@ -8,7 +8,7 @@ bindings and adapts the explicit `Transport` callbacks.
 can stop an in-flight request with `cancel()`. Terminal results carry the
 origin, account ID and client ID captured at creation.
 
-| Original `mesh_client` API | Tao API |
+| Original `mesh_client` API | Ziran API |
 | --- | --- |
 | `RewardNameValid` | `rewardNameValid` |
 | `BuildRewardBody` | `buildRewardBody` |
