@@ -73,7 +73,7 @@
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
     "wire.h": "287de883d430641b04ad00251d19d511851a03881571535d60fa2f5b1f59a4f0",
     "ziran_mesh.h": "407cff828f5895f4c73422e420b6c01d1454ba5d1649e44d2766b17d86266893",
-    "zx-package.json": "0da5d21a4ad593b787290d49254f8d83161806dcea458c321e9f702f2a157506"
+    "zx-package.json": "2c8f04fcba37f490a8b3004551aaa16b9f7af2fef971fc1944ceb5f33251593f"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -177,7 +177,7 @@
         "session.ts"
       ],
       "evidence": "The released server excludes X-Mesh-2FA from browser preflight headers. The C backup login supplies two_factor_code in the signed JSON body and returns distinct factor rejections. The operation drops its code reference after use or cancellation. Earlier Chromium interoperability exercised an invalid-code retry, a recovery code and a TOTP-authorized upload. The C follow-up checked the invalid-code result independently on native.",
-      "recommendation": "Avoid logging factor headers or authentication bodies. Preserve the server’s attempt limits and bind retries to the user-selected account, node and action."
+      "recommendation": "Avoid logging factor headers or authentication bodies. Preserve the server\u2019s attempt limits and bind retries to the user-selected account, node and action."
     },
     {
       "id": "MESH-9",
@@ -447,7 +447,7 @@
         "social.ts",
         "wire.h"
       ],
-      "scope": "Reviewed the native Social wire builders, UTF-8 query and alias byte limits, legacy JSON escaping, strict action paths, scoped bearer credentials, session replacement, login signing, one unauthorized retry and transport polling and cancellation. Shared login preparation and acceptance use the existing account provider. The typed adapter keeps the caller’s bound session live across native and browser calls.",
+      "scope": "Reviewed the native Social wire builders, UTF-8 query and alias byte limits, legacy JSON escaping, strict action paths, scoped bearer credentials, session replacement, login signing, one unauthorized retry and transport polling and cancellation. Shared login preparation and acceptance use the existing account provider. The typed adapter keeps the caller\u2019s bound session live across native and browser calls.",
       "verification": "Local Linux and private Chromium matched all 492 original TypeScript cases, including complete outbound request objects, signing messages, session replacement, reentrant pending cancellation and cached terminal results. Linux clients both completed the same eight-operation lifecycle against a fresh private Mesh node with real ML-DSA-44 login and a rejected cached bearer. Strict C99, make check, Habits, Practice and Diary entry checks and both Android ARM APK builds succeeded. Scoped formatting passed. Global formatting reported an unrelated Breeze stylesheet parse error."
     },
     {
@@ -461,7 +461,7 @@
         "sync.ts",
         "wire.h"
       ],
-      "scope": "Reviewed bounded UTF-16 JSON span scanning and raw field copies, cursor decoding and unsigned UTF-8 ordering, snapshot and callback lifetime, reply capacity recovery, and cursor adoption only after the host commits the page. The typed native adapter retains the caller’s transport across page callbacks.",
+      "scope": "Reviewed bounded UTF-16 JSON span scanning and raw field copies, cursor decoding and unsigned UTF-8 ordering, snapshot and callback lifetime, reply capacity recovery, and cursor adoption only after the host commits the page. The typed native adapter retains the caller\u2019s transport across page callbacks.",
       "verification": "Compared 854 original TypeScript rows byte-for-byte on Linux and Chromium. Both Linux clients logged in and signed an upload of 66 encrypted records against a private Mesh node, cancelled after committing 64, then resumed and decrypted the final two. Strict C99, make check, Practice, Diary, Habits at committed 896652b, both Android ARM builds and scoped formatting passed. The concurrent Habits manifest and lock differed; global formatting reported apps/waozi/habits/host/installed-client.ts."
     },
     {
@@ -649,6 +649,16 @@
         "zx-package.json"
       ],
       "scope": "Compared dependency changes with the prior review and checked each new exact commit against its canonical module checkout. All other manifest fields and reviewed source fingerprints matched."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "a3c1df8ce6fe90492523de621db79cf5245930c0",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Updated only the exact ziran/storage dependency from b92dceb to reviewed C browser provider 2317e56f26618343997554a2ccbfd29e6ccdd461. All other manifest fields and reviewed source fingerprints match the preceding review.",
+      "verification": "A normal current-tree WebAssembly build linked the exact canonical storage 2317e56 checkout. Private headless Chromium storage suites matched the preserved TypeScript provider on 36, 38 and 37 assertions, including peer refresh, conditional conflicts, origin isolation and accepted writes after disposal. Published SDK/app lock integration is owned by the cohort coordinator."
     }
   ]
 }
