@@ -14,7 +14,9 @@
     "social.c",
     "sync.c",
     "record.c",
-    "records.c"
+    "records.c",
+    "events.c",
+    "rewards.c"
   ],
   "dependencies": [
     "bytes",

@@ -329,4 +329,6 @@ void zx_mesh_register(ZxRuntime *r, void *platform) {
   zx_mesh_register_sync(r);
   zx_mesh_register_record(r);
   zx_mesh_register_records(r);
+  zx_mesh_register_events(r);
+  zx_mesh_register_rewards(r);
 }

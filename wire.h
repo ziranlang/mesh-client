@@ -3,6 +3,7 @@
 
 #include "zx/runtime.h"
 #include "ziran_bytes.h"
+#include "ziran_json.h"
 #include <math.h>
 #include <string.h>
 
@@ -73,6 +74,37 @@ static inline int zx_mesh_read_bytes(ZxValue value, uint8_t *bytes, size_t count
   return 1;
 }
 
+static inline int zx_mesh_json_complete(const ZxHeap *text) {
+  size_t end;
+  return zx_json_span_end(text, 0, &end, 64, 1) &&
+         zx_json_skip_space(text, end) == text->length;
+}
+
+static inline double zx_mesh_json_unsigned(const ZxHeap *text, const char *name) {
+  size_t at = zx_json_field_at(text, 0, name), end;
+  double number;
+  return at != SIZE_MAX && zx_json_number_at(text, at, &number, &end) && number >= 0 &&
+                 number <= 9007199254740991.0
+             ? trunc(number)
+             : -1;
+}
+
+static inline int zx_mesh_live_bearer(ZxRuntime *r, ZxValue session, ZxValue now) {
+  ZxValue token = zx_mesh_field(r, session, "token");
+  ZxValue expiry = zx_mesh_field(r, session, "expiresAt");
+  return token.type == ZX_STRING && token.heap->length && expiry.type == ZX_NUMBER &&
+         now.type == ZX_NUMBER && expiry.number > now.number;
+}
+
+static inline ZxValue zx_mesh_empty_session(ZxRuntime *r) {
+  ZxValue empty = zx_utf8(r, ""), zero = zx_number(0), no = zx_boolean(0);
+  const char *keys[] = {"token",      "alias",        "aliasKnown",
+                        "picture",    "pictureKnown", "expiresIn",
+                        "serverTime", "loginTime",    "expiresAt"};
+  ZxValue values[] = {empty, empty, no, zero, no, zero, zero, zero, zero};
+  return zx_mesh_object(r, keys, values, 9);
+}
+
 ZxValue zx_mesh_node_origin(ZxRuntime *, ZxValue);
 int zx_mesh_usable_document(ZxRuntime *, ZxValue);
 ZxValue zx_mesh_read_recovery(ZxRuntime *, ZxValue, ZxValue);
@@ -107,6 +139,8 @@ void zx_mesh_register_social(ZxRuntime *);
 void zx_mesh_register_sync(ZxRuntime *);
 void zx_mesh_register_record(ZxRuntime *);
 void zx_mesh_register_records(ZxRuntime *);
+void zx_mesh_register_events(ZxRuntime *);
+void zx_mesh_register_rewards(ZxRuntime *);
 int zx_mesh_session_valid(ZxRuntime *, ZxValue, ZxValue);
 ZxValue zx_mesh_start_login(ZxRuntime *, ZxValue, const ZxValue *, size_t);
 ZxValue zx_mesh_prepare_login(ZxRuntime *, ZxValue, const ZxValue *, size_t);
