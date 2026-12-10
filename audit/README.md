@@ -238,3 +238,17 @@ Local verification matched the preserved TypeScript outputs byte for byte:
 and UBSan runs were clean and identical. The canonical unsigned APK linked
 arm64-v8a and armeabi-v7a, and Habits passed the Tao check against this
 revision. These codecs make no network calls.
+
+## Inbe codecs follow-up 2026-12-10
+
+Reviewed Inbe ID and cursor validation, the HMAC record key, record sealing
+bounds, timestamps and free-note accounting, and the AEAD metadata. The review
+covered strict UTF-8 and JSON checks on opened records, content hashes, the
+app collection predicate and optional opener, and the v6 request and page
+envelopes.
+
+Local verification matched 165 preserved TypeScript rows byte for byte on
+Linux, in Chromium and under ASan and UBSan. The canonical unsigned APK linked
+arm64-v8a and armeabi-v7a. Habits, Practice and Diary passed Tao checks
+against this revision. The request bytes are identical to the previous
+implementation.

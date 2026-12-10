@@ -4,7 +4,7 @@
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
   "reviewed_at": "2026-12-10",
-  "source_commit": "af8c32dd069e02d9ccce08f684606b5ce95a3585",
+  "source_commit": "d3e56aadb88107be7e1704a16704757abbfbf424",
   "source_files": {
     "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
     "account.c": "3d68e362b8b40c5d070590e325579af11f6415ae0eda652a7c9599e40bbb772b",
@@ -28,18 +28,19 @@
     "events.c": "83fe72350fd82cf0e4e67d2ea5dc85775d84dcc891337a79724aa7ad84394bf0",
     "events.ts": "b16260f1cfc08298f9fcc38ea166518a0a3edac61837f176d615feb07f5ce439",
     "http.ts": "84ccc9449b9ad45b0eb930dbeda4357f8eca327cae7fd0fd9987be727330d118",
-    "inbe-cursor.ts": "9e680687b46934a069703a51917b75d9e3e40f72f6acf49980eedaba3fe010d6",
-    "inbe-record.ts": "f4148d12eec127addc96c2c9fc39a57de08e3c9d1f5f1b1e3c0b90165cac24c9",
+    "inbe-cursor.ts": "36751f4aab681891b9fa2d6bb3cda20399abebb5f17876c936d639660fabe762",
+    "inbe-record.ts": "66beb3f3e1b214dc507ffaeb80b51b64d8383d8200064cfbc7456f17fdb6a5c0",
     "inbe-store.ts": "d1bbde33a4316badf205441cc90b229036a087b7f70193a4a782559a6ec74e8c",
     "inbe-sync.ts": "6eafd6cb87cf54b6a5fe9bc8eac24ebae5e160d471e6aa8829bec3958ff81e1f",
-    "inbe-wire.ts": "b72199c339b999aa4dd090074c68caeb182010ada7a3a83c0fce9050a03d73e9",
+    "inbe-wire.ts": "877c296ff52af0fbfdc191cae843633a2a116aeb25ad687a74765ac50fb5bbe3",
+    "inbe.c": "5cd38eb7447ff888848c07be61f0e448a823c30d80f0b649365a83c46d633aa4",
     "keys.c": "9a0139b61a35fbc56803517f518aa8211f56f048e9f08b089383cfa9b9de18f6",
     "keys.ts": "f51a4b0f6c1e8776673c28cb6da9c62c923f9015d9eb523eedb25f5cba5cc36c",
     "login.ts": "74352a3d9ddea40f077d5f2d3951962b2e6d5adc48594ef60538a3a247011482",
     "login_wire.c": "e48e97ef755d8c305df9d8d9673cf4ee092b95f7eff668573769a664206d0f98",
-    "native.json": "3d562424b37d611338176576854451571be234dc9821b8b05589e145c52dc602",
+    "native.json": "1cdf6c9baa6ea43b6d7fe58a5fd89a55f3933866e1ff450f52585702c6308ab5",
     "oqs.ts": "8a155af242fbf99ecb8948774985461851319e6cca0b9e986da83dce13cea610",
-    "origin.c": "2bf416e9cc712122fe49f34240a59addc94d6a7fe6f3dbcb06d07bda51523bcf",
+    "origin.c": "94241070a9a3d84d09aab55843b3f55dae7e8d80f155648a589e83aa32a10575",
     "origin.ts": "ac068400d4225f44f18516039dbecf0e3b85d0c0f1fed263fff14041e2b2570e",
     "passphrase.ts": "800d48a0dcd7c5df1bc546fc9add87d1b1df5555d1f96981c3b08811bde9cb07",
     "policy.c": "47eda5b4a1b14b06268dc388bca9fcf84b6cb8d8dc586c2a282140335837fd63",
@@ -65,7 +66,7 @@
     "sync.c": "332eb9a71fee23512cb2833bb22608b29e52d3407ab74ad137d065ad44b87838",
     "sync.ts": "f23dfbc9a390a7e0ab5553fd19bfc200f4b008fc3d44bb74e1cc2ede3c6bff3f",
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
-    "wire.h": "8762925c3b675fde347dc54d8b0687366ba918d71d3fa93d921803d1219a2f69",
+    "wire.h": "eac8100e645065b5ac16bfae6bd1b74a68e1bc57292d7200348ad958bb7e035c",
     "zx-package.json": "96384909cccf0a0cc6cde68171679efb3f80fbae471dab16bb6465d5f51300f5"
   },
   "status": "reviewed-with-findings",
@@ -517,6 +518,22 @@
       ],
       "scope": "Reviewed the Entity v1 record and chunk key derivation, sealing and metadata bounds; device seed, public-key and key-ID checks, provider failure passthrough, the captured signer and seed release; the bearer settings, scope provenance, stored-second parsing, media key names and the one-hour registration window. Also reviewed callback rooting across provider calls and the ziran/time pin to 2be5610.",
       "verification": "Local verification matched the preserved TypeScript outputs byte for byte: 320 Entity, 80 device and 419 storage rows on Linux and in Chromium, from both the scratch candidate and the canonical module. The ASan and UBSan runs were clean and identical. The canonical unsigned APK linked arm64-v8a and armeabi-v7a. The package built and verified with the new sources, and Habits passed the Tao check with Mesh linked to this revision. These codecs make no network calls, so no private node was needed."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Claude-assisted internal review",
+      "source_commit": "d3e56aadb88107be7e1704a16704757abbfbf424",
+      "files": [
+        "inbe-cursor.ts",
+        "inbe-record.ts",
+        "inbe-wire.ts",
+        "inbe.c",
+        "native.json",
+        "origin.c",
+        "wire.h"
+      ],
+      "scope": "Reviewed Inbe ID and cursor validation, the HMAC record key, record sealing bounds, timestamps and free-note accounting, AEAD metadata, strict UTF-8 and JSON checks on opened records, content hashes, the app collection predicate and optional opener, the v6 request and page envelopes, and callback rooting across nonce and policy calls.",
+      "verification": "Local verification matched 165 preserved TypeScript rows byte for byte on Linux, in Chromium and under ASan and UBSan, from both the scratch candidate and the canonical module, including sealed request and page round trips. The canonical unsigned APK linked arm64-v8a and armeabi-v7a. The package built and verified, and Habits, Practice and Diary passed Tao checks with Mesh linked to this revision. The codecs make no network calls and their request bytes are identical to the previous implementation."
     }
   ]
 }
