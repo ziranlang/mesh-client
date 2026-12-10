@@ -4,7 +4,7 @@
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
   "reviewed_at": "2026-12-10",
-  "source_commit": "e0880962e7893b184974654bc8b97f9d24d1623b",
+  "source_commit": "cbc02ae9011c9b048f1eb22e3dd75ab0c82587d5",
   "source_files": {
     "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
     "account.ts": "4fc113139d2f27c50ae710ba465fb83d147d634dfe579e4c9ec2f3a1f5f1c5b7",
@@ -32,9 +32,9 @@
     "keys.ts": "f51a4b0f6c1e8776673c28cb6da9c62c923f9015d9eb523eedb25f5cba5cc36c",
     "login.ts": "74352a3d9ddea40f077d5f2d3951962b2e6d5adc48594ef60538a3a247011482",
     "login_wire.c": "ebee7303a93a792c0a2bb19f96c0eb22b7a57edf4dc7e942aecbbc41a2613b9e",
-    "native.json": "44a58cfdd899cb928c5696c1716b365675616cdec304de7556d7a94819147a88",
+    "native.json": "db804dbceb07d74076b143c844d1c355f3c69dbe5054b5aab5a718327df0190a",
     "oqs.ts": "8a155af242fbf99ecb8948774985461851319e6cca0b9e986da83dce13cea610",
-    "origin.c": "a9afb8c1b42956f5afce0626cdbdc72d4e4efc60474d0a842dc775b2c5c0da04",
+    "origin.c": "bdc3c314747e6c86ce2999b56d7926efc7bb66071af169dd4618755624574487",
     "origin.ts": "ac068400d4225f44f18516039dbecf0e3b85d0c0f1fed263fff14041e2b2570e",
     "passphrase.ts": "800d48a0dcd7c5df1bc546fc9add87d1b1df5555d1f96981c3b08811bde9cb07",
     "policy.c": "4805c6550c35d1f5141500ad00d6c72cbd05a31604c8ef0a22631a60bfad45bd",
@@ -42,7 +42,8 @@
     "records-http.ts": "964632e518e8b9cc7c0ab13cb569a7991d27cae8e97512cbb935c800d11e665b",
     "records.ts": "c0ccd612508b211075965e61b920ca1e715f085edfaab212b257f0300843694f",
     "recovery.ts": "33e17e6967dc917c2356221dfd7cf016dc2d7f8e2bc674e5ac180001b2fec46e",
-    "release.ts": "b1b49cba6d3255be5eec2a74fe31b380f67b3facfcce6821e41fda6884cbe364",
+    "release.c": "83db1bf0517e8b50cbd189d8f393b45bd453e756b343a2a370a823555d449ccc",
+    "release.ts": "774a4ba1d5d5749dc04fdf4c8c79d5096cc84f762f24e3ea50ccdd1720077d15",
     "rewards-http.ts": "959f06d3267c496e1939164e2837e14fc7bee9f8529a00f6dfcbbd6149af67c5",
     "rewards.ts": "bdd0e88eacd9342fbd36ce0c06a1e91a3fa4ed0c0322d092c2cf2452b882b493",
     "seed.ts": "0d46b9c11eb14ed20281adb31340e6cd959800dd6d60280432f94cfa0d93b06f",
@@ -53,8 +54,8 @@
     "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
     "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
-    "wire.h": "353a859026c65146be19c054d4826aa2d9057bbc5780bcd5425c0debc8f28f78",
-    "zx-package.json": "4da5bda99ae631841fb2d92b84e56998ecc6c19f0abadb03921b757372de41b8"
+    "wire.h": "ee4ee37241f1f27591ecfc7d07162aec4dedc421b2a71eac505bb737a6dea59a",
+    "zx-package.json": "b170102e0614e39a9df18749095d52f480a725138d63fa739f61c38913fd8af3"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -178,7 +179,8 @@
     "Callers own nonce uniqueness, authorization state, returned plaintext and durable key storage. Overwriting owned byte arrays does not prove process-wide erasure.",
     "The Inbe opener uses each app's declared collection predicate and optional record opener. The shared client review covers their invocation boundaries. The wire comparison and private Chromium/real Mesh check cover representative app records and one registered device across concurrent first app starts.",
     "Earlier private Chromium and Mesh interoperability exercised upload, public ID and username recovery, wrong-password rejection, explicit selection and persistence, signed GET status and DELETE removal, HTTP 401 without authorization, a controlled transport failure, cancellation and encrypted local file save. An earlier Chromium run also exercised signed backup login and online backup operations with both accepted factors. These were tests of the preceding client implementation. Deployed TLS, enrollment in client UI and live rate-limit thresholds were outside these runs.",
-    "The C follow-up reviewed the current native registration, parsers, typed transport and provider boundaries. A private generated native executable checked session acceptance, factor rejection, clock limits and encrypted recovery with the shared OpenSSL provider. This check did not read live application data, audit the remote server or inspect provider internals."
+    "The C follow-up reviewed the current native registration, parsers, typed transport and provider boundaries. A private generated native executable checked session acceptance, factor rejection, clock limits and encrypted recovery with the shared OpenSSL provider. This check did not read live application data, audit the remote server or inspect provider internals.",
+    "The signed-release follow-up preserves both released signing domains and byte-oriented decoding, including control characters in the runtime field. Callers still select a trusted publisher key and enforce app identity, rollback, runtime/API compatibility, dependency policy and actual artifact hashes. Ed25519 release authentication is classical. Android evidence for this follow-up is compilation, not installation."
   ],
   "quantum": {
     "classification": "mixed-post-quantum-and-classical",
@@ -380,6 +382,21 @@
       ],
       "scope": "The package pins the reviewed typed HTTP client and Storage at 45c5983f81a8cb9a7b294653a85285cc50291449. The Storage diff since the Lua text compatibility revision contains only its source review and matching fingerprints. The dependency reviews cover request validation, transport ownership and text conversion.",
       "verification": "Local checks compared 698 Linux and browser outputs and reopened the same client ID using the pinned Storage provider on Linux and in Chromium."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "cbc02ae9011c9b048f1eb22e3dd75ab0c82587d5",
+      "files": [
+        "release.c",
+        "release.ts",
+        "native.json",
+        "origin.c",
+        "wire.h",
+        "zx-package.json"
+      ],
+      "scope": "Reviewed the C signed-release parser, thin typed interface and native registration. Traced input, nesting, integer and field bounds; first-literal-key selection; byte-oriented string decoding; exact current and legacy signing messages; callback roots and mutation; invalid-result clearing; and full-length SHA-256 comparison. See audit/release.md for trust, rollback, delimiter and classical-signature limitations. The shared JSON span API is pinned to 20c1bbba5ade0214c946c78719188485133345c8 and its public header is included in the package. OQS and Storage peer pins advance to the separately reviewed 48277b1082d21d02d0e5b79e560714689dcc7220 and 630e211599340923f80205614ee2dee098c73db0; their reviewed source fingerprints match.",
+      "verification": "Local source VM, native executable, Node WebAssembly and private Chromium comparisons matched 334 original-TS release results and every verifier byte array. Explicit collections inside callbacks matched all 334 cases. Native ASan/UBSan had no diagnostics. Both Android ARM compilers accepted strict C99; no app was installed by this check. A real Ed25519 provider passed eight acceptance/tamper cases across both released domains. Separate comparisons matched 1400 helper results and 24 prior/current JSON member cases. JSON and Mesh package builds include the public header, release entry and C provider source."
     }
   ]
 }

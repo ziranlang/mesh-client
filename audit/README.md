@@ -1,10 +1,17 @@
 # Mesh client source review
 
-Reviewed on December 9, 2026. `report.json` identifies the production
+Reviewed on December 10, 2026. `report.json` identifies the production
 sources and their exact SHA-256 digests. The review covers the local
 Mesh client, including protocol parsers, key handling and provider
 interfaces. A private Mesh node was used for interoperability. The review
 excludes production deployments and their device storage configuration.
+
+The C signed-release follow-up is documented in [release.md](release.md).
+It reviews parser bounds, exact signed bytes, callback lifetimes and caller
+trust responsibilities separately from the account and transport review.
+The local comparisons include native and browser execution, explicit callback
+collections and real Ed25519 verification of both released signing domains.
+Android evidence for this change is compilation, without an installation.
 
 Account challenge preparation binds the account and client ID through the
 request body digest, alongside the server nonce in the signing message.
