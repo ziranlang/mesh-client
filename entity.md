@@ -1,8 +1,8 @@
 # Entity v1 records and content chunks
 
-`entity.ts` ports the original Mesh `entity.zi` exports with the released
-`daochi-entity-v1` contexts and `entity-v1` record key ID. It imports no host
-provider. The caller supplies the legacy account private-key bytes; these HMAC
+`entity.c` implements the original Mesh `entity.zi` exports with the released
+`daochi-entity-v1` contexts and `entity-v1` record key ID. `entity.ts` provides
+the typed bindings and imports no host provider. The caller supplies the legacy account private-key bytes; these HMAC
 keys differ from the master-seed HKDF keys in `seed.ts`.
 
 `entityRecordKey`, `entityBlobKey` and `entityChunkKey` return fresh 32-byte keys.

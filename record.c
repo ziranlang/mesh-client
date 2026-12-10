@@ -21,7 +21,7 @@ static const char record_algorithm[] = "xchacha20poly1305";
 static const char record_profile[] = "daochi-record-v1";
 static const char record_magic[] = "MRV2";
 
-static int label(ZxValue name, size_t limit) {
+int zx_mesh_record_label(ZxValue name, size_t limit) {
   if (name.type != ZX_STRING || !name.heap->length || name.heap->length > limit) {
     return 0;
   }
@@ -43,12 +43,15 @@ static RecordHeader read_header(ZxRuntime *r, ZxValue value) {
 }
 
 static int valid_identity(RecordHeader header) {
-  return zx_mesh_lower_hex(header.account, 64) && label(header.app, 64) &&
-         label(header.collection, RECORD_LABEL_LIMIT) && label(header.id, 256);
+  return zx_mesh_lower_hex(header.account, 64) &&
+         zx_mesh_record_label(header.app, 64) &&
+         zx_mesh_record_label(header.collection, RECORD_LABEL_LIMIT) &&
+         zx_mesh_record_label(header.id, 256);
 }
 
 static ZxValue aad_v1(ZxRuntime *r, RecordHeader header) {
-  if (!valid_identity(header) || !label(header.schema, RECORD_LABEL_LIMIT)) {
+  if (!valid_identity(header) ||
+      !zx_mesh_record_label(header.schema, RECORD_LABEL_LIMIT)) {
     return zx_void();
   }
   const char *keys[] = {"account_id", "app_id", "collection", "id", "schema"};
@@ -57,15 +60,19 @@ static ZxValue aad_v1(ZxRuntime *r, RecordHeader header) {
   return zx_mesh_object(r, keys, values, 5);
 }
 
-static ZxValue record_aad(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
-  (void)self;
-  ZxValue value = n ? aad_v1(r, read_header(r, args[0])) : zx_void();
+ZxValue zx_mesh_record_aad(ZxRuntime *r, ZxValue header) {
+  ZxValue value = aad_v1(r, read_header(r, header));
   return value.type == ZX_VOID ? value : zx_json_stringify(r, value);
 }
 
+static ZxValue record_aad(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
+  (void)self;
+  return n ? zx_mesh_record_aad(r, args[0]) : zx_void();
+}
+
 static ZxValue aad_v2(ZxRuntime *r, RecordHeader header) {
-  if (!label(header.key, RECORD_LABEL_LIMIT) ||
-      !label(header.schema, RECORD_LABEL_LIMIT)) {
+  if (!zx_mesh_record_label(header.key, RECORD_LABEL_LIMIT) ||
+      !zx_mesh_record_label(header.schema, RECORD_LABEL_LIMIT)) {
     return zx_void();
   }
   static const char prefix[] = "mesh-record-v2";
@@ -110,8 +117,9 @@ static ZxValue encode_aad_v1(ZxRuntime *r, ZxValue value) {
   return call(r, "text.encodeUtf8", &text, 1);
 }
 
-static ZxValue seal(ZxRuntime *r, const ZxValue *args, ZxValue aad) {
-  ZxValue input[] = {args[1], args[2], args[3], aad};
+static ZxValue seal(ZxRuntime *r, ZxValue key, ZxValue nonce, ZxValue plaintext,
+                    ZxValue aad) {
+  ZxValue input[] = {key, nonce, plaintext, aad};
   return call(r, "crypto.sealXchacha20", input, 4);
 }
 
@@ -127,25 +135,34 @@ static ZxValue opened(ZxRuntime *r, RecordHeader header, ZxValue key, ZxValue no
   return zx_mesh_object(r, keys, values, 4);
 }
 
-static ZxValue seal_v1(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
-  (void)self;
-  if (n < 4 || args[3].type != ZX_ARRAY || args[3].heap->length > RECORD_PLAIN_MAX) {
+ZxValue zx_mesh_seal_record_v1(ZxRuntime *r, ZxValue metadata, ZxValue key,
+                               ZxValue nonce, ZxValue plaintext) {
+  if (plaintext.type != ZX_ARRAY || plaintext.heap->length > RECORD_PLAIN_MAX) {
     return zx_void();
   }
-  RecordHeader header = read_header(r, args[0]);
+  RecordHeader header = read_header(r, metadata);
   ZxValue aad = aad_v1(r, header);
-  if (aad.type == ZX_VOID || !label(header.key, RECORD_LABEL_LIMIT)) {
+  if (aad.type == ZX_VOID || !zx_mesh_record_label(header.key, RECORD_LABEL_LIMIT)) {
     return zx_void();
   }
-  ZxValue sealed = seal(r, args, encode_aad_v1(r, aad));
+  ZxValue sealed = seal(r, key, nonce, plaintext, encode_aad_v1(r, aad));
   if (sealed.type == ZX_VOID) {
     return sealed;
   }
   const char *keys[] = {"aad", "alg", "ciphertext", "key_id", "nonce", "profile"};
-  ZxValue values[] = {
-      aad,        zx_utf8(r, record_algorithm), encode(r, sealed),
-      header.key, encode(r, args[2]),           zx_utf8(r, record_profile)};
+  ZxValue values[] = {aad,
+                      zx_utf8(r, record_algorithm),
+                      encode(r, sealed),
+                      header.key,
+                      encode(r, nonce),
+                      zx_utf8(r, record_profile)};
   return zx_json_stringify(r, zx_mesh_object(r, keys, values, 6));
+}
+
+static ZxValue seal_v1(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
+  (void)self;
+  return n < 4 ? zx_void()
+               : zx_mesh_seal_record_v1(r, args[0], args[1], args[2], args[3]);
 }
 
 static int v1_fields(ZxRuntime *r, ZxValue encoded, ZxValue fields[6]) {
@@ -194,8 +211,8 @@ static ZxValue open_v1(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n
   header.key = fields[3];
   if (!zx_mesh_text_is(fields[1], record_algorithm) ||
       !zx_mesh_text_is(fields[5], record_profile) ||
-      !label(header.key, RECORD_LABEL_LIMIT) || fields[4].type != ZX_STRING ||
-      fields[2].type != ZX_STRING) {
+      !zx_mesh_record_label(header.key, RECORD_LABEL_LIMIT) ||
+      fields[4].type != ZX_STRING || fields[2].type != ZX_STRING) {
     return zx_void();
   }
   ZxValue nonce = decode(r, fields[4], RECORD_NONCE_BYTES);
@@ -216,7 +233,7 @@ static ZxValue seal_v2(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n
   if (aad.type == ZX_VOID) {
     return aad;
   }
-  ZxValue sealed = seal(r, args, aad);
+  ZxValue sealed = seal(r, args[1], args[2], args[3], aad);
   if (sealed.type == ZX_VOID ||
       sealed.heap->length > SIZE_MAX - RECORD_V2_OVERHEAD_MAX) {
     return zx_void();

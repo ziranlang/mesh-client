@@ -16,7 +16,10 @@
     "record.c",
     "records.c",
     "events.c",
-    "rewards.c"
+    "rewards.c",
+    "entity.c",
+    "device.c",
+    "storage.c"
   ],
   "dependencies": [
     "bytes",

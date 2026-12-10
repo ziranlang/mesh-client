@@ -1,6 +1,7 @@
 # Mesh device identity and persistence
 
-`device.ts` takes an injected Ed25519 provider with `generate`, `publicKey`
+`device.c` implements the device identity and `device.ts` provides the typed
+bindings. It takes an injected Ed25519 provider with `generate`, `publicKey`
 and `sign`. The application can pass those functions from
 `../ed25519/keys.ts`. `createDevice` and the readers return a `DeviceIdentity`
 whose `device` can be passed directly to the record operation. The device ID is
@@ -21,7 +22,8 @@ session is abandoned. It drops the internal seed reference and disables seed
 export and signing, including through a previously captured `device.sign`.
 The application controls copies of any exported seed or settings text.
 
-`storage.ts` uses the original Breeze bearer settings, `sync_auth_token`,
+`storage.c` implements the session and registration codecs, and `storage.ts`
+provides the typed bindings. They use the original Breeze bearer settings, `sync_auth_token`,
 `sync_auth_token_expires_at`, `sync_auth_server_time`, and
 `sync_auth_login_local_time`. Times are decimal Unix seconds. The stored
 expiry already incorporates the 30-second login margin. The original fields
