@@ -1,4 +1,4 @@
-import { native } from "ziran/host";
+import { native } from "ziran";
 import type { BackupOperation, Derivation } from "./backup-operation";
 import { startBackupRequest } from "./backup-request";
 import type { BackupRequestAuth, BackupRequestOperation } from "./backup-request";

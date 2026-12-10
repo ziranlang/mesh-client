@@ -1,4 +1,4 @@
-import { native } from "ziran/host";
+import { native } from "ziran";
 
 export const validPasswordText: (text: string) => boolean = native(
   "mesh.validPasswordText"

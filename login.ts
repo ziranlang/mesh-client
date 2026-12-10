@@ -1,4 +1,4 @@
-import { native } from "ziran/host";
+import { native } from "ziran";
 import type { Request, Result } from "../http/text";
 import type { AuthCode, Identity, Signer, TwoFactorRejection } from "./auth";
 import type { Session } from "./session";

@@ -1,4 +1,5 @@
 #include "wire.h"
+#include "ziran_crypto.h"
 #include "zx/json.h"
 #include "zx/sha256.h"
 #include <math.h>
@@ -174,6 +175,7 @@ static ZxValue sign_login(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n
   size_t length;
   char *bytes = zx_to_utf8_bytes(r, body, &length);
   zx_sha256_hex(bytes, length, message + sizeof prefix - 1);
+  zx_crypto_clear(bytes, length);
   free(bytes);
   size_t at = sizeof prefix - 1 + 64;
   message[at++] = '\n';
@@ -246,7 +248,7 @@ static ZxValue accept_error(ZxRuntime *r, int code, const char *reason) {
 
 static ZxValue accept_login(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
   (void)self;
-  if (n < 2 || !utf8_under(r, a[1], 8192)) {
+  if (n < 2 || !safe_integer(a[0]) || !utf8_under(r, a[1], 8192)) {
     return accept_error(r, 3, NULL);
   }
   ZxValue response = decode_object(r, a[1]);

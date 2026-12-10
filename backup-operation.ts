@@ -1,4 +1,4 @@
-import { native } from "ziran/host";
+import { native } from "ziran";
 import type { Options, Result } from "../argon2id/derive";
 import type { Recovery } from "./recovery";
 import type { KeyProvider } from "./keys";

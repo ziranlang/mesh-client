@@ -1,4 +1,4 @@
-import { native } from "ziran/host";
+import { native } from "ziran";
 
 // Entity's origin contract rejects user information, paths and request
 // parameters. Plain HTTP is accepted on loopback.

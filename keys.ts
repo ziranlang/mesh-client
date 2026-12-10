@@ -1,4 +1,4 @@
-import { native } from "ziran/host";
+import { native } from "ziran";
 import type {
   Generated,
   PublicKey,

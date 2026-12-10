@@ -1,4 +1,4 @@
-import { native } from "ziran/host";
+import { native } from "ziran";
 
 export const deriveEntityMasterKey: (masterSeed: number[]) => number[] | undefined =
   native("mesh.deriveEntityMasterKey");

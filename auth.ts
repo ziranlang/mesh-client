@@ -1,4 +1,4 @@
-import { native } from "ziran/host";
+import { native } from "ziran";
 import type { Header } from "../http/text";
 
 // Existing Mesh result numbers are part of the client contract.

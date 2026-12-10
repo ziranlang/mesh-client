@@ -8,7 +8,7 @@ excludes production deployments and their device storage configuration.
 
 Account challenge preparation binds the account and client ID through the
 request body digest, alongside the server nonce in the signing message.
-`login.ts` captures the selected origin and identity and returns that
+`login_wire.c` captures the selected origin and identity and returns that
 scope with the login result. Record requests use the scoped session and
 sign device data through an Ed25519 key. Device signatures and the
 surrounding TLS certificate chain provide classical authentication.
@@ -19,8 +19,10 @@ metadata. It validates supplied ML-KEM key material and wipes malformed
 provider secrets it receives. The recipient must still verify the external
 owner signature, grant lifetime and rights before using a collection key.
 The module cannot guarantee that the ZX heap or other copies of secret
-strings are erased. Native and browser interoperability tests exercised
-ML-KEM-768 and ML-DSA-44 through liboqs and Noble respectively. [NIST FIPS 203](https://csrc.nist.gov/pubs/fips/203/final), [NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)
+strings are erased. Earlier native and browser interoperability tests exercised
+ML-KEM-768 through liboqs and ML-DSA-44 through the previous browser provider.
+The current Mesh account-key codec uses the caller's ML-DSA-44 provider. The
+native follow-up exercised the shared C OpenSSL provider. [NIST FIPS 203](https://csrc.nist.gov/pubs/fips/203/final), [NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)
 
 The MRV2 record format authenticates the key ID, schema and authoritative
 record identity. The v1 envelope preserves the released layout, which
@@ -34,7 +36,7 @@ Online backups share this codec and the compare-and-write installation identity.
 The signed challenge produces a bearer session scoped to the selected origin,
 account and client ID. GET reads the stored state, POST uploads ciphertext,
 salt and verifier, and DELETE removes the selected account’s remote backup.
-`backup-request.ts` validates the response shape, bounds requests and checks
+`backup_wire.c` validates the response shape, bounds requests and checks
 current selection before sending and before returning results. Entity reuses
 its bearer in memory within the recovery dialog and clears it when selection
 changes or the dialog closes. An authorization rejection drops that cached
@@ -59,7 +61,7 @@ protection. The review compared the protocol with NIST guidance on protected
 channels, session secrets, rate limiting and replay resistance.
 [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html).
 
-Private Chromium tests used the released Mesh server with a disposable database.
+Earlier private Chromium tests used the released Mesh server with a disposable database.
 They verified encrypted-only backup storage, public ID and username recovery,
 wrong-password rejection, explicit restore and persistence after reload. Backup
 management tests also observed a signed GET changing from absent to stored and
@@ -88,13 +90,34 @@ against the same fresh account, verified one registered device identity, and
 observed encrypted records from all three apps. A cross-app Practice edit
 survived reload, and the installed Diary reopened the saved day.
 
-The shared C core provides the origin check used by login and account
+The shared C module provides the origin check used by login and account
 operations. The original Mesh URL primitives are available separately and
 accept printable ASCII HTTPS bases, including complete paths. They are URL
 composition helpers. Keep account endpoints on the origin check, and choose
 base URLs and routes at the application boundary. Chromium and Linux
 fixtures exercised the same C implementation against the released URL
 semantics and the Entity origin policy.
+
+The C implementation follow-up reviewed the account key and recovery codecs,
+session parser, signing request, authorized backup methods and asynchronous
+restore. `keys.c` checks the public ID and validates possession through the
+key provider. `backup.c` bounds the released envelope and authenticates its
+header and ciphertext before parsing a recovery document. `backup_operation.c`
+checks the derivation reply and clears working key arrays. A password, recovery
+document or bearer held as a managed string keeps the runtime's normal lifetime.
+The recorded work factors and the proof's lifetime still follow the released
+protocol. `policy.c` bounds password encoding and separates app, device and
+record key derivation by label. `native.json` registers the same implementation
+on the supported targets. Its TypeScript facades request native functions from
+`ziran`.
+
+The follow-up's private native executable accepted a valid login response,
+rejected invalid numeric statuses, exercised expiry and clock rollback, and
+reported an invalid second factor. It generated a fresh account, sealed and
+opened a Unicode recovery document, and rejected a wrong key and changed
+ciphertext. The C sources passed a strict C99 compile. This check used the
+current source and the real signing provider. The earlier browser protocol
+observations refer to the preceding client implementation.
 
 The manifest follow-up reviewed `b885a78`. It traced the libcurl default
 User-Agent, the Storage dependency and the shared HMAC-SHA-256 refactor.

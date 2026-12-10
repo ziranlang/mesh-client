@@ -1,4 +1,4 @@
-import { native } from "ziran/host";
+import { native } from "ziran";
 
 export const urlValid: (text: string) => boolean = native("mesh.urlValid");
 export const normalizeUrl: (text: string) => string | undefined =

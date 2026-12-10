@@ -1,4 +1,4 @@
-import { native } from "ziran/host";
+import { native } from "ziran";
 import type { Recovery, Recovered } from "./recovery";
 import type { KeyProvider } from "./keys";
 

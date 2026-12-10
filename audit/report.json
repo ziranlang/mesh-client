@@ -8,12 +8,15 @@
   "source_files": {
     "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
     "account.ts": "4fc113139d2f27c50ae710ba465fb83d147d634dfe579e4c9ec2f3a1f5f1c5b7",
-    "auth.ts": "c6420023b34929a30716bce186c8b61091b839df15d7e89736e972a6c5c832ea",
+    "auth.ts": "44c3528b73f51c109f99dbeb619d0511db4c4e61e4832c4474a868e4cd240c02",
     "authorization.ts": "7512720fda9bb6ff5eb363aa9e20fa6eb7b49f68628a7697db50f6e805abe70a",
-    "backup-online.ts": "e57dd20b9c4f71a46a76a4d7023e8707d22419f06d6058e66f002565e166f1cc",
-    "backup-operation.ts": "48cfe8749b91c9097781484d6ab653f037338da9dead12622fe636f194cafecf",
-    "backup-request.ts": "8085e3ee4124788f47e852f37c1b59774fff5191c9d2d1f376f57f5fc642737d",
-    "backup.ts": "1e957c7cb5a0a6f104242abf19efa64d82b73aa75b7017c7f8ed2b3b3f976973",
+    "backup-online.ts": "042ec7202bdfcd957620d47362d01ecdb5dbe47bb1b3dcbf4f99ad5959af3063",
+    "backup-operation.ts": "2b3698807ef702eeb84069556d7130ab4a883d9ef31a70c5880a3965ca5ce79f",
+    "backup-request.ts": "5c166314e91800cf793217fb2233ae3cddea81896a9ccbae5b1000cced55922c",
+    "backup.c": "b699b9a2243f0b572a291b703e723cae3d6fb5455cd491389a4c8f102469dd2c",
+    "backup.ts": "aa2d34b631496f25cbcfcc44f8be6df34c98266ad2e8ca73f3232a5dd4e41505",
+    "backup_operation.c": "91ee900961805f08cb81465ff64a3e7aece5d539905454a3f592e4b7d94f6b4e",
+    "backup_wire.c": "69da5701e4e61bb05257fba5e0af945a34ced45d39942dfb916c52f78684f8fb",
     "client-id.ts": "1c5b042deeb82d9914dbac201c53ad2a1b0b7e4115b3cf209e20743797f0a49c",
     "device.ts": "f34fe8fa855a96f97b0ef1b44ee919e039a493dde2f6fe6070ac1cd0070c169d",
     "entity.ts": "b0d1503c8757e00439ef0ac8f0459883635333cf0e73365f32e21b4c0e1faab1",
@@ -25,29 +28,33 @@
     "inbe-store.ts": "d1bbde33a4316badf205441cc90b229036a087b7f70193a4a782559a6ec74e8c",
     "inbe-sync.ts": "6eafd6cb87cf54b6a5fe9bc8eac24ebae5e160d471e6aa8829bec3958ff81e1f",
     "inbe-wire.ts": "b72199c339b999aa4dd090074c68caeb182010ada7a3a83c0fce9050a03d73e9",
-    "keys.ts": "d9fbec5b54aed03362a67c004dde7da9250dc55df282582a5d6214c5bac9bcb0",
-    "login.ts": "e578582ecadf5772dbafe73a7c8622752afcd8699b0990b21ba42f871e7c0bf6",
+    "keys.c": "9a0139b61a35fbc56803517f518aa8211f56f048e9f08b089383cfa9b9de18f6",
+    "keys.ts": "f51a4b0f6c1e8776673c28cb6da9c62c923f9015d9eb523eedb25f5cba5cc36c",
+    "login.ts": "74352a3d9ddea40f077d5f2d3951962b2e6d5adc48594ef60538a3a247011482",
+    "login_wire.c": "ebee7303a93a792c0a2bb19f96c0eb22b7a57edf4dc7e942aecbbc41a2613b9e",
+    "native.json": "44a58cfdd899cb928c5696c1716b365675616cdec304de7556d7a94819147a88",
     "oqs.ts": "8a155af242fbf99ecb8948774985461851319e6cca0b9e986da83dce13cea610",
-    "origin.c": "c8c77117af4f909126723addfd6b6845a7e7efd6889ef2b517e95bec6e8ebf91",
-    "origin.ts": "339f96320fe9dc305c4ec19c204b9c55e5ce73ed666f8df7082cc912faa4e994",
-    "passphrase.ts": "7d461dfa527bf5fdc91059179a5277e898aebdfdb59ad5eea464c5518214fd0a",
+    "origin.c": "a9afb8c1b42956f5afce0626cdbdc72d4e4efc60474d0a842dc775b2c5c0da04",
+    "origin.ts": "ac068400d4225f44f18516039dbecf0e3b85d0c0f1fed263fff14041e2b2570e",
+    "passphrase.ts": "800d48a0dcd7c5df1bc546fc9add87d1b1df5555d1f96981c3b08811bde9cb07",
+    "policy.c": "4805c6550c35d1f5141500ad00d6c72cbd05a31604c8ef0a22631a60bfad45bd",
     "record.ts": "9270637ac2a0dc14038171c83c1a313a4b146149bf47242295a4d4a2ed889ebe",
     "records-http.ts": "964632e518e8b9cc7c0ab13cb569a7991d27cae8e97512cbb935c800d11e665b",
     "records.ts": "c0ccd612508b211075965e61b920ca1e715f085edfaab212b257f0300843694f",
-    "recovery.ts": "29ec54258ce6532f9c925da3add52d3d30041863b1fee9b293071ac169fd8490",
+    "recovery.ts": "33e17e6967dc917c2356221dfd7cf016dc2d7f8e2bc674e5ac180001b2fec46e",
     "release.ts": "b1b49cba6d3255be5eec2a74fe31b380f67b3facfcce6821e41fda6884cbe364",
     "rewards-http.ts": "959f06d3267c496e1939164e2837e14fc7bee9f8529a00f6dfcbbd6149af67c5",
     "rewards.ts": "bdd0e88eacd9342fbd36ce0c06a1e91a3fa4ed0c0322d092c2cf2452b882b493",
-    "seed.ts": "e1349172208e9df5753077ad21b605c4c4f4400f6e810a450dfb1cc4b241f827",
-    "service.json": "b191dc6c233bfbaa181146834a7419ef60250aa76651683fde08b3436badb1fa",
-    "session.ts": "3e8dede89b30c4c0243fc713d262b22ba0d48ff2aa63847907404936f89363be",
+    "seed.ts": "0d46b9c11eb14ed20281adb31340e6cd959800dd6d60280432f94cfa0d93b06f",
+    "session.ts": "7035bea22afc82f989dfd973a4dc71d28c8e017cdce718270170974e7c3726dc",
     "social-http.ts": "78277db363b7c2c7af8313e06d7d31b13e4450578bda5467ca01e5868e97904a",
     "social.ts": "c168da476c9dabf6a4d901843a74c6e6be233d72c901e3bd03a901465639d765",
     "storage.ts": "e2f9e0fc0d676cc10aae31bc897c4706368e2d461d43553af8a36bb0a40a12b4",
     "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
     "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
-    "url.ts": "2f9cb13e20ece2396e9b84237ded5705d67219290020535cbec8894812e09a9a",
-    "zx-package.json": "b9b4b8c5bcb460ff794e52b5ddc4f53cb8a34a6078ce4c7a5914074608567157"
+    "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
+    "wire.h": "353a859026c65146be19c054d4826aa2d9057bbc5780bcd5425c0debc8f28f78",
+    "zx-package.json": "ef097e4fdefc22aded72e0d917568fe6d1428abc679fc18c9d35133659ab149e"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -95,7 +102,7 @@
         "origin.c",
         "origin.ts",
         "url.ts",
-        "login.ts",
+        "login_wire.c",
         "records.ts"
       ],
       "evidence": "The released URL composition rules allow printable ASCII HTTPS bases with paths and private IPv4 HTTP bases. Credential operations use the stricter nodeOrigin check, which restricts HTTP to loopback and rejects user information, paths and query delimiters.",
@@ -120,9 +127,9 @@
       "status": "open",
       "title": "The released online recovery proof is stable for a password and salt",
       "files": [
-        "backup-online.ts",
-        "backup-operation.ts",
-        "backup.ts"
+        "backup.c",
+        "backup_operation.c",
+        "backup_wire.c"
       ],
       "evidence": "Online backup retrieval sends a password-derived proof of the same value across requests for the same salt. The node stores its hash and releases encrypted recovery material. TLS protects proof transit outside loopback, while authenticated decryption and public-ID checks remain local. Transport providers disable redirects.",
       "recommendation": "Protect backup requests and stored verifiers from logging and disclosure, keep server throttling in place, and evaluate challenge-bound retrieval for a future protocol revision."
@@ -133,10 +140,8 @@
       "status": "open",
       "title": "Released backup management requests use bearer session credentials",
       "files": [
-        "backup-online.ts",
-        "backup-request.ts",
-        "login.ts",
-        "session.ts"
+        "backup_wire.c",
+        "login_wire.c"
       ],
       "evidence": "A signed challenge scopes the session to the selected account, client ID and origin. The subsequent GET, POST and DELETE send the bearer in a request header. The client keeps its optional cache in memory, checks expiry and current selection, clears a rejected cached session on HTTP 401 and cancels pending work on a scope change. The released per-request contract does not establish proof of possession for the bearer. Request cancellation cannot reverse a deletion already accepted by the node.",
       "recommendation": "Keep sessions scoped and memory-only, redact authorization headers and preserve the protected-channel requirement. Evaluate proof-of-possession sessions through a protocol change with the server."
@@ -148,19 +153,32 @@
       "title": "Backup authentication could not complete a browser two-factor challenge",
       "files": [
         "auth.ts",
-        "backup-request.ts",
-        "login.ts",
+        "backup_wire.c",
+        "login_wire.c",
         "session.ts"
       ],
-      "evidence": "The released server excludes X-Mesh-2FA from browser preflight headers. Backup login now supplies the released two_factor_code field in the signed body. Missing, invalid and rate-limited factor responses reach the caller separately. The operation drops its code reference after use or cancellation. Chromium verified live invalid-code feedback and retry, a recovery code consumed once, and a TOTP-authorized upload against the released native Mesh server.",
+      "evidence": "The released server excludes X-Mesh-2FA from browser preflight headers. The C backup login supplies two_factor_code in the signed JSON body and returns distinct factor rejections. The operation drops its code reference after use or cancellation. Earlier Chromium interoperability exercised an invalid-code retry, a recovery code and a TOTP-authorized upload. The C follow-up checked the invalid-code result independently on native.",
       "recommendation": "Avoid logging factor headers or authentication bodies. Preserve the server’s attempt limits and bind retries to the user-selected account, node and action."
+    },
+    {
+      "id": "MESH-9",
+      "severity": "low",
+      "status": "fixed",
+      "title": "The C session parser accepted malformed transport statuses",
+      "files": [
+        "login_wire.c",
+        "session.ts"
+      ],
+      "evidence": "The parser previously compared a status as a double without checking type or finiteness. A NaN or fractional value from an invalid adapter could reach the success branch. The parser now requires an unsigned safe integer and only recognizes integer HTTP success statuses. The native follow-up covered NaN, infinity, negative and fractional statuses, a valid response and a second-factor rejection.",
+      "recommendation": "Keep transport adapters typed and validate status at response parsing boundaries."
     }
   ],
   "limitations": [
     "Internal source review and scoped runtime checks. A deployed Mesh service, OS key storage, TLS configuration, application scope enforcement and the full ZX runtime were outside this review.",
     "Callers own nonce uniqueness, authorization state, returned plaintext and durable key storage. Overwriting owned byte arrays does not prove process-wide erasure.",
     "The Inbe opener uses each app's declared collection predicate and optional record opener. The shared client review covers their invocation boundaries. The wire comparison and private Chromium/real Mesh check cover representative app records and one registered device across concurrent first app starts.",
-    "Private Chromium and Mesh interoperability exercised upload, public ID and username recovery, wrong-password rejection, explicit selection and persistence, signed GET status and DELETE removal, HTTP 401 without authorization, a controlled transport failure, cancellation and encrypted local file save. An additional Chromium run enrolled a disposable account through the private provider, then exercised signed backup login and online backup operations with both accepted factors. Deployed TLS, enrollment in client UI and live rate-limit thresholds were outside these runs."
+    "Earlier private Chromium and Mesh interoperability exercised upload, public ID and username recovery, wrong-password rejection, explicit selection and persistence, signed GET status and DELETE removal, HTTP 401 without authorization, a controlled transport failure, cancellation and encrypted local file save. An earlier Chromium run also exercised signed backup login and online backup operations with both accepted factors. These were tests of the preceding client implementation. Deployed TLS, enrollment in client UI and live rate-limit thresholds were outside these runs.",
+    "The C follow-up reviewed the current native registration, parsers, typed transport and provider boundaries. A private generated native executable checked session acceptance, factor rejection, clock limits and encrypted recovery with the shared OpenSSL provider. This check did not read live application data, audit the remote server or inspect provider internals."
   ],
   "quantum": {
     "classification": "mixed-post-quantum-and-classical",
@@ -294,6 +312,46 @@
         "zx-package.json"
       ],
       "scope": "Checked the peer versions ziran/argon2id@02f35d036d6c, ziran/bytes@346b36e1d0ea, ziran/crypto-module@58955b1a25ea, ziran/ed25519@e98e381be89b, ziran/host@3e9b517b8be8, ziran/http@592c6d54c776, ziran/mldsa44@4e87f6085834, ziran/oqs-module@c3a83b67a404, ziran/rpc@aa524f03ef9c, ziran/storage@e626bcebd723, ziran/sync@7870baa88ef1, ziran/text@699ee8292af7, ziran/time@7cd3f8b2353b against the corrected SDK declarations at adf393fc3769. Existing provider source hashes remain covered by their preceding reviews."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "81ee7199d080cba98fa0ba4a0b7d605d23c4b2a8",
+      "files": [
+        "auth.ts",
+        "backup-online.ts",
+        "backup-operation.ts",
+        "backup-request.ts",
+        "backup.c",
+        "backup.ts",
+        "backup_operation.c",
+        "backup_wire.c",
+        "keys.c",
+        "keys.ts",
+        "login.ts",
+        "login_wire.c",
+        "native.json",
+        "origin.c",
+        "origin.ts",
+        "passphrase.ts",
+        "policy.c",
+        "recovery.ts",
+        "seed.ts",
+        "session.ts",
+        "url.ts",
+        "wire.h",
+        "zx-package.json"
+      ],
+      "scope": "Reviewed the C port of account login, challenge scope, key validation, recovery document import, authenticated encrypted backup, asynchronous recovery, URL policy, and domain-separated seed derivation. Verified the native descriptors and canonical core bindings. Compared response and operation boundaries with the previous TypeScript implementation. The follow-up also validated HTTP status types and wipes temporary login body bytes after hashing. Native behavior and strict C99 verification passed in managed run 64eaaa1e77e769ec734d011c94d356eb1cef."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "81ee7199d080cba98fa0ba4a0b7d605d23c4b2a8",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Aligned exact package peer versions to the integrated SDK graph. ziran/argon2id@09316b7d5831, ziran/crypto-module@6e4bb006b6da, ziran/ed25519@d9a675c6b70a, ziran/http@28b6f6b3adb3, ziran/mldsa44@2db696b9aad7, ziran/oqs-module@561f0b0aca91, ziran/storage@d2b486fa918b, ziran/sync@f026806463d1."
     }
   ]
 }

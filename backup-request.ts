@@ -1,4 +1,4 @@
-import { native } from "ziran/host";
+import { native } from "ziran";
 import type { ClientId } from "./client-id";
 import type { AccountKeys, KeyProvider } from "./keys";
 import type { BoundSession, Transport } from "./login";
