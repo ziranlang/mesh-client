@@ -278,3 +278,8 @@ under ASan and UBSan. A private Mesh node ran the same owner lifecycle for both
 versions: login, device registration, an authorization request, cancellation,
 revocation, early cancellation and a scope mismatch. Both Android ARM builds
 linked the natives.
+
+The dependency follow-up at `a3c1df8ce6fe` selects Storage `2317e56`,
+the reviewed C browser provider. All other manifest fields and reviewed
+source fingerprints matched. Normal linked WebAssembly storage suites matched
+the TypeScript reference on 36, 38 and 37 assertions in private Chromium.
