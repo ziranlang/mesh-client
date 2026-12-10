@@ -63,7 +63,7 @@
     "sync.ts": "f23dfbc9a390a7e0ab5553fd19bfc200f4b008fc3d44bb74e1cc2ede3c6bff3f",
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
     "wire.h": "32c7adda2d6901152c2cc2aaf7754bbddc7701f88ce874166758d13329e704e0",
-    "zx-package.json": "b170102e0614e39a9df18749095d52f480a725138d63fa739f61c38913fd8af3"
+    "zx-package.json": "fe9b9b67bc8e92b88c1801a80b7a92864df35324c12dcb57c4820450c1bf99c4"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -485,6 +485,15 @@
       ],
       "scope": "Reviewed node origin and event account binding, raw JSON field and number bounds, reward name and body validation, bearer status handling, the signed login and retry sequence, callback lifetimes and terminal result identity across Linux and WebAssembly.",
       "verification": "Local verification matched all 439 released Linux, Chromium, ASan and UBSan cases byte for byte. A private Mesh node exercised a WebSocket 401 and signed login, ready and change frames after an encrypted upload, and live reward statuses 401, 200, 200, 403 and 404. Both unsigned Android ARM builds linked. Habits, Practice and Diary passed stock TypeScript and Tao checks."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "5a3147e8c1cd1d13ab881bab5f99008aed120a29",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "The Mesh manifest pins Crypto 74200ed70a687f5ce7c567012d3869219d892d1c and Argon2id b0a9b32401971d402e9989240a2d5b0bbd991c9a. Argon2id pins the same Crypto revision. The audit records the native Mesh source revision and file digests."
     }
   ]
 }

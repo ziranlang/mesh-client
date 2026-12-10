@@ -218,3 +218,9 @@ cases byte for byte. A private Mesh node exercised a WebSocket 401 and signed
 login, ready and change frames after an encrypted upload, and live reward
 statuses 401, 200, 200, 403 and 404. Both unsigned Android ARM builds linked.
 Habits, Practice and Diary passed stock TypeScript and Tao checks.
+
+## Crypto and Argon2id dependency review 2026-12-10
+
+The Mesh manifest pins Crypto `74200ed70a687f5ce7c567012d3869219d892d1c` and
+Argon2id `b0a9b32401971d402e9989240a2d5b0bbd991c9a`. Argon2id pins the same Crypto
+revision. The audited Mesh native source baseline is `5a3147e`.

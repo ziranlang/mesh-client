@@ -153,9 +153,9 @@
     }
   },
   "dependencies": {
-    "ziran/argon2id": "09316b7d5831e3cb309472d0cff59a116d0539b7",
+    "ziran/argon2id": "b0a9b32401971d402e9989240a2d5b0bbd991c9a",
     "ziran/bytes": "a072fd0c1bc0d0123d13a021e7ed938ffb4d803f",
-    "ziran/crypto-module": "6e4bb006b6da4dcf6a0b7e593aa57edfdc32de5b",
+    "ziran/crypto-module": "74200ed70a687f5ce7c567012d3869219d892d1c",
     "ziran/ed25519": "f2fabad1f9e5d93884d92c45fe662b16366a6f74",
     "ziran/http": "4a55de21dd4a115dcafe0092de6aa780c6394d79",
     "ziran/json": "20c1bbba5ade0214c946c78719188485133345c8",
