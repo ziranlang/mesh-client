@@ -146,3 +146,8 @@ module@58955b1a25ea, ziran/ed25519@e98e381be89b, ziran/host@3e9b517b8be8,
 ziran/http@592c6d54c776, ziran/mldsa44@4e87f6085834, ziran/oqs-
 module@c3a83b67a404, ziran/rpc@aa524f03ef9c, ziran/storage@e626bcebd723,
 ziran/sync@7870baa88ef1, ziran/text@699ee8292af7, ziran/time@7cd3f8b2353b.
+
+Verified exact SDK peer pins for ziran/ed25519@f2fabad1f9e5,
+ziran/mldsa44@d6e43faaa42d, ziran/storage@1cb610c4ab74. The storage C port
+retains the typed document, account-scope and compare-and-write contracts
+used by this module.

@@ -54,7 +54,7 @@
     "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
     "wire.h": "353a859026c65146be19c054d4826aa2d9057bbc5780bcd5425c0debc8f28f78",
-    "zx-package.json": "ef097e4fdefc22aded72e0d917568fe6d1428abc679fc18c9d35133659ab149e"
+    "zx-package.json": "e52643749c678ee758c9eb0e7b5844f47fb187fd74f80f6d86cd53f92533d8af"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -352,6 +352,15 @@
         "zx-package.json"
       ],
       "scope": "Aligned exact package peer versions to the integrated SDK graph. ziran/argon2id@09316b7d5831, ziran/crypto-module@6e4bb006b6da, ziran/ed25519@d9a675c6b70a, ziran/http@28b6f6b3adb3, ziran/mldsa44@2db696b9aad7, ziran/oqs-module@561f0b0aca91, ziran/storage@d2b486fa918b, ziran/sync@f026806463d1."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "76fd6b6e299b526a7329229e257d5e959aa91131",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Verified exact SDK peer pins for ziran/ed25519@f2fabad1f9e5, ziran/mldsa44@d6e43faaa42d, ziran/storage@1cb610c4ab74. The storage C port retains the typed document, account-scope and compare-and-write contracts used by this module."
     }
   ]
 }
