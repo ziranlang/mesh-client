@@ -8,7 +8,7 @@
 
 static const double SAFE_INTEGER_MAX = 9007199254740991.0;
 
-static int utf8_under(ZxRuntime *r, ZxValue text, size_t limit) {
+int zx_mesh_utf8_under(ZxRuntime *r, ZxValue text, size_t limit) {
   if (text.type != ZX_STRING || text.heap->length >= limit) {
     return 0;
   }
@@ -51,7 +51,7 @@ static ZxValue optional_code(ZxRuntime *r, const ZxValue *args, size_t n, size_t
 static ZxValue encode_login(ZxRuntime *r, ZxValue identity, ZxValue code) {
   ZxValue client = zx_mesh_field(r, identity, "clientId");
   if (client.type != ZX_STRING || !client.heap->length || contains_nul(client) ||
-      !ascii_range(code, 8192, 1)) {
+      !zx_mesh_two_factor_code(code)) {
     return zx_void();
   }
   const char *keys[] = {"user_id_hash", "client_id", "public_key", NULL, NULL};
@@ -67,10 +67,10 @@ static ZxValue encode_login(ZxRuntime *r, ZxValue identity, ZxValue code) {
     values[count++] = code;
   }
   ZxValue body = zx_json_stringify(r, zx_mesh_object(r, keys, values, count));
-  return utf8_under(r, body, 4096) ? body : zx_void();
+  return zx_mesh_utf8_under(r, body, 4096) ? body : zx_void();
 }
 
-static ZxValue decode_object(ZxRuntime *r, ZxValue text) {
+ZxValue zx_mesh_decode_object(ZxRuntime *r, ZxValue text) {
   ZxValue decoded = zx_json_parse(r, text, 1);
   ZxValue value = zx_mesh_field(r, decoded, "value");
   return value.type == ZX_OBJECT ? value : zx_void();
@@ -88,24 +88,32 @@ static ZxValue login_body(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n
                                      : zx_void();
 }
 
-static ZxValue challenge_path(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
-  (void)self;
-  if (!n || !zx_mesh_hex(a[0], 64)) {
+ZxValue zx_mesh_challenge_path(ZxRuntime *r, ZxValue account) {
+  if (!zx_mesh_hex(account, 64)) {
     return zx_void();
   }
   static const char prefix[] = "/api/v1/sync/challenge?user_id=";
   char path[sizeof prefix - 1 + 64];
   memcpy(path, prefix, sizeof prefix - 1);
   for (size_t i = 0; i < 64; i++) {
-    path[sizeof prefix - 1 + i] = (char)a[0].heap->text[i];
+    path[sizeof prefix - 1 + i] = (char)account.heap->text[i];
   }
   return zx_utf8_bytes(r, path, sizeof path);
+}
+
+static ZxValue challenge_path(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
+  (void)self;
+  return n ? zx_mesh_challenge_path(r, a[0]) : zx_void();
+}
+
+int zx_mesh_two_factor_code(ZxValue value) {
+  return ascii_range(value, 8192, 1);
 }
 
 static ZxValue two_factor_code(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
   (void)r;
   (void)self;
-  return zx_boolean(n && ascii_range(a[0], 8192, 1));
+  return zx_boolean(n && zx_mesh_two_factor_code(a[0]));
 }
 
 static ZxValue normalize_code(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
@@ -143,10 +151,34 @@ static ZxValue prepare_error(ZxRuntime *r, int code) {
   return zx_mesh_object(r, keys, values, 2);
 }
 
-static ZxValue header(ZxRuntime *r, const char *name, ZxValue value) {
+ZxValue zx_mesh_header(ZxRuntime *r, const char *name, ZxValue value) {
   const char *keys[] = {"name", "value"};
   ZxValue values[] = {zx_utf8(r, name), value};
   return zx_mesh_object(r, keys, values, 2);
+}
+
+ZxValue zx_mesh_signed_post(ZxRuntime *r, const char *path, ZxValue body,
+                            ZxValue nonce) {
+  static const char prefix[] = "mesh-sync-v1\nPOST\n";
+  size_t path_length = strlen(path);
+  char message[sizeof prefix - 1 + path_length + 1 + 64 + 1 + 64 + 1];
+  memcpy(message, prefix, sizeof prefix - 1);
+  size_t at = sizeof prefix - 1;
+  memcpy(message + at, path, path_length);
+  at += path_length;
+  message[at++] = '\n';
+  size_t length;
+  char *bytes = zx_to_utf8_bytes(r, body, &length);
+  zx_sha256_hex(bytes, length, message + at);
+  zx_crypto_clear(bytes, length);
+  free(bytes);
+  at += 64;
+  message[at++] = '\n';
+  for (size_t i = 0; i < 64; i++) {
+    message[at++] = (char)nonce.heap->text[i];
+  }
+  message[at++] = '\n';
+  return zx_utf8_bytes(r, message, at);
 }
 
 static ZxValue sign_login(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
@@ -157,33 +189,19 @@ static ZxValue sign_login(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n
   ZxValue code = optional_code(r, a, n, 3);
   int code_in_body = n > 4 && zx_truth(a[4]);
   ZxValue body = encode_login(r, a[0], code_in_body ? code : zx_utf8(r, ""));
-  if (body.type == ZX_VOID || !ascii_range(code, 8192, 1)) {
+  if (body.type == ZX_VOID || !zx_mesh_two_factor_code(code)) {
     return prepare_error(r, 3);
   }
-  if (n < 2 || !utf8_under(r, a[1], 4096)) {
+  if (n < 2 || !zx_mesh_utf8_under(r, a[1], 4096)) {
     return prepare_error(r, 4);
   }
-  ZxValue challenge = decode_object(r, a[1]);
+  ZxValue challenge = zx_mesh_decode_object(r, a[1]);
   ZxValue nonce =
       challenge.type == ZX_OBJECT ? zx_mesh_field(r, challenge, "nonce") : zx_void();
   if (!zx_mesh_hex(nonce, 64)) {
     return prepare_error(r, 4);
   }
-  static const char prefix[] = "mesh-sync-v1\nPOST\n/api/v1/sync/login\n";
-  char message[sizeof prefix - 1 + 64 + 1 + 64 + 1];
-  memcpy(message, prefix, sizeof prefix - 1);
-  size_t length;
-  char *bytes = zx_to_utf8_bytes(r, body, &length);
-  zx_sha256_hex(bytes, length, message + sizeof prefix - 1);
-  zx_crypto_clear(bytes, length);
-  free(bytes);
-  size_t at = sizeof prefix - 1 + 64;
-  message[at++] = '\n';
-  for (size_t i = 0; i < 64; i++) {
-    message[at++] = (char)nonce.heap->text[i];
-  }
-  message[at++] = '\n';
-  ZxValue input = zx_utf8_bytes(r, message, at);
+  ZxValue input = zx_mesh_signed_post(r, "/api/v1/sync/login", body, nonce);
   ZxValue keep[] = {body, code};
   ZxRoots roots = {r->roots, keep, sizeof keep / sizeof *keep};
   r->roots = &roots;
@@ -192,13 +210,14 @@ static ZxValue sign_login(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n
   if (!zx_mesh_hex(signature, 4840)) {
     return prepare_error(r, 5);
   }
-  ZxValue headers[5] = {header(r, "Accept", zx_utf8(r, "application/json")),
-                        header(r, "Content-Type", zx_utf8(r, "application/json")),
-                        header(r, "X-Mesh-User", zx_mesh_field(r, a[0], "accountId")),
-                        header(r, "X-Mesh-Signature", signature)};
+  ZxValue headers[5] = {
+      zx_mesh_header(r, "Accept", zx_utf8(r, "application/json")),
+      zx_mesh_header(r, "Content-Type", zx_utf8(r, "application/json")),
+      zx_mesh_header(r, "X-Mesh-User", zx_mesh_field(r, a[0], "accountId")),
+      zx_mesh_header(r, "X-Mesh-Signature", signature)};
   size_t count = 4;
   if (code.heap->length && !code_in_body) {
-    headers[count++] = header(r, "X-Mesh-2FA", code);
+    headers[count++] = zx_mesh_header(r, "X-Mesh-2FA", code);
   }
   const char *keys[] = {"ok", "body", "headers"};
   ZxValue values[] = {zx_boolean(1), body, zx_array(r, headers, count)};
@@ -248,10 +267,10 @@ static ZxValue accept_error(ZxRuntime *r, int code, const char *reason) {
 
 static ZxValue accept_login(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
   (void)self;
-  if (n < 2 || !safe_integer(a[0]) || !utf8_under(r, a[1], 8192)) {
+  if (n < 2 || !safe_integer(a[0]) || !zx_mesh_utf8_under(r, a[1], 8192)) {
     return accept_error(r, 3, NULL);
   }
-  ZxValue response = decode_object(r, a[1]);
+  ZxValue response = zx_mesh_decode_object(r, a[1]);
   ZxValue error =
       response.type == ZX_OBJECT ? zx_mesh_field(r, response, "error") : zx_void();
   double status = a[0].number;
@@ -275,7 +294,7 @@ static ZxValue accept_login(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t
   ZxValue server = zx_mesh_field(r, response, "server_time");
   ZxValue alias = zx_mesh_field(r, response, "account_alias");
   ZxValue picture = zx_mesh_field(r, response, "profile_icon");
-  int alias_known = utf8_under(r, alias, 40) && !contains_nul(alias);
+  int alias_known = zx_mesh_utf8_under(r, alias, 40) && !contains_nul(alias);
   int picture_known = safe_integer(picture) && picture.number <= 2147483647.0;
   double expires_in = safe_integer(lifetime) ? lifetime.number : 3600.0;
   double now = a[2].number;
@@ -353,8 +372,8 @@ static int challenging(ZxRuntime *r, ZxValue state) {
   return zx_mesh_text_is(zx_mesh_field(r, state, "stage"), "challenge");
 }
 
-static ZxValue transport_call(ZxRuntime *r, ZxValue state, const char *method,
-                              ZxValue arg) {
+ZxValue zx_mesh_transport_call(ZxRuntime *r, ZxValue state, const char *method,
+                               ZxValue arg) {
   ZxValue transport = zx_mesh_field(r, state, "transport");
   ZxRoots roots = {r->roots, &arg, 1};
   r->roots = &roots;
@@ -379,7 +398,7 @@ static void send_login_request(ZxRuntime *r, ZxValue state, ZxValue path,
   ZxValue values[] = {url,  zx_utf8(r, method), headers,
                       body, zx_number(10000),   zx_number(max_bytes)};
   ZxValue reply =
-      transport_call(r, state, "start", zx_mesh_object(r, fields, values, 6));
+      zx_mesh_transport_call(r, state, "start", zx_mesh_object(r, fields, values, 6));
   ZxValue id = zx_mesh_field(r, reply, "id");
   if (zx_mesh_text_is(zx_mesh_field(r, reply, "state"), "started") &&
       safe_integer(id) && id.number >= 1 && id.number <= 2147483647.0) {
@@ -452,7 +471,8 @@ static ZxValue poll_login(ZxRuntime *r, ZxValue self, const ZxValue *args, size_
   if (final.type != ZX_VOID) {
     return final;
   }
-  ZxValue reply = transport_call(r, state, "poll", zx_mesh_field(r, state, "id"));
+  ZxValue reply =
+      zx_mesh_transport_call(r, state, "poll", zx_mesh_field(r, state, "id"));
   ZxValue phase = zx_mesh_field(r, reply, "state");
   if (zx_mesh_text_is(phase, "pending")) {
     return pending_login(r, state);
@@ -477,7 +497,7 @@ static ZxValue cancel_login(ZxRuntime *r, ZxValue self, const ZxValue *args, siz
   }
   ZxValue id = zx_mesh_field(r, state, "id");
   if (zx_truth(id)) {
-    transport_call(r, state, "cancel", id);
+    zx_mesh_transport_call(r, state, "cancel", id);
   }
   login_set(r, state, "id", zx_number(0));
   erase_login_secret(r, state);
@@ -527,11 +547,11 @@ ZxValue zx_mesh_start_login(ZxRuntime *r, ZxValue self, const ZxValue *args, siz
     fail_code(r, state, 2);
   } else if (encode_login(r, identity, zx_truth(in_body) ? two_factor : zx_utf8(r, ""))
                      .type == ZX_VOID ||
-             !ascii_range(two_factor, 8192, 1)) {
+             !zx_mesh_two_factor_code(two_factor)) {
     fail_code(r, state, 3);
   } else {
-    ZxValue path = challenge_path(r, zx_void(), identity_values, 1);
-    ZxValue accept = header(r, "Accept", zx_utf8(r, "application/json"));
+    ZxValue path = zx_mesh_challenge_path(r, identity_values[0]);
+    ZxValue accept = zx_mesh_header(r, "Accept", zx_utf8(r, "application/json"));
     send_login_request(r, state, path, "GET", zx_array(r, &accept, 1), zx_utf8(r, ""),
                        4095);
   }

@@ -8,7 +8,9 @@
     "policy.c",
     "backup_operation.c",
     "backup_wire.c",
-    "release.c"
+    "release.c",
+    "envelope.c",
+    "account.c"
   ],
   "dependencies": [
     "bytes",

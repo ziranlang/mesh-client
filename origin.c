@@ -323,4 +323,6 @@ void zx_mesh_register(ZxRuntime *r, void *platform) {
   zx_mesh_register_backup_wire(r);
   zx_mesh_register_policy(r);
   zx_mesh_register_release(r);
+  zx_mesh_register_envelope(r);
+  zx_mesh_register_account(r);
 }

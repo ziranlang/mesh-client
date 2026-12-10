@@ -66,7 +66,9 @@ static inline int zx_mesh_read_bytes(ZxValue value, uint8_t *bytes, size_t count
         floor(byte.number) != byte.number) {
       return 0;
     }
-    bytes[i] = (uint8_t)byte.number;
+    if (bytes) {
+      bytes[i] = (uint8_t)byte.number;
+    }
   }
   return 1;
 }
@@ -87,7 +89,19 @@ ZxValue zx_mesh_recovery_keys(ZxRuntime *, ZxValue);
 ZxValue zx_mesh_seal_backup(ZxRuntime *, ZxValue, ZxValue, ZxValue, ZxValue);
 ZxValue zx_mesh_open_backup(ZxRuntime *, ZxValue, ZxValue, ZxValue);
 int zx_mesh_password(ZxValue, int);
+int zx_mesh_lower_hex(ZxValue, size_t);
+int zx_mesh_identifier(ZxValue, double minimum, double maximum);
+int zx_mesh_collection(ZxValue);
+void zx_mesh_register_envelope(ZxRuntime *);
 void zx_mesh_register_policy(ZxRuntime *);
+int zx_mesh_utf8_under(ZxRuntime *, ZxValue, size_t);
+ZxValue zx_mesh_decode_object(ZxRuntime *, ZxValue);
+ZxValue zx_mesh_header(ZxRuntime *, const char *, ZxValue);
+ZxValue zx_mesh_transport_call(ZxRuntime *, ZxValue, const char *, ZxValue);
+ZxValue zx_mesh_challenge_path(ZxRuntime *, ZxValue);
+int zx_mesh_two_factor_code(ZxValue);
+ZxValue zx_mesh_signed_post(ZxRuntime *, const char *, ZxValue, ZxValue);
+void zx_mesh_register_account(ZxRuntime *);
 void zx_mesh_register_login(ZxRuntime *);
 int zx_mesh_session_valid(ZxRuntime *, ZxValue, ZxValue);
 ZxValue zx_mesh_start_login(ZxRuntime *, ZxValue, const ZxValue *, size_t);

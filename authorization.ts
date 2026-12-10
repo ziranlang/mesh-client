@@ -6,7 +6,7 @@
 // the account signer, device signer, random source and ML-DSA-44 verifier are
 // injected. The original GrantStorage/ViewGrant pair collapses into one
 // parser that keeps the original per-field limits.
-import { parseJson } from "ziran";
+import { native, parseJson } from "ziran";
 import { decodeHex, encodeHex, isHex } from "../bytes/hex";
 import { digestSha256, sha256 } from "../crypto/sha256";
 import { objectMembers } from "../json/members";
@@ -139,18 +139,8 @@ const integerLimit = 9007199254740991,
 const registrationPath = "/api/v1/account/devices";
 
 // Lowercase hex only, exactly like the original LowerHex.
-export function lowerHex(value: string, size: number): boolean {
-  if (value.length !== size) {
-    return false;
-  }
-  for (let i = 0; i < size; i++) {
-    const c = value.charCodeAt(i);
-    if (!((c >= 48 && c <= 57) || (c >= 97 && c <= 102))) {
-      return false;
-    }
-  }
-  return true;
-}
+export const lowerHex: (value: string, size: number) => boolean =
+  native("mesh.lowerHex");
 
 function lineText(value: string, limit: number): boolean {
   if (!value.length || value.length > limit) {
@@ -165,83 +155,15 @@ function lineText(value: string, limit: number): boolean {
   return true;
 }
 
-export function identifier(value: string, minimum: number, maximum: number): boolean {
-  if (value.length < minimum || value.length > maximum) {
-    return false;
-  }
-  for (let i = 0; i < value.length; i++) {
-    const c = value.charCodeAt(i);
-    if (!(
-      (c >= 97 && c <= 122) ||
-      (c >= 65 && c <= 90) ||
-      (c >= 48 && c <= 57) ||
-      c === 46 ||
-      c === 58 ||
-      c === 45 ||
-      c === 95
-    )) {
-      return false;
-    }
-  }
-  return true;
-}
+export const identifier: (value: string, minimum: number, maximum: number) => boolean =
+  native("mesh.identifier");
 
 export function namespace(value: string): boolean {
   return identifier(value, 1, 64);
 }
 // Approved collection keys only; account.* and private.inbe.v1.* stay
 // reserved exactly like the released checker.
-export function collection(value: string): boolean {
-  if (
-    value.length < 9 ||
-    value.length > 64 ||
-    value.slice(0, 8) === "account." ||
-    (value.length >= 16 && value.slice(0, 16) === "private.inbe.v1.")
-  ) {
-    return false;
-  }
-  let component = 0,
-    start = 0,
-    cursor = 0;
-  while (cursor <= value.length) {
-    if (cursor === value.length || value.charCodeAt(cursor) === 46) {
-      const segment = value.slice(start, cursor);
-      if (!identifier(segment, 1, 64)) {
-        return false;
-      }
-      if (
-        component === 0 &&
-        segment !== "private" &&
-        segment !== "shared" &&
-        segment !== "friends" &&
-        segment !== "public"
-      ) {
-        return false;
-      }
-      if (component === 2) {
-        if (
-          segment.length < 2 ||
-          segment.length > 5 ||
-          segment.charCodeAt(0) !== 118 ||
-          segment.charCodeAt(1) < 49 ||
-          segment.charCodeAt(1) > 57
-        ) {
-          return false;
-        }
-        for (let index = 2; index <= segment.length - 1; index++) {
-          const c = segment.charCodeAt(index);
-          if (c < 48 || c > 57) {
-            return false;
-          }
-        }
-      }
-      component++;
-      start = cursor + 1;
-    }
-    cursor++;
-  }
-  return component >= 4;
-}
+export const collection: (value: string) => boolean = native("mesh.collection");
 
 function compareText(left: string, right: string): number {
   let index = 0;
