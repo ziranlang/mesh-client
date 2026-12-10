@@ -73,7 +73,7 @@
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
     "wire.h": "287de883d430641b04ad00251d19d511851a03881571535d60fa2f5b1f59a4f0",
     "ziran_mesh.h": "407cff828f5895f4c73422e420b6c01d1454ba5d1649e44d2766b17d86266893",
-    "zx-package.json": "cdc5fe9e17346e0e0ed2d21102be1540ed93481ca84c28b48cb68dc7edd7b240"
+    "zx-package.json": "0bd2b7c7299bf962eefeafacde8e8ece005747dfc58d76c3b6a2fcf8558af80c"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -627,6 +627,15 @@
       "reviewed_at": "2026-12-10",
       "reviewer": "Codex-assisted internal review",
       "source_commit": "97d8a79f7149aca81c93b9c078714ca16a8a9a77",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared dependency changes with the prior review and checked each new exact commit against its canonical module checkout. All other manifest fields and reviewed source fingerprints matched."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "6f983742d99c29e1e8b886a9c4809e4c77379bf6",
       "files": [
         "zx-package.json"
       ],
