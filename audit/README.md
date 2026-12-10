@@ -172,3 +172,9 @@ recorded disposition.
 Source baseline `e088096`. The package pins the reviewed typed HTTP client and Storage at 45c5983f81a8cb9a7b294653a85285cc50291449. The Storage diff since the Lua text compatibility revision contains only its source review and matching fingerprints. The dependency reviews cover request validation, transport ownership and text conversion.
 
 Local checks compared 698 Linux and browser outputs and reopened the same client ID using the pinned Storage provider on Linux and in Chromium.
+
+## Follow-up 2026-12-10
+
+Source baseline `25f7f42`. The C collection-envelope implementation preserves the released ciphertext and header field order, verifies recipient and grant scope, and clears temporary secrets, used shared-secret arrays and invalid key buffers. The typed browser facade preserves the provider key-array identities. The account C bindings retain the signed deletion body, request bounds, reentrant cancellation and cached terminal results.
+
+Local checks compared 324 account and envelope results in Linux and Chromium with the original implementation, including real ML-KEM providers, byte-exact signed requests and transport callbacks. The Linux origin suite matched 698 results, and the Habits storage fixture matched 230 lines. Strict C99 compilation, the unsigned APK for both ARM ABIs, make check, npm run format:check and npm run check:habits passed.
