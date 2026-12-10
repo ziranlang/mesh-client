@@ -1,8 +1,8 @@
 # Mesh social requests
 
-`social.ts` ports the released `social.zi` friend and alias APIs with the
-`async_client.zi` challenge/login/bearer stage machine. It accepts an explicit
-`Transport`. `social-http.ts` supplies the HTTP host implementation through
+`social.c` implements the released `social.zi` friend and alias APIs and the
+`async_client.zi` challenge, login and bearer stages. The typed `social.ts`
+interface accepts an explicit `Transport`. `social-http.ts` supplies it through
 `social(options, request)`. The host advances the operation with `poll()` and
 can stop an in-flight request with `cancel()`. Terminal results carry the
 origin, account ID and client ID captured at creation, so an account switch

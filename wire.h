@@ -103,8 +103,11 @@ int zx_mesh_two_factor_code(ZxValue);
 ZxValue zx_mesh_signed_post(ZxRuntime *, const char *, ZxValue, ZxValue);
 void zx_mesh_register_account(ZxRuntime *);
 void zx_mesh_register_login(ZxRuntime *);
+void zx_mesh_register_social(ZxRuntime *);
 int zx_mesh_session_valid(ZxRuntime *, ZxValue, ZxValue);
 ZxValue zx_mesh_start_login(ZxRuntime *, ZxValue, const ZxValue *, size_t);
+ZxValue zx_mesh_prepare_login(ZxRuntime *, ZxValue, const ZxValue *, size_t);
+ZxValue zx_mesh_accept_login(ZxRuntime *, ZxValue, const ZxValue *, size_t);
 ZxValue zx_mesh_account_signer(ZxRuntime *, ZxValue, const ZxValue *, size_t);
 
 void zx_mesh_register_release(ZxRuntime *);

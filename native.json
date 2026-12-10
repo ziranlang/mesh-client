@@ -10,7 +10,8 @@
     "backup_wire.c",
     "release.c",
     "envelope.c",
-    "account.c"
+    "account.c",
+    "social.c"
   ],
   "dependencies": [
     "bytes",

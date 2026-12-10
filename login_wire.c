@@ -181,7 +181,7 @@ ZxValue zx_mesh_signed_post(ZxRuntime *r, const char *path, ZxValue body,
   return zx_utf8_bytes(r, message, at);
 }
 
-static ZxValue sign_login(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
+ZxValue zx_mesh_prepare_login(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
   (void)self;
   if (!n || !account_valid(r, a[0])) {
     return prepare_error(r, 2);
@@ -265,7 +265,7 @@ static ZxValue accept_error(ZxRuntime *r, int code, const char *reason) {
   return zx_mesh_object(r, keys, values, reason ? 3 : 2);
 }
 
-static ZxValue accept_login(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
+ZxValue zx_mesh_accept_login(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
   (void)self;
   if (n < 2 || !safe_integer(a[0]) || !zx_mesh_utf8_under(r, a[1], 8192)) {
     return accept_error(r, 3, NULL);
@@ -426,7 +426,7 @@ static ZxValue continue_login(ZxRuntime *r, ZxValue state, ZxValue status,
   if (args[2].type == ZX_VOID) {
     return fail_code(r, state, 5);
   }
-  ZxValue prepared = sign_login(r, zx_void(), args, 5);
+  ZxValue prepared = zx_mesh_prepare_login(r, zx_void(), args, 5);
   erase_login_secret(r, state);
   if (!zx_truth(zx_mesh_field(r, prepared, "ok"))) {
     return fail_login(r, state, zx_mesh_field(r, prepared, "code"), zx_utf8(r, ""),
@@ -446,7 +446,7 @@ static ZxValue accept_bound_session(ZxRuntime *r, ZxValue state, ZxValue status,
   ZxRoots roots = {r->roots, args, 3};
   r->roots = &roots;
   args[2] = zx_call(r, zx_mesh_field(r, state, "clock"), NULL, 0);
-  ZxValue accepted = accept_login(r, zx_void(), args, 3);
+  ZxValue accepted = zx_mesh_accept_login(r, zx_void(), args, 3);
   r->roots = roots.parent;
   if (zx_mesh_text_is(zx_mesh_field(r, accepted, "state"), "error")) {
     return fail_login(r, state, zx_mesh_field(r, accepted, "code"), zx_utf8(r, ""),
@@ -568,9 +568,9 @@ void zx_mesh_register_login(ZxRuntime *r) {
   zx_register_native(r, "mesh.challengePath", challenge_path);
   zx_register_native(r, "mesh.twoFactorCode", two_factor_code);
   zx_register_native(r, "mesh.normalizeTwoFactorCode", normalize_code);
-  zx_register_native(r, "mesh.prepareLogin", sign_login);
+  zx_register_native(r, "mesh.prepareLogin", zx_mesh_prepare_login);
   zx_register_native(r, "mesh.twoFactorRejection", factor_rejection);
-  zx_register_native(r, "mesh.acceptLogin", accept_login);
+  zx_register_native(r, "mesh.acceptLogin", zx_mesh_accept_login);
   zx_register_native(r, "mesh.sessionValid", session_valid);
   zx_register_native(r, "mesh.startLogin", zx_mesh_start_login);
 }
