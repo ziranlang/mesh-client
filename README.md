@@ -1,7 +1,7 @@
 # Mesh client
 
 This directory is the canonical checkout of the independent
-[Mesh module repository](https://git.waozi.xyz/ziran/mesh-module), pinned by
+[Mesh module repository](https://git.waozi.xyz/ziran/mesh), pinned by
 Ziran as a Git submodule. It contains the client/protocol port; full
 Mesh parity is still in progress. The existing Mesh server has its own
 repository and is not replaced by this client code.
