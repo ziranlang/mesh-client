@@ -153,6 +153,10 @@ void zx_mesh_register_inbe_sync(ZxRuntime *);
 double zx_mesh_byte_length(ZxValue);
 void zx_mesh_register_authorization(ZxRuntime *);
 void zx_mesh_register_client_id(ZxRuntime *);
+void zx_mesh_register_account_request(ZxRuntime *);
+ZxValue zx_mesh_parse_reward_claim(ZxRuntime *, ZxValue);
+ZxValue zx_mesh_start_account_operation(ZxRuntime *, ZxValue options, ZxValue request,
+                                        ZxValue host, int is_reward);
 void zx_mesh_register_record(ZxRuntime *);
 void zx_mesh_register_records(ZxRuntime *);
 void zx_mesh_register_events(ZxRuntime *);

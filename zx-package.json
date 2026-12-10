@@ -11,6 +11,10 @@
       "source": "account-http.ts",
       "kind": "library"
     },
+    "account-request": {
+      "source": "account-request.ts",
+      "kind": "library"
+    },
     "auth": {
       "source": "auth.ts",
       "kind": "library"
@@ -169,6 +173,6 @@
   },
   "hosts": {
     "native": "native.json",
-    "include": ["audit/", "wire.h"]
+    "include": ["audit/", "wire.h", "ziran_mesh.h"]
   }
 }

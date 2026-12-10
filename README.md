@@ -135,6 +135,12 @@ response parsing and the reward operation. Their optional HTTP adapters are
 `social-http.ts` and `rewards-http.ts`. See [social requests](social.md) and
 [reward claims](rewards.md).
 
+`account-request.ts` sends one bearer request to an `/api/v1/` route of the
+account's node. `account_request.c` runs the shared challenge, login and bearer
+stages with one retry after a 401, and reward claims use the same machine. A
+failed request reports its HTTP status beside the result code. Other modules
+reach it from C through `ziran_mesh.h`.
+
 `events.ts` validates WebSocket URLs and remote events, with the original
 session renewal and two-attempt receive lifetime through injected callbacks.
 `release.ts` validates signed release descriptors and canonical signed messages.

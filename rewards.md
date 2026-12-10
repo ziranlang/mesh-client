@@ -1,8 +1,9 @@
 # Mesh reward claims
 
-`rewards.c` implements the released `rewards.zi` claim API and
-`async_client.zi` challenge, login and bearer stages. `rewards.ts` provides
-the typed bindings and adapts the explicit `Transport` callbacks.
+`rewards.c` implements the released `rewards.zi` claim API. The
+`async_client.zi` challenge, login and bearer stages run in `account_request.c`,
+which every bearer account request shares. `rewards.ts` provides the typed
+bindings and adapts the explicit `Transport` callbacks.
 `rewards-http.ts` supplies the HTTP host through `rewards(options, reward)`. The host advances the operation with `poll()` and
 can stop an in-flight request with `cancel()`. Terminal results carry the
 origin, account ID and client ID captured at creation.
