@@ -4,7 +4,7 @@
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
   "reviewed_at": "2026-12-10",
-  "source_commit": "25f7f420b242f04b2e84149ae49f42d762a88fdf",
+  "source_commit": "7097da4c5c44e67ba5e9aee55af0e1d3bd5c694e",
   "source_files": {
     "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
     "account.c": "3d68e362b8b40c5d070590e325579af11f6415ae0eda652a7c9599e40bbb772b",
@@ -33,10 +33,10 @@
     "keys.c": "9a0139b61a35fbc56803517f518aa8211f56f048e9f08b089383cfa9b9de18f6",
     "keys.ts": "f51a4b0f6c1e8776673c28cb6da9c62c923f9015d9eb523eedb25f5cba5cc36c",
     "login.ts": "74352a3d9ddea40f077d5f2d3951962b2e6d5adc48594ef60538a3a247011482",
-    "login_wire.c": "fb33a7dda7a6b07ea5228f9623c29e50a81e1a5b5ea09997d0fe73ad21a83546",
-    "native.json": "77cf8961958037a81022f91df9596ceff27fcdf7c7bf2e3bae6c9396eba1ce60",
+    "login_wire.c": "e48e97ef755d8c305df9d8d9673cf4ee092b95f7eff668573769a664206d0f98",
+    "native.json": "e6223e9994431368bb3226f67e730438c0ec205f45ff3e41614e0461efc42833",
     "oqs.ts": "8a155af242fbf99ecb8948774985461851319e6cca0b9e986da83dce13cea610",
-    "origin.c": "c3d7653c6b1356d01b473f278215d6ddbff3dcade09b0042e09b6daee2dd2514",
+    "origin.c": "bc7f932ce9cff2e4b0d5604a3ee7fa9596e10ebcaf9ec1d9eb3823c6e7b2c2ff",
     "origin.ts": "ac068400d4225f44f18516039dbecf0e3b85d0c0f1fed263fff14041e2b2570e",
     "passphrase.ts": "800d48a0dcd7c5df1bc546fc9add87d1b1df5555d1f96981c3b08811bde9cb07",
     "policy.c": "47eda5b4a1b14b06268dc388bca9fcf84b6cb8d8dc586c2a282140335837fd63",
@@ -51,12 +51,13 @@
     "seed.ts": "0d46b9c11eb14ed20281adb31340e6cd959800dd6d60280432f94cfa0d93b06f",
     "session.ts": "7035bea22afc82f989dfd973a4dc71d28c8e017cdce718270170974e7c3726dc",
     "social-http.ts": "78277db363b7c2c7af8313e06d7d31b13e4450578bda5467ca01e5868e97904a",
-    "social.ts": "c168da476c9dabf6a4d901843a74c6e6be233d72c901e3bd03a901465639d765",
+    "social.c": "f6c5ea47c02206f3d32d9fa6ec2b50543c7e4e18168610a7fbc58819f5408fd3",
+    "social.ts": "36a18db42acf2ffe62416c59444876280c5f6b992a63e1b0cc8e9cc312cde6a5",
     "storage.ts": "e2f9e0fc0d676cc10aae31bc897c4706368e2d461d43553af8a36bb0a40a12b4",
     "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
     "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
-    "wire.h": "b4a0340aaf8e1d0349af7c45177f08a913dee7e47028da545ed2ba1ec295b7b3",
+    "wire.h": "5067889bc373f0a2619dc3c5ac9aa55fbeca12c2de58d508c6ac1e4ecf11fc24",
     "zx-package.json": "b170102e0614e39a9df18749095d52f480a725138d63fa739f61c38913fd8af3"
   },
   "status": "reviewed-with-findings",
@@ -418,6 +419,21 @@
       ],
       "scope": "The C collection-envelope implementation preserves the released ciphertext and header field order, verifies recipient and grant scope, and clears temporary secrets, used shared-secret arrays and invalid key buffers. The typed browser facade preserves the provider key-array identities. The account C bindings retain the signed deletion body, request bounds, reentrant cancellation and cached terminal results.",
       "verification": "Local checks compared 324 account and envelope results in Linux and Chromium with the original implementation, including real ML-KEM providers, byte-exact signed requests and transport callbacks. The Linux origin suite matched 698 results, and the Habits storage fixture matched 230 lines. Strict C99 compilation, the unsigned APK for both ARM ABIs, make check, npm run format:check and npm run check:habits passed."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "7097da4c5c44e67ba5e9aee55af0e1d3bd5c694e",
+      "files": [
+        "login_wire.c",
+        "native.json",
+        "origin.c",
+        "social.c",
+        "social.ts",
+        "wire.h"
+      ],
+      "scope": "Reviewed the native Social wire builders, UTF-8 query and alias byte limits, legacy JSON escaping, strict action paths, scoped bearer credentials, session replacement, login signing, one unauthorized retry and transport polling and cancellation. Shared login preparation and acceptance use the existing account provider. The typed adapter keeps the caller’s bound session live across native and browser calls.",
+      "verification": "Local Linux and private Chromium matched all 492 original TypeScript cases, including complete outbound request objects, signing messages, session replacement, reentrant pending cancellation and cached terminal results. Linux clients both completed the same eight-operation lifecycle against a fresh private Mesh node with real ML-DSA-44 login and a rejected cached bearer. Strict C99, make check, Habits, Practice and Diary entry checks and both Android ARM APK builds succeeded. Scoped formatting passed. Global formatting reported an unrelated Breeze stylesheet parse error."
     }
   ]
 }
