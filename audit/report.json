@@ -73,7 +73,7 @@
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
     "wire.h": "287de883d430641b04ad00251d19d511851a03881571535d60fa2f5b1f59a4f0",
     "ziran_mesh.h": "407cff828f5895f4c73422e420b6c01d1454ba5d1649e44d2766b17d86266893",
-    "zx-package.json": "bf3191d530aaad00ae2ba3bab2eb514cf37c84d67f133e9cd7b81dc0661a3d79"
+    "zx-package.json": "cdc5fe9e17346e0e0ed2d21102be1540ed93481ca84c28b48cb68dc7edd7b240"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -622,6 +622,15 @@
       ],
       "scope": "Reviewed the shared bearer account request: route, method, body, timeout and reply limit checks, the live-bearer shortcut, challenge, signed login and bearer stages, the single re-login after a 401, terminal result identity, cancellation, the HTTP status on failed requests, the Content-Type header only for a non-empty body, the reward claim result built on the shared machine, and rooting of the request object across host callbacks.",
       "verification": "A scripted transport recorded the full request bytes and results of 30 reward scenarios before the change; the refactored reward claim reproduced them byte for byte on Linux, in Chromium and under ASan and UBSan. A private Mesh node ran the same reward lifecycle before and after, in two rounds and under the sanitizers, after the node run exposed and the review fixed an unrooted request object. A 26-scenario generic fixture covered GET without a body, POST with one, 402 and 403 statuses, the 401 re-login, transport failures, cancellation and invalid routes, and matched in Chromium. Both Android ARM builds linked the natives."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "97d8a79f7149aca81c93b9c078714ca16a8a9a77",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared dependency changes with the prior review and checked each new exact commit against its canonical module checkout. All other manifest fields and reviewed source fingerprints matched."
     }
   ]
 }
