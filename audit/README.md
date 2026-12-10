@@ -151,3 +151,11 @@ Verified exact SDK peer pins for ziran/ed25519@f2fabad1f9e5,
 ziran/mldsa44@d6e43faaa42d, ziran/storage@1cb610c4ab74. The storage C port
 retains the typed document, account-scope and compare-and-write contracts
 used by this module.
+
+The HTTP dependency follow-up compares the Mesh call sites with
+`ziran/http@4a55de21dd4a`. The HTTP request methods and bounds, transfer IDs,
+result states, status codes and optional ETags are preserved by the typed C
+client. The HTTP review records 58 result and wire comparisons, a local
+libcurl and private Chromium run, and builds for both Android ABIs. This
+follow-up changes the package pin. Existing Mesh findings retain their
+recorded disposition.

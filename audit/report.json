@@ -54,7 +54,7 @@
     "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
     "wire.h": "353a859026c65146be19c054d4826aa2d9057bbc5780bcd5425c0debc8f28f78",
-    "zx-package.json": "e52643749c678ee758c9eb0e7b5844f47fb187fd74f80f6d86cd53f92533d8af"
+    "zx-package.json": "1c91d2feaf22a5f01a6c75c088dfe6fd6fb9ef2da9cff6dd10707f12506762b5"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -361,6 +361,15 @@
         "zx-package.json"
       ],
       "scope": "Verified exact SDK peer pins for ziran/ed25519@f2fabad1f9e5, ziran/mldsa44@d6e43faaa42d, ziran/storage@1cb610c4ab74. The storage C port retains the typed document, account-scope and compare-and-write contracts used by this module."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "0d3c200b0da50d2603549614ad94b054d15e836e",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Reviewed Mesh HTTP call sites against ziran/http@4a55de21dd4a. The C guest preserves request methods and bounds, transfer IDs, result states, status codes and optional ETags. Verified exact HTTP wire and results in managed run 42e40e164977dcf117306c0111871b828bb8 and native/browser loopback in ecf43c7b891cf16ef99575e816c097cdc398. The manifest pin is the only changed Mesh source."
     }
   ]
 }
