@@ -98,11 +98,12 @@ with injected transport, ML-DSA-44 account signing and Ed25519 device signing.
 `records-http.ts` binds the optional HTTP provider. See [record requests](records.md)
 for wire limits, registration hints, cancellation and explicit recovery steps.
 
-`inbe-sync.ts` runs the released Inbe v6 exchange for an app-owned store. Its
-caller supplies the active-account guard, identity storage, collection predicate
-and change callback. The app advances it on its own frames and stops it on
-account changes. `inbe.c` implements the v6 request, cursor and encrypted record
-layout behind the typed `inbe-cursor.ts`, `inbe-record.ts` and `inbe-wire.ts`. Each store owns its outbox, staged pages,
+`inbe_sync.c` runs the released Inbe v6 exchange for an app-owned store behind
+the typed `inbe-sync.ts`. Its caller supplies the active-account guard, identity
+storage, collection predicate and change callback. The app advances it on its
+own frames and stops it on account changes. `inbe.c` implements the v6 request,
+cursor and encrypted record layout behind the typed `inbe-cursor.ts`,
+`inbe-record.ts` and `inbe-wire.ts`. Each store owns its outbox, staged pages,
 durable commits and collection-specific document rules.
 
 `device.c` provisions and validates the original Ed25519 device identity.

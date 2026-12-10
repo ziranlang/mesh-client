@@ -114,8 +114,8 @@ static ZxValue open_device(ZxRuntime *r, ZxValue seed, ZxValue provider,
                         zx_mesh_object(r, identity_keys, identity_values, 3));
 }
 
-static ZxValue create_device(ZxRuntime *r, ZxValue self, const ZxValue *args,
-                             size_t n) {
+ZxValue zx_mesh_create_device(ZxRuntime *r, ZxValue self, const ZxValue *args,
+                              size_t n) {
   (void)self;
   ZxValue provider = n ? args[0] : zx_void();
   ZxValue generated = zx_call(r, member(r, provider, "generate"), NULL, 0);
@@ -127,7 +127,8 @@ static ZxValue create_device(ZxRuntime *r, ZxValue self, const ZxValue *args,
                      member(r, keys, "publicKey"), zx_void());
 }
 
-static ZxValue read_seed(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
+ZxValue zx_mesh_read_device_seed(ZxRuntime *r, ZxValue self, const ZxValue *args,
+                                 size_t n) {
   (void)self;
   return open_device(r, n ? args[0] : zx_void(), n > 1 ? args[1] : zx_void(), zx_void(),
                      zx_void());
@@ -174,8 +175,8 @@ static ZxValue write_settings(ZxRuntime *r, ZxValue self, const ZxValue *args,
 }
 
 void zx_mesh_register_device(ZxRuntime *r) {
-  zx_register_native(r, "mesh.createDevice", create_device);
-  zx_register_native(r, "mesh.readDeviceSeed", read_seed);
+  zx_register_native(r, "mesh.createDevice", zx_mesh_create_device);
+  zx_register_native(r, "mesh.readDeviceSeed", zx_mesh_read_device_seed);
   zx_register_native(r, "mesh.readDeviceSettings", read_settings);
   zx_register_native(r, "mesh.writeDeviceSettings", write_settings);
 }

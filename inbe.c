@@ -166,7 +166,8 @@ static int accepts(ZxRuntime *r, ZxValue policy, ZxValue collection, ZxValue id)
   return zx_truth(zx_call(r, member(r, policy, "accepts"), input, 2));
 }
 
-static ZxValue record_key(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
+ZxValue zx_mesh_inbe_record_key(ZxRuntime *r, ZxValue self, const ZxValue *a,
+                                size_t n) {
   (void)self;
   ZxValue secret = n ? a[0] : zx_void();
   ZxValue length = member(r, secret, "length");
@@ -364,7 +365,7 @@ static int account_id(ZxValue owner) {
   return 1;
 }
 
-static ZxValue seal_request(ZxRuntime *r, const ZxValue *a) {
+ZxValue zx_mesh_inbe_seal_request(ZxRuntime *r, const ZxValue *a) {
   ZxValue request = a[0], owner = a[1], client = a[2], key = a[3], random = a[4],
           policy = a[5];
   ZxValue since = member(r, request, "since"), cursor = member(r, request, "cursor");
@@ -427,7 +428,8 @@ done:
   return result;
 }
 
-static ZxValue open_page(ZxRuntime *r, ZxValue reply, ZxValue key, ZxValue policy) {
+ZxValue zx_mesh_inbe_open_page(ZxRuntime *r, ZxValue reply, ZxValue key,
+                               ZxValue policy) {
   const ZxHeap *text = string_argument(reply, "text.byteLength");
   if (!text->length || text->text[0] != '{' || byte_length(reply) >= 5242880) {
     return zx_void();
@@ -530,19 +532,19 @@ static ZxValue native_seal_request(ZxRuntime *r, ZxValue self, const ZxValue *a,
   for (size_t i = 0; i < 6; i++) {
     args[i] = arg(a, n, i);
   }
-  return seal_request(r, args);
+  return zx_mesh_inbe_seal_request(r, args);
 }
 
 static ZxValue native_open_page(ZxRuntime *r, ZxValue self, const ZxValue *a,
                                 size_t n) {
   (void)self;
-  return open_page(r, arg(a, n, 0), arg(a, n, 1), arg(a, n, 2));
+  return zx_mesh_inbe_open_page(r, arg(a, n, 0), arg(a, n, 1), arg(a, n, 2));
 }
 
 void zx_mesh_register_inbe(ZxRuntime *r) {
   zx_register_native(r, "mesh.inbeValidId", native_valid_id);
   zx_register_native(r, "mesh.inbeValidCursor", native_valid_cursor);
-  zx_register_native(r, "mesh.inbeRecordKey", record_key);
+  zx_register_native(r, "mesh.inbeRecordKey", zx_mesh_inbe_record_key);
   zx_register_native(r, "mesh.inbeSealRecord", native_seal_record);
   zx_register_native(r, "mesh.inbeOpenRecord", native_open_record);
   zx_register_native(r, "mesh.inbeSealRequest", native_seal_request);
