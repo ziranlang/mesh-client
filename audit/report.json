@@ -4,7 +4,7 @@
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
   "reviewed_at": "2026-12-10",
-  "source_commit": "7097da4c5c44e67ba5e9aee55af0e1d3bd5c694e",
+  "source_commit": "656c64757b8e80076902a7d2c6be10a1041d8dde",
   "source_files": {
     "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
     "account.c": "3d68e362b8b40c5d070590e325579af11f6415ae0eda652a7c9599e40bbb772b",
@@ -34,9 +34,9 @@
     "keys.ts": "f51a4b0f6c1e8776673c28cb6da9c62c923f9015d9eb523eedb25f5cba5cc36c",
     "login.ts": "74352a3d9ddea40f077d5f2d3951962b2e6d5adc48594ef60538a3a247011482",
     "login_wire.c": "e48e97ef755d8c305df9d8d9673cf4ee092b95f7eff668573769a664206d0f98",
-    "native.json": "e6223e9994431368bb3226f67e730438c0ec205f45ff3e41614e0461efc42833",
+    "native.json": "47909730d1741a2eff5e11454a25e0bafa7e6c98ab97c97051a87ade9aac6360",
     "oqs.ts": "8a155af242fbf99ecb8948774985461851319e6cca0b9e986da83dce13cea610",
-    "origin.c": "bc7f932ce9cff2e4b0d5604a3ee7fa9596e10ebcaf9ec1d9eb3823c6e7b2c2ff",
+    "origin.c": "2ef38f24a33a237591add87db08edba8203ac93510ce79be844a3819f50b8470",
     "origin.ts": "ac068400d4225f44f18516039dbecf0e3b85d0c0f1fed263fff14041e2b2570e",
     "passphrase.ts": "800d48a0dcd7c5df1bc546fc9add87d1b1df5555d1f96981c3b08811bde9cb07",
     "policy.c": "47eda5b4a1b14b06268dc388bca9fcf84b6cb8d8dc586c2a282140335837fd63",
@@ -55,9 +55,10 @@
     "social.ts": "36a18db42acf2ffe62416c59444876280c5f6b992a63e1b0cc8e9cc312cde6a5",
     "storage.ts": "e2f9e0fc0d676cc10aae31bc897c4706368e2d461d43553af8a36bb0a40a12b4",
     "sync-http.ts": "4cb5a5265b53524c634ddabcedb18c32d0e729a0eabd4d6d32ff4e935da913ad",
-    "sync.ts": "4d0bfd6dac3fc9af18ead551a85120754af7eeed634cace610e3a7ea8037363f",
+    "sync.c": "332eb9a71fee23512cb2833bb22608b29e52d3407ab74ad137d065ad44b87838",
+    "sync.ts": "f23dfbc9a390a7e0ab5553fd19bfc200f4b008fc3d44bb74e1cc2ede3c6bff3f",
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
-    "wire.h": "5067889bc373f0a2619dc3c5ac9aa55fbeca12c2de58d508c6ac1e4ecf11fc24",
+    "wire.h": "329d64c45538570a92225adb4c0fd202a4fa955f92015d13f239246082e44b51",
     "zx-package.json": "b170102e0614e39a9df18749095d52f480a725138d63fa739f61c38913fd8af3"
   },
   "status": "reviewed-with-findings",
@@ -434,6 +435,20 @@
       ],
       "scope": "Reviewed the native Social wire builders, UTF-8 query and alias byte limits, legacy JSON escaping, strict action paths, scoped bearer credentials, session replacement, login signing, one unauthorized retry and transport polling and cancellation. Shared login preparation and acceptance use the existing account provider. The typed adapter keeps the caller’s bound session live across native and browser calls.",
       "verification": "Local Linux and private Chromium matched all 492 original TypeScript cases, including complete outbound request objects, signing messages, session replacement, reentrant pending cancellation and cached terminal results. Linux clients both completed the same eight-operation lifecycle against a fresh private Mesh node with real ML-DSA-44 login and a rejected cached bearer. Strict C99, make check, Habits, Practice and Diary entry checks and both Android ARM APK builds succeeded. Scoped formatting passed. Global formatting reported an unrelated Breeze stylesheet parse error."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "656c64757b8e80076902a7d2c6be10a1041d8dde",
+      "files": [
+        "native.json",
+        "origin.c",
+        "sync.c",
+        "sync.ts",
+        "wire.h"
+      ],
+      "scope": "Reviewed bounded UTF-16 JSON span scanning and raw field copies, cursor decoding and unsigned UTF-8 ordering, snapshot and callback lifetime, reply capacity recovery, and cursor adoption only after the host commits the page. The typed native adapter retains the caller’s transport across page callbacks.",
+      "verification": "Compared 854 original TypeScript rows byte-for-byte on Linux and Chromium. Both Linux clients logged in and signed an upload of 66 encrypted records against a private Mesh node, cancelled after committing 64, then resumed and decrypted the final two. Strict C99, make check, Practice, Diary, Habits at committed 896652b, both Android ARM builds and scoped formatting passed. The concurrent Habits manifest and lock differed; global formatting reported apps/waozi/habits/host/installed-client.ts."
     }
   ]
 }
