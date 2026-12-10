@@ -4,7 +4,7 @@
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
   "reviewed_at": "2026-12-10",
-  "source_commit": "d3e56aadb88107be7e1704a16704757abbfbf424",
+  "source_commit": "f40df30204c78dd959e914084784e7c0252f0929",
   "source_files": {
     "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
     "account.c": "3d68e362b8b40c5d070590e325579af11f6415ae0eda652a7c9599e40bbb772b",
@@ -19,7 +19,7 @@
     "backup_operation.c": "91ee900961805f08cb81465ff64a3e7aece5d539905454a3f592e4b7d94f6b4e",
     "backup_wire.c": "69da5701e4e61bb05257fba5e0af945a34ced45d39942dfb916c52f78684f8fb",
     "client-id.ts": "1c5b042deeb82d9914dbac201c53ad2a1b0b7e4115b3cf209e20743797f0a49c",
-    "device.c": "78171ca43c6de59decaf78dc2b5950246bf45787d36ca50098a606154ec5aa8f",
+    "device.c": "052f169304de18b2dc6b12964c0723def3805600f4c8ed0109845d288b24f1a8",
     "device.ts": "ed296a1760a6cd6a14bb5dc8ef68a4b65344649f71e561a4bc11f7870123e29d",
     "entity.c": "aa9be031911130752b0ab8fcf6e146d3647094ec3af110211360d8ec90f77dab",
     "entity.ts": "c75b8c929426e6c311800c4f98470485f389ff2592337a14d790682f33713f65",
@@ -31,16 +31,17 @@
     "inbe-cursor.ts": "36751f4aab681891b9fa2d6bb3cda20399abebb5f17876c936d639660fabe762",
     "inbe-record.ts": "66beb3f3e1b214dc507ffaeb80b51b64d8383d8200064cfbc7456f17fdb6a5c0",
     "inbe-store.ts": "d1bbde33a4316badf205441cc90b229036a087b7f70193a4a782559a6ec74e8c",
-    "inbe-sync.ts": "6eafd6cb87cf54b6a5fe9bc8eac24ebae5e160d471e6aa8829bec3958ff81e1f",
+    "inbe-sync.ts": "57fd8182c6942760b659194af60097b453b73f369f6823caf63020b3c9da3b2c",
     "inbe-wire.ts": "877c296ff52af0fbfdc191cae843633a2a116aeb25ad687a74765ac50fb5bbe3",
-    "inbe.c": "5cd38eb7447ff888848c07be61f0e448a823c30d80f0b649365a83c46d633aa4",
+    "inbe.c": "82e1f1c10ab627f7eb1cf227f6ef2d643dc180008646e7f37bdf95ef4ad162bb",
+    "inbe_sync.c": "6be75a57f2e62bb2c70af5ffb0f43ec8bf3b9e026f721920f14a4492954d4039",
     "keys.c": "9a0139b61a35fbc56803517f518aa8211f56f048e9f08b089383cfa9b9de18f6",
     "keys.ts": "f51a4b0f6c1e8776673c28cb6da9c62c923f9015d9eb523eedb25f5cba5cc36c",
     "login.ts": "74352a3d9ddea40f077d5f2d3951962b2e6d5adc48594ef60538a3a247011482",
     "login_wire.c": "e48e97ef755d8c305df9d8d9673cf4ee092b95f7eff668573769a664206d0f98",
-    "native.json": "1cdf6c9baa6ea43b6d7fe58a5fd89a55f3933866e1ff450f52585702c6308ab5",
+    "native.json": "2fe34135c6569e82d9fc18d06e1d76f792e27d169f993c6fe141b565a4571368",
     "oqs.ts": "8a155af242fbf99ecb8948774985461851319e6cca0b9e986da83dce13cea610",
-    "origin.c": "94241070a9a3d84d09aab55843b3f55dae7e8d80f155648a589e83aa32a10575",
+    "origin.c": "a7738c0c7aa6405423c11f7323731baea8b070e519889c7afa4a478e4ee874e6",
     "origin.ts": "ac068400d4225f44f18516039dbecf0e3b85d0c0f1fed263fff14041e2b2570e",
     "passphrase.ts": "800d48a0dcd7c5df1bc546fc9add87d1b1df5555d1f96981c3b08811bde9cb07",
     "policy.c": "47eda5b4a1b14b06268dc388bca9fcf84b6cb8d8dc586c2a282140335837fd63",
@@ -66,7 +67,7 @@
     "sync.c": "332eb9a71fee23512cb2833bb22608b29e52d3407ab74ad137d065ad44b87838",
     "sync.ts": "f23dfbc9a390a7e0ab5553fd19bfc200f4b008fc3d44bb74e1cc2ede3c6bff3f",
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
-    "wire.h": "eac8100e645065b5ac16bfae6bd1b74a68e1bc57292d7200348ad958bb7e035c",
+    "wire.h": "5a5200e0fc522ae6cc08930d74da2a6d761e6e800401db12f73f8f26eb64a5a7",
     "zx-package.json": "96384909cccf0a0cc6cde68171679efb3f80fbae471dab16bb6465d5f51300f5"
   },
   "status": "reviewed-with-findings",
@@ -534,6 +535,22 @@
       ],
       "scope": "Reviewed Inbe ID and cursor validation, the HMAC record key, record sealing bounds, timestamps and free-note accounting, AEAD metadata, strict UTF-8 and JSON checks on opened records, content hashes, the app collection predicate and optional opener, the v6 request and page envelopes, and callback rooting across nonce and policy calls.",
       "verification": "Local verification matched 165 preserved TypeScript rows byte for byte on Linux, in Chromium and under ASan and UBSan, from both the scratch candidate and the canonical module, including sealed request and page round trips. The canonical unsigned APK linked arm64-v8a and armeabi-v7a. The package built and verified, and Habits, Practice and Diary passed Tao checks with Mesh linked to this revision. The codecs make no network calls and their request bytes are identical to the previous implementation."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Claude-assisted internal review",
+      "source_commit": "f40df30204c78dd959e914084784e7c0252f0929",
+      "files": [
+        "device.c",
+        "inbe-sync.ts",
+        "inbe.c",
+        "inbe_sync.c",
+        "native.json",
+        "origin.c",
+        "wire.h"
+      ],
+      "scope": "Reviewed the Inbe account sync loop: client and device identity installation with compare-and-write, pending identity writes, signed login on a missing or expired bearer, registration hint reuse, record exchange paging, finish polling, the retry and idle schedule, stop and the stale-account guard, and callback rooting across storage, store, transport and signer calls.",
+      "verification": "A private Mesh node ran the same 41-line lifecycle for the previous TypeScript and the C version on fresh databases, three rounds each with identical output. Client A uploaded 20 encrypted records, including a deletion, in two exchanges. Client B downloaded them across a cursor page and refreshed on request. The run also covered stop, stale-account, unreachable-node and bad-key paths. The ASan and UBSan run was clean and identical. A synchronous 70-line fixture matched on Linux and in Chromium. The canonical unsigned APK linked arm64-v8a and armeabi-v7a, the package verified, and Habits, Practice and Diary passed Tao checks against this revision."
     }
   ]
 }

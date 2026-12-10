@@ -252,3 +252,17 @@ Linux, in Chromium and under ASan and UBSan. The canonical unsigned APK linked
 arm64-v8a and armeabi-v7a. Habits, Practice and Diary passed Tao checks
 against this revision. The request bytes are identical to the previous
 implementation.
+
+## Inbe account sync follow-up 2026-12-10
+
+Reviewed the Inbe account sync loop: client and device identity installation
+with compare-and-write, pending identity writes, signed login, registration
+hint reuse, record exchange paging, finish polling and the retry schedule. The
+review also covered stop, the stale-account guard and callback rooting.
+
+A private Mesh node ran the same lifecycle for the previous TypeScript and the
+C version, three rounds each with identical output. One client uploaded 20
+encrypted records in two exchanges and a second client downloaded them across
+a cursor page. The ASan and UBSan run was clean and identical, a synchronous
+fixture matched in Chromium, and the canonical APK linked both ARM ABIs.
+Habits, Practice and Diary passed Tao checks against this revision.
