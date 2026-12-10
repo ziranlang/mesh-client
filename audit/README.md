@@ -266,3 +266,15 @@ encrypted records in two exchanges and a second client downloaded them across
 a cursor page. The ASan and UBSan run was clean and identical, a synchronous
 fixture matched in Chromium, and the canonical APK linked both ARM ABIs.
 Habits, Practice and Diary passed Tao checks against this revision.
+
+## Owner authorization follow-up 2026-12-10
+
+Reviewed the native owner authorization: grant checks, exact grant message and
+body bytes, the raw member scanner and field limits, the rendezvous, claim and
+credential codecs, the owner transaction header and the owner operation.
+
+A 176-row fixture matched the preserved TypeScript on Linux, in Chromium and
+under ASan and UBSan. A private Mesh node ran the same owner lifecycle for both
+versions: login, device registration, an authorization request, cancellation,
+revocation, early cancellation and a scope mismatch. Both Android ARM builds
+linked the natives.

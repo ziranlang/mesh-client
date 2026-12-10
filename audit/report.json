@@ -4,13 +4,14 @@
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
   "reviewed_at": "2026-12-10",
-  "source_commit": "96ba2c5eac7b884e7718edc299b250cae0b2509e",
+  "source_commit": "ec499e0bb143b35cca2ceab059ac19237abb6221",
   "source_files": {
     "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
     "account.c": "3d68e362b8b40c5d070590e325579af11f6415ae0eda652a7c9599e40bbb772b",
     "account.ts": "b864ff82c50f748444b363e2b80ffa2b97161004a228fa157c0eaf666019c5ad",
     "auth.ts": "44c3528b73f51c109f99dbeb619d0511db4c4e61e4832c4474a868e4cd240c02",
-    "authorization.ts": "9ea5eb749fccf658f81b43d5dd9950bfa341be5abbd044c3b2a7044b75a881cc",
+    "authorization.c": "b607042de2954e24d228fed40768629139d43295a63547a24cadb92c46b89264",
+    "authorization.ts": "93f8bf7cfd3c729e1f19810914d60d51f1c488739cf244ca65aa2303e3dae739",
     "backup-online.ts": "042ec7202bdfcd957620d47362d01ecdb5dbe47bb1b3dcbf4f99ad5959af3063",
     "backup-operation.ts": "2b3698807ef702eeb84069556d7130ab4a883d9ef31a70c5880a3965ca5ce79f",
     "backup-request.ts": "5c166314e91800cf793217fb2233ae3cddea81896a9ccbae5b1000cced55922c",
@@ -33,15 +34,15 @@
     "inbe-store.ts": "d1bbde33a4316badf205441cc90b229036a087b7f70193a4a782559a6ec74e8c",
     "inbe-sync.ts": "57fd8182c6942760b659194af60097b453b73f369f6823caf63020b3c9da3b2c",
     "inbe-wire.ts": "877c296ff52af0fbfdc191cae843633a2a116aeb25ad687a74765ac50fb5bbe3",
-    "inbe.c": "82e1f1c10ab627f7eb1cf227f6ef2d643dc180008646e7f37bdf95ef4ad162bb",
+    "inbe.c": "87e57c5aea36107635e8c7e5e5635ce1d92e6add34c23a4ca222a6d62302df09",
     "inbe_sync.c": "6be75a57f2e62bb2c70af5ffb0f43ec8bf3b9e026f721920f14a4492954d4039",
     "keys.c": "9a0139b61a35fbc56803517f518aa8211f56f048e9f08b089383cfa9b9de18f6",
     "keys.ts": "f51a4b0f6c1e8776673c28cb6da9c62c923f9015d9eb523eedb25f5cba5cc36c",
     "login.ts": "74352a3d9ddea40f077d5f2d3951962b2e6d5adc48594ef60538a3a247011482",
     "login_wire.c": "e48e97ef755d8c305df9d8d9673cf4ee092b95f7eff668573769a664206d0f98",
-    "native.json": "2fe34135c6569e82d9fc18d06e1d76f792e27d169f993c6fe141b565a4571368",
+    "native.json": "792f92bdcfc2b994487e50cbe0d8c382b32acb613f8f1dcf8093d4c6e9188845",
     "oqs.ts": "8a155af242fbf99ecb8948774985461851319e6cca0b9e986da83dce13cea610",
-    "origin.c": "a7738c0c7aa6405423c11f7323731baea8b070e519889c7afa4a478e4ee874e6",
+    "origin.c": "b0742fbdc942ad41bcf56b32d4b7a029e347169ab5d70fb12bcdb093204b16e9",
     "origin.ts": "ac068400d4225f44f18516039dbecf0e3b85d0c0f1fed263fff14041e2b2570e",
     "passphrase.ts": "800d48a0dcd7c5df1bc546fc9add87d1b1df5555d1f96981c3b08811bde9cb07",
     "policy.c": "47eda5b4a1b14b06268dc388bca9fcf84b6cb8d8dc586c2a282140335837fd63",
@@ -67,7 +68,7 @@
     "sync.c": "332eb9a71fee23512cb2833bb22608b29e52d3407ab74ad137d065ad44b87838",
     "sync.ts": "f23dfbc9a390a7e0ab5553fd19bfc200f4b008fc3d44bb74e1cc2ede3c6bff3f",
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
-    "wire.h": "5a5200e0fc522ae6cc08930d74da2a6d761e6e800401db12f73f8f26eb64a5a7",
+    "wire.h": "da624da85575833ee0561cdd97b8b127879bc8fc4452fe7008f8ebccd0ad1fb1",
     "zx-package.json": "972509b1269c0d451b701e46190a273f5e21efc10f12203b7f4bb341f9b1fc50"
   },
   "status": "reviewed-with-findings",
@@ -562,6 +563,21 @@
       ],
       "scope": "Recorded the manifest description change and the removal of three explanatory comments from entity.c. Neither change alters code or dependency revisions.",
       "verification": "The Entity fixture still matched its 320 preserved rows on Linux after the comment removal."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Claude-assisted internal review",
+      "source_commit": "ec499e0bb143b35cca2ceab059ac19237abb6221",
+      "files": [
+        "authorization.c",
+        "authorization.ts",
+        "inbe.c",
+        "native.json",
+        "origin.c",
+        "wire.h"
+      ],
+      "scope": "Reviewed the native owner authorization: grant validity limits and scope ordering, the exact grant message and body bytes including upper-case control escapes, the raw member scanner with duplicate, alias and unknown member rejection, per-field byte limits and NUL truncation, the challenge, credential, owner and public rendezvous readers, claim messages and bodies, the owner transaction message and X-Mesh-Tx header, server clock use, grant approval signing, the registration-then-request owner operation with its transport states, cancellation and terminal result identity, and callback rooting across signer, verifier, random and transport calls.",
+      "verification": "A 176-row fixture with valid and invalid grants matched the preserved TypeScript byte for byte on Linux and in Chromium, and under ASan and UBSan, after ASan found and the review fixed an unrooted result held across signer callbacks. A private Mesh node ran the same seven-line owner lifecycle for the TypeScript and C versions: signed login, device registration, an authorization request read back as an owner rendezvous, cancellation, an unknown-grant revocation, early cancellation and a scope mismatch; it also ran clean under ASan and UBSan. Both Android ARM builds linked the natives, and authorization.ts and its envelope.ts consumer passed ziran check. The package verification could not run because the sibling argon2id checkout is ahead of the Mesh pin."
     }
   ]
 }
