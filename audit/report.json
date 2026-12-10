@@ -44,7 +44,7 @@
     "login.ts": "74352a3d9ddea40f077d5f2d3951962b2e6d5adc48594ef60538a3a247011482",
     "login_wire.c": "e48e97ef755d8c305df9d8d9673cf4ee092b95f7eff668573769a664206d0f98",
     "native.json": "54838e7008d7aadbe2d43fd137aa9a2a9d8e2be3165ef8981c2f9aceb85e00fa",
-    "oqs.ts": "8a155af242fbf99ecb8948774985461851319e6cca0b9e986da83dce13cea610",
+    "oqs.ts": "a31afb37a2b69691fed7db1f8cf42693b25a5c6cf6d76c696758ac74c6091305",
     "origin.c": "7640fb085dfe334077cbc19f59a869cbd07cc86406f1e7aa7fe03883b98b2ab2",
     "origin.ts": "ac068400d4225f44f18516039dbecf0e3b85d0c0f1fed263fff14041e2b2570e",
     "passphrase.ts": "800d48a0dcd7c5df1bc546fc9add87d1b1df5555d1f96981c3b08811bde9cb07",
@@ -73,7 +73,7 @@
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
     "wire.h": "287de883d430641b04ad00251d19d511851a03881571535d60fa2f5b1f59a4f0",
     "ziran_mesh.h": "407cff828f5895f4c73422e420b6c01d1454ba5d1649e44d2766b17d86266893",
-    "zx-package.json": "0da5d21a4ad593b787290d49254f8d83161806dcea458c321e9f702f2a157506"
+    "zx-package.json": "83939c13b0c69ae833b8acc1acc3f49e8e7af3635df680fee802093783f5f432"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -649,6 +649,16 @@
         "zx-package.json"
       ],
       "scope": "Compared dependency changes with the prior review and checked each new exact commit against its canonical module checkout. All other manifest fields and reviewed source fingerprints matched."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Claude-assisted internal review",
+      "source_commit": "2bf4bf6331d0737f0a4cd0c3a0b7d7dde478aa46",
+      "files": [
+        "oqs.ts",
+        "zx-package.json"
+      ],
+      "scope": "After joining the legacy mesh-client history: oqs.ts changed only in one comment's wording, and zx-package.json only in its package name (ziran/mesh-module to ziran/mesh). No code or other manifest field changed. All other reviewed source fingerprints matched."
     }
   ]
 }
