@@ -4,7 +4,7 @@
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
   "reviewed_at": "2026-12-10",
-  "source_commit": "f78fefe4de4a46fd34ceed2d2535b484b31be80b",
+  "source_commit": "5a3147e8c1cd1d13ab881bab5f99008aed120a29",
   "source_files": {
     "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
     "account.c": "3d68e362b8b40c5d070590e325579af11f6415ae0eda652a7c9599e40bbb772b",
@@ -23,7 +23,8 @@
     "entity.ts": "b0d1503c8757e00439ef0ac8f0459883635333cf0e73365f32e21b4c0e1faab1",
     "envelope.c": "a7a7c696705c722da9e3e9784c3c104f9cb5ee349e2ce4e3129d68c891580ce6",
     "envelope.ts": "7c88790e768853295acde65541b417aa5c558a3b2af43f53baa2656639777a1f",
-    "events.ts": "c2d54cd872d6fcc760e4e9c69452b1afa1785bff8dce8f3130a0c4f1b70dbaa1",
+    "events.c": "83fe72350fd82cf0e4e67d2ea5dc85775d84dcc891337a79724aa7ad84394bf0",
+    "events.ts": "b16260f1cfc08298f9fcc38ea166518a0a3edac61837f176d615feb07f5ce439",
     "http.ts": "84ccc9449b9ad45b0eb930dbeda4357f8eca327cae7fd0fd9987be727330d118",
     "inbe-cursor.ts": "9e680687b46934a069703a51917b75d9e3e40f72f6acf49980eedaba3fe010d6",
     "inbe-record.ts": "f4148d12eec127addc96c2c9fc39a57de08e3c9d1f5f1b1e3c0b90165cac24c9",
@@ -34,9 +35,9 @@
     "keys.ts": "f51a4b0f6c1e8776673c28cb6da9c62c923f9015d9eb523eedb25f5cba5cc36c",
     "login.ts": "74352a3d9ddea40f077d5f2d3951962b2e6d5adc48594ef60538a3a247011482",
     "login_wire.c": "e48e97ef755d8c305df9d8d9673cf4ee092b95f7eff668573769a664206d0f98",
-    "native.json": "f90ea5a1b29c45a56ac0242a37eea40ede573ceced9fbffbb89d2dc3048a916c",
+    "native.json": "e84fa4d506d3df0e9b52d7e76a21955cde45876d25550cefb821d714995b04a3",
     "oqs.ts": "8a155af242fbf99ecb8948774985461851319e6cca0b9e986da83dce13cea610",
-    "origin.c": "e8a2d914a13adb249e81fd1d6b3be0eb3c22e174410bf091acccc0b3115f7143",
+    "origin.c": "1f355d4ae88ee7c389826d500ba48703d8eff515ab8c0410ed8c857cddf4ade7",
     "origin.ts": "ac068400d4225f44f18516039dbecf0e3b85d0c0f1fed263fff14041e2b2570e",
     "passphrase.ts": "800d48a0dcd7c5df1bc546fc9add87d1b1df5555d1f96981c3b08811bde9cb07",
     "policy.c": "47eda5b4a1b14b06268dc388bca9fcf84b6cb8d8dc586c2a282140335837fd63",
@@ -49,7 +50,8 @@
     "release.c": "83db1bf0517e8b50cbd189d8f393b45bd453e756b343a2a370a823555d449ccc",
     "release.ts": "774a4ba1d5d5749dc04fdf4c8c79d5096cc84f762f24e3ea50ccdd1720077d15",
     "rewards-http.ts": "959f06d3267c496e1939164e2837e14fc7bee9f8529a00f6dfcbbd6149af67c5",
-    "rewards.ts": "bdd0e88eacd9342fbd36ce0c06a1e91a3fa4ed0c0322d092c2cf2452b882b493",
+    "rewards.c": "cb4686d6b01b7d5265e7e61682cae4cf0e463fed62d8d416e685c91443ecc70d",
+    "rewards.ts": "74eaf78f1b2ba8547ac8e87daed1261b38eca833cb0eb1f9f823ef7ba04b2f00",
     "seed.ts": "0d46b9c11eb14ed20281adb31340e6cd959800dd6d60280432f94cfa0d93b06f",
     "session.ts": "7035bea22afc82f989dfd973a4dc71d28c8e017cdce718270170974e7c3726dc",
     "social-http.ts": "78277db363b7c2c7af8313e06d7d31b13e4450578bda5467ca01e5868e97904a",
@@ -60,7 +62,7 @@
     "sync.c": "332eb9a71fee23512cb2833bb22608b29e52d3407ab74ad137d065ad44b87838",
     "sync.ts": "f23dfbc9a390a7e0ab5553fd19bfc200f4b008fc3d44bb74e1cc2ede3c6bff3f",
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
-    "wire.h": "5b0dcb731ee60921acc3429a71efdf9483bb30679e014c8904d9792e2904e35b",
+    "wire.h": "32c7adda2d6901152c2cc2aaf7754bbddc7701f88ce874166758d13329e704e0",
     "zx-package.json": "b170102e0614e39a9df18749095d52f480a725138d63fa739f61c38913fd8af3"
   },
   "status": "reviewed-with-findings",
@@ -467,6 +469,22 @@
       ],
       "scope": "Reviewed canonical v1 metadata and envelope fields, MRV2 frame bounds, Base64url and AEAD calls, scoped session snapshots, exact registration and transaction transcripts, the two replay attempts, one re-registration after a cached device rejection, and callback lifetimes across polling and cancellation.",
       "verification": "Local verification matched 266 released Linux and Chromium cases byte for byte, 24 independent libsodium v1 and v2 encryption comparisons and a clean ASan and UBSan run. Both clients used a private Mesh node for a signed 66-record encrypted upload, cancellation after 64 records and exact two-record resume. The canonical unsigned APK linked arm64-v8a and armeabi-v7a. Habits, Practice and Diary passed stock TypeScript and Tao checks."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "5a3147e8c1cd1d13ab881bab5f99008aed120a29",
+      "files": [
+        "events.c",
+        "events.ts",
+        "native.json",
+        "origin.c",
+        "rewards.c",
+        "rewards.ts",
+        "wire.h"
+      ],
+      "scope": "Reviewed node origin and event account binding, raw JSON field and number bounds, reward name and body validation, bearer status handling, the signed login and retry sequence, callback lifetimes and terminal result identity across Linux and WebAssembly.",
+      "verification": "Local verification matched all 439 released Linux, Chromium, ASan and UBSan cases byte for byte. A private Mesh node exercised a WebSocket 401 and signed login, ready and change frames after an encrypted upload, and live reward statuses 401, 200, 200, 403 and 404. Both unsigned Android ARM builds linked. Habits, Practice and Diary passed stock TypeScript and Tao checks."
     }
   ]
 }

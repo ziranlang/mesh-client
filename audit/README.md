@@ -205,3 +205,16 @@ UBSan run. Both clients used a private Mesh node for a signed 66-record
 encrypted upload, cancellation after 64 records and exact two-record resume.
 The canonical unsigned APK linked arm64-v8a and armeabi-v7a. Habits, Practice
 and Diary passed stock TypeScript and Tao checks.
+
+## Events and rewards follow-up 2026-12-10
+
+Source baseline `5a3147e`. Reviewed node origin and event account binding, raw
+JSON field and number bounds, reward name and body validation, bearer status
+handling, the signed login and retry sequence, callback lifetimes and terminal
+result identity across Linux and WebAssembly.
+
+Local verification matched all 439 released Linux, Chromium, ASan and UBSan
+cases byte for byte. A private Mesh node exercised a WebSocket 401 and signed
+login, ready and change frames after an encrypted upload, and live reward
+statuses 401, 200, 200, 403 and 404. Both unsigned Android ARM builds linked.
+Habits, Practice and Diary passed stock TypeScript and Tao checks.
