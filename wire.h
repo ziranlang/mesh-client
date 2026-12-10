@@ -105,6 +105,8 @@ void zx_mesh_register_account(ZxRuntime *);
 void zx_mesh_register_login(ZxRuntime *);
 void zx_mesh_register_social(ZxRuntime *);
 void zx_mesh_register_sync(ZxRuntime *);
+void zx_mesh_register_record(ZxRuntime *);
+void zx_mesh_register_records(ZxRuntime *);
 int zx_mesh_session_valid(ZxRuntime *, ZxValue, ZxValue);
 ZxValue zx_mesh_start_login(ZxRuntime *, ZxValue, const ZxValue *, size_t);
 ZxValue zx_mesh_prepare_login(ZxRuntime *, ZxValue, const ZxValue *, size_t);

@@ -12,7 +12,9 @@
     "envelope.c",
     "account.c",
     "social.c",
-    "sync.c"
+    "sync.c",
+    "record.c",
+    "records.c"
   ],
   "dependencies": [
     "bytes",

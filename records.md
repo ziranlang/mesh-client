@@ -1,8 +1,9 @@
 # Mesh record requests
 
-`records.ts` implements the original Mesh record-request operation: one signed
-`POST /api/v1/sync` transaction over the bearer session from a completed
-login, advanced by explicit polls with cancellation. It is a 1:1 port of the
+`records.c` implements the original Mesh record-request operation. One signed
+`POST /api/v1/sync` transaction uses the bearer session from a completed
+login and advances through explicit polls with cancellation. `records.ts`
+provides the typed binding and adapts caller transport callbacks. It is a 1:1 port of the
 wire behavior of the mesh client used by Entity and Habits
 (`git.waozi.xyz/ziranlang/mesh-client`, pinned revision `490dd3045692...`:
 `client.zi`, `async_client.zi`, `async_sync.zi`, `sync.zi`, `transaction.zi`).

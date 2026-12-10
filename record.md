@@ -1,7 +1,7 @@
 # Encrypted record payloads
 
-`record.ts` ports the released Mesh record v1 and v2 formats from the original
-Mesh client. It uses the SDK's portable XChaCha20-Poly1305 and canonical unpadded
+`record.c` implements the released Mesh record v1 and v2 formats from the
+original Mesh client. `record.ts` provides the typed bindings. It uses the SDK's portable XChaCha20-Poly1305 and canonical unpadded
 Base64url modules, without binding a service, generating keys or nonces, selecting
 an account or starting transport. The caller supplies a content key and a fresh
 24-byte nonce for every seal under that key.
