@@ -1,4 +1,3 @@
-/* Released Entity v1 codecs. Legacy daochi-* strings are protocol bytes. */
 #include "wire.h"
 #include "zx/heap.h"
 #include "zx/json.h"
@@ -204,7 +203,6 @@ static ZxValue field(ZxRuntime *r, ZxValue members, const char *name) {
 static ZxValue encoded_field(ZxRuntime *r, ZxValue members, const char *name) {
   ZxValue raw = member(r, members, name);
   size_t length = string_size(raw);
-  /* The released reader decodes literal spans, including any escapes. */
   if (length < 2 || raw.heap->text[0] != '"' || raw.heap->text[length - 1] != '"') {
     return zx_void();
   }
@@ -236,7 +234,6 @@ static ZxValue open_entity_record(ZxRuntime *r, const ZxValue *a) {
     return named;
   }
   ZxValue collection = kind_label(r, entity_collection, item.kind, -1);
-  /* Authenticate the schema carried by the envelope. */
   item.schema = field(r, named, "schema");
   if (!zx_mesh_record_label(item.schema, SCHEMA_MAX) ||
       !same_text(field(r, named, "account_id"), item.account) ||
