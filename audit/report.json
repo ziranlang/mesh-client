@@ -73,7 +73,7 @@
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
     "wire.h": "287de883d430641b04ad00251d19d511851a03881571535d60fa2f5b1f59a4f0",
     "ziran_mesh.h": "407cff828f5895f4c73422e420b6c01d1454ba5d1649e44d2766b17d86266893",
-    "zx-package.json": "0e1ecfeab5b0a9933f876718ac904d02b2cbf4fafb2c1128caa847819bbb3964"
+    "zx-package.json": "a341a7676151727b723996848c243e01a18f2d265b579923ceeffd6a4d7a4fad"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -687,6 +687,15 @@
         "zx-package.json"
       ],
       "scope": "Compared the exact dependency pins with their reviewed manifest and verified each new pin descends from the old pin in its canonical repository. The changed declarations are ziran/argon2id, ziran/bytes, ziran/crypto, ziran/ed25519, ziran/http, ziran/json, ziran/mldsa44, ziran/oqs, ziran/rpc, ziran/storage, ziran/sync, ziran/text, ziran/time. Other manifest fields and reviewed file fingerprints matched. This follow-up reviewed the manifest changes."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "c27b719f9ac012f63e89ff8b87222b3905db9af6",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the exact dependency pins with their reviewed manifest and verified each new pin descends from the old pin in its canonical repository. The changed declarations are ziran/mldsa44. Other manifest fields and reviewed file fingerprints matched. This follow-up reviewed the manifest changes."
     }
   ]
 }
