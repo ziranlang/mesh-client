@@ -70,7 +70,7 @@
     "sync.ts": "f23dfbc9a390a7e0ab5553fd19bfc200f4b008fc3d44bb74e1cc2ede3c6bff3f",
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
     "wire.h": "6ad0a58a4e9838b8b7d2ec8b002b1a0be718a6ccd2b5fb1eea191a346976c778",
-    "zx-package.json": "972509b1269c0d451b701e46190a273f5e21efc10f12203b7f4bb341f9b1fc50"
+    "zx-package.json": "996cdf38782f0c47eb12cb42865b4e43c1de82bd1010856251938da8439f1873"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -593,6 +593,15 @@
       ],
       "scope": "Reviewed the native client ID record: the stored-ID check, the not-ready and failed storage states, the random-ID check, the compare-and-write install with the missing expectation, write failure and rejection, adoption of a competing writer's value after a conflict, and callback rooting across storage calls.",
       "verification": "A 168-line fixture covering ready, invalid, created, conflicting, failed, rejected, not-ready and failed-storage cases matched the preserved TypeScript byte for byte on Linux, in Chromium and under ASan and UBSan. The private-node Inbe sync lifecycle, which installs the client ID, still produced its 41 identical lines. Both Android ARM builds linked the native."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "159218bb448ea08e28cf3c336398ef978b15db7e",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared dependency changes with the prior review and checked each new exact commit against its canonical module checkout. All other manifest fields and reviewed source fingerprints matched."
     }
   ]
 }
