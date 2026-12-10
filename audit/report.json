@@ -4,7 +4,7 @@
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
   "reviewed_at": "2026-12-10",
-  "source_commit": "ec499e0bb143b35cca2ceab059ac19237abb6221",
+  "source_commit": "ccc2fe537fc0a397e508610a88e79618d5ee2ac9",
   "source_files": {
     "account-http.ts": "59d61fa4ed7f8c8e8dcf5cbb1b9d33ee661a0ef20e3c3521250083d65eff4387",
     "account.c": "3d68e362b8b40c5d070590e325579af11f6415ae0eda652a7c9599e40bbb772b",
@@ -19,7 +19,8 @@
     "backup.ts": "aa2d34b631496f25cbcfcc44f8be6df34c98266ad2e8ca73f3232a5dd4e41505",
     "backup_operation.c": "91ee900961805f08cb81465ff64a3e7aece5d539905454a3f592e4b7d94f6b4e",
     "backup_wire.c": "69da5701e4e61bb05257fba5e0af945a34ced45d39942dfb916c52f78684f8fb",
-    "client-id.ts": "1c5b042deeb82d9914dbac201c53ad2a1b0b7e4115b3cf209e20743797f0a49c",
+    "client-id.ts": "7cb5e6cecc360f954b987f0944b334971ad7b4b0a7d2ab9e0de850cd990c743f",
+    "client_id.c": "9844d40e2047196132e31b5435db944de43c409ba727843cd37a8341a7507b60",
     "device.c": "052f169304de18b2dc6b12964c0723def3805600f4c8ed0109845d288b24f1a8",
     "device.ts": "ed296a1760a6cd6a14bb5dc8ef68a4b65344649f71e561a4bc11f7870123e29d",
     "entity.c": "d399e8e19e5ae1bda89a985175d6791484aee904e742b9f65c790cc230d379f8",
@@ -40,9 +41,9 @@
     "keys.ts": "f51a4b0f6c1e8776673c28cb6da9c62c923f9015d9eb523eedb25f5cba5cc36c",
     "login.ts": "74352a3d9ddea40f077d5f2d3951962b2e6d5adc48594ef60538a3a247011482",
     "login_wire.c": "e48e97ef755d8c305df9d8d9673cf4ee092b95f7eff668573769a664206d0f98",
-    "native.json": "792f92bdcfc2b994487e50cbe0d8c382b32acb613f8f1dcf8093d4c6e9188845",
+    "native.json": "68cd26c2468c724170131b4e9837d115213e9062aea0563ef121e6d2b7f338ac",
     "oqs.ts": "8a155af242fbf99ecb8948774985461851319e6cca0b9e986da83dce13cea610",
-    "origin.c": "b0742fbdc942ad41bcf56b32d4b7a029e347169ab5d70fb12bcdb093204b16e9",
+    "origin.c": "7993088de2a24b95539a8b7095c7789ac446af6307e5af4586a155a028b2c89f",
     "origin.ts": "ac068400d4225f44f18516039dbecf0e3b85d0c0f1fed263fff14041e2b2570e",
     "passphrase.ts": "800d48a0dcd7c5df1bc546fc9add87d1b1df5555d1f96981c3b08811bde9cb07",
     "policy.c": "47eda5b4a1b14b06268dc388bca9fcf84b6cb8d8dc586c2a282140335837fd63",
@@ -68,7 +69,7 @@
     "sync.c": "332eb9a71fee23512cb2833bb22608b29e52d3407ab74ad137d065ad44b87838",
     "sync.ts": "f23dfbc9a390a7e0ab5553fd19bfc200f4b008fc3d44bb74e1cc2ede3c6bff3f",
     "url.ts": "40877997fb375936ad7357a4a48d1f2a07aadaaa8acff3e6ca33279334cc7fe3",
-    "wire.h": "da624da85575833ee0561cdd97b8b127879bc8fc4452fe7008f8ebccd0ad1fb1",
+    "wire.h": "6ad0a58a4e9838b8b7d2ec8b002b1a0be718a6ccd2b5fb1eea191a346976c778",
     "zx-package.json": "972509b1269c0d451b701e46190a273f5e21efc10f12203b7f4bb341f9b1fc50"
   },
   "status": "reviewed-with-findings",
@@ -578,6 +579,20 @@
       ],
       "scope": "Reviewed the native owner authorization: grant validity limits and scope ordering, the exact grant message and body bytes including upper-case control escapes, the raw member scanner with duplicate, alias and unknown member rejection, per-field byte limits and NUL truncation, the challenge, credential, owner and public rendezvous readers, claim messages and bodies, the owner transaction message and X-Mesh-Tx header, server clock use, grant approval signing, the registration-then-request owner operation with its transport states, cancellation and terminal result identity, and callback rooting across signer, verifier, random and transport calls.",
       "verification": "A 176-row fixture with valid and invalid grants matched the preserved TypeScript byte for byte on Linux and in Chromium, and under ASan and UBSan, after ASan found and the review fixed an unrooted result held across signer callbacks. A private Mesh node ran the same seven-line owner lifecycle for the TypeScript and C versions: signed login, device registration, an authorization request read back as an owner rendezvous, cancellation, an unknown-grant revocation, early cancellation and a scope mismatch; it also ran clean under ASan and UBSan. Both Android ARM builds linked the natives, and authorization.ts and its envelope.ts consumer passed ziran check. The package verification could not run because the sibling argon2id checkout is ahead of the Mesh pin."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Claude-assisted internal review",
+      "source_commit": "ccc2fe537fc0a397e508610a88e79618d5ee2ac9",
+      "files": [
+        "client-id.ts",
+        "client_id.c",
+        "native.json",
+        "origin.c",
+        "wire.h"
+      ],
+      "scope": "Reviewed the native client ID record: the stored-ID check, the not-ready and failed storage states, the random-ID check, the compare-and-write install with the missing expectation, write failure and rejection, adoption of a competing writer's value after a conflict, and callback rooting across storage calls.",
+      "verification": "A 168-line fixture covering ready, invalid, created, conflicting, failed, rejected, not-ready and failed-storage cases matched the preserved TypeScript byte for byte on Linux, in Chromium and under ASan and UBSan. The private-node Inbe sync lifecycle, which installs the client ID, still produced its 41 identical lines. Both Android ARM builds linked the native."
     }
   ]
 }
