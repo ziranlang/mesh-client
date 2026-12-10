@@ -334,4 +334,5 @@ void zx_mesh_register(ZxRuntime *r, void *platform) {
   zx_mesh_register_entity(r);
   zx_mesh_register_device(r);
   zx_mesh_register_storage(r);
+  zx_mesh_register_inbe(r);
 }

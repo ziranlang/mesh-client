@@ -143,6 +143,7 @@ ZxValue zx_mesh_seal_record_v1(ZxRuntime *, ZxValue, ZxValue, ZxValue, ZxValue);
 void zx_mesh_register_entity(ZxRuntime *);
 void zx_mesh_register_device(ZxRuntime *);
 void zx_mesh_register_storage(ZxRuntime *);
+void zx_mesh_register_inbe(ZxRuntime *);
 void zx_mesh_register_record(ZxRuntime *);
 void zx_mesh_register_records(ZxRuntime *);
 void zx_mesh_register_events(ZxRuntime *);

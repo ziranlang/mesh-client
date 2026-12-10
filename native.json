@@ -19,12 +19,14 @@
     "rewards.c",
     "entity.c",
     "device.c",
-    "storage.c"
+    "storage.c",
+    "inbe.c"
   ],
   "dependencies": [
     "bytes",
     "crypto",
     "text",
-    "json"
+    "json",
+    "time"
   ]
 }

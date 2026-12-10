@@ -101,12 +101,12 @@ for wire limits, registration hints, cancellation and explicit recovery steps.
 `inbe-sync.ts` runs the released Inbe v6 exchange for an app-owned store. Its
 caller supplies the active-account guard, identity storage, collection predicate
 and change callback. The app advances it on its own frames and stops it on
-account changes. `inbe-wire.ts` and `inbe-record.ts` preserve the v6 request,
-cursor and encrypted record layout. Each store owns its outbox, staged pages,
+account changes. `inbe.c` implements the v6 request, cursor and encrypted record
+layout behind the typed `inbe-cursor.ts`, `inbe-record.ts` and `inbe-wire.ts`. Each store owns its outbox, staged pages,
 durable commits and collection-specific document rules.
 
-`device.ts` provisions and validates the original Ed25519 device identity.
-`storage.ts` provides the original bearer and registration-hint codecs with
+`device.c` provisions and validates the original Ed25519 device identity.
+`storage.c` provides the original bearer and registration-hint codecs with
 explicit host provenance and scope checks. See [device and session storage](device-storage.md).
 
 `record.ts` seals and opens the released v1 JSON and v2 MRV2 encrypted record
