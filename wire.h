@@ -1,0 +1,96 @@
+#ifndef ZIRAN_MESH_WIRE_H
+#define ZIRAN_MESH_WIRE_H
+
+#include "zx/runtime.h"
+#include "ziran_bytes.h"
+#include <math.h>
+#include <string.h>
+
+static inline ZxValue zx_mesh_field(ZxRuntime *r, ZxValue object, const char *name) {
+  return (object.type == ZX_OBJECT || object.type == ZX_USERDATA)
+             ? zx_get(r, object, zx_utf8(r, name))
+             : zx_void();
+}
+
+static inline ZxValue zx_mesh_object(ZxRuntime *r, const char *const *names,
+                                     const ZxValue *values, size_t count) {
+  ZxValue keys[count];
+  for (size_t i = 0; i < count; i++) {
+    keys[i] = zx_utf8(r, names[i]);
+  }
+  return zx_object(r, keys, values, count);
+}
+
+static inline ZxValue zx_mesh_result(ZxRuntime *r, int ok, const char *name,
+                                     ZxValue value) {
+  const char *keys[] = {"ok", name};
+  ZxValue values[] = {zx_boolean(ok), value};
+  return zx_mesh_object(r, keys, values, 2);
+}
+
+static inline ZxValue zx_mesh_error(ZxRuntime *r, const char *error) {
+  return zx_mesh_result(r, 0, "error", zx_utf8(r, error));
+}
+
+static inline int zx_mesh_hex(ZxValue text, size_t length) {
+  return text.type == ZX_STRING && text.heap->length == length &&
+         zx_hex_valid(text.heap->text, length);
+}
+
+static inline int zx_mesh_match(const uint16_t *text, size_t length,
+                                const char *prefix) {
+  for (size_t i = 0; prefix[i]; i++) {
+    if (i == length || text[i] != (unsigned char)prefix[i]) {
+      return 0;
+    }
+  }
+  return 1;
+}
+
+static inline uint16_t zx_mesh_lower(uint16_t code) {
+  return code >= 'A' && code <= 'F' ? code + ('a' - 'A') : code;
+}
+
+static inline int zx_mesh_text_is(ZxValue value, const char *text) {
+  return value.type == ZX_STRING && value.heap->length == strlen(text) &&
+         zx_mesh_match(value.heap->text, value.heap->length, text);
+}
+
+static inline int zx_mesh_read_bytes(ZxValue value, uint8_t *bytes, size_t count) {
+  if (value.type != ZX_ARRAY || value.heap->length != count) {
+    return 0;
+  }
+  for (size_t i = 0; i < count; i++) {
+    ZxValue byte = value.heap->items[i];
+    if (byte.type != ZX_NUMBER || !(byte.number >= 0 && byte.number <= 255) ||
+        floor(byte.number) != byte.number) {
+      return 0;
+    }
+    bytes[i] = (uint8_t)byte.number;
+  }
+  return 1;
+}
+
+ZxValue zx_mesh_node_origin(ZxRuntime *, ZxValue);
+int zx_mesh_usable_document(ZxRuntime *, ZxValue);
+ZxValue zx_mesh_read_recovery(ZxRuntime *, ZxValue, ZxValue);
+ZxValue zx_mesh_write_recovery(ZxRuntime *, ZxValue);
+ZxValue zx_mesh_read_keys(ZxRuntime *, ZxValue text, ZxValue provider);
+ZxValue zx_mesh_write_keys(ZxRuntime *, ZxValue keys);
+void zx_mesh_register_keys(ZxRuntime *);
+void zx_mesh_register_backup(ZxRuntime *);
+void zx_mesh_register_backup_operation(ZxRuntime *);
+void zx_mesh_register_backup_wire(ZxRuntime *);
+ZxValue zx_mesh_derive_backup(ZxRuntime *, ZxValue, ZxValue, ZxValue, ZxValue);
+ZxValue zx_mesh_parse_backup(ZxRuntime *, ZxValue);
+ZxValue zx_mesh_recovery_keys(ZxRuntime *, ZxValue);
+ZxValue zx_mesh_seal_backup(ZxRuntime *, ZxValue, ZxValue, ZxValue, ZxValue);
+ZxValue zx_mesh_open_backup(ZxRuntime *, ZxValue, ZxValue, ZxValue);
+int zx_mesh_password(ZxValue, int);
+void zx_mesh_register_policy(ZxRuntime *);
+void zx_mesh_register_login(ZxRuntime *);
+int zx_mesh_session_valid(ZxRuntime *, ZxValue, ZxValue);
+ZxValue zx_mesh_start_login(ZxRuntime *, ZxValue, const ZxValue *, size_t);
+ZxValue zx_mesh_account_signer(ZxRuntime *, ZxValue, const ZxValue *, size_t);
+
+#endif

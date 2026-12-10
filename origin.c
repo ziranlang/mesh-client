@@ -1,6 +1,10 @@
+#include "wire.h"
 // Entity's node-origin contract and the separate Mesh client URL primitives
 // ported from packages/mesh-client/url.zi in the original Ziran source.
-#include <c_service.h>
+#include "zx/runtime.h"
+#include <stdlib.h>
+
+enum { REQUEST_CAPACITY = 1024 * 1024 };
 
 static void copy_text(char *reply, const char *text, uint32_t size) {
   for (uint32_t i = 0; i < size; i++) {
@@ -161,19 +165,6 @@ static int url_valid(const char *text, uint32_t size, uint32_t scheme) {
          private_ipv4(host, length);
 }
 
-static int32_t normalize_url(const char *text, uint32_t size, uint32_t scheme,
-                             char *reply, uint32_t capacity) {
-  uint32_t prefix = scheme == 0 ? 7 : 0;
-  if (size + prefix > capacity) {
-    return -1;
-  }
-  if (prefix) {
-    copy_text(reply, "http://", prefix);
-  }
-  copy_text(reply + prefix, text, size);
-  return (int32_t)(size + prefix);
-}
-
 static int32_t join_url(const char *base, uint32_t base_size, uint32_t scheme,
                         const char *path, uint32_t path_size, int websocket,
                         char *reply, uint32_t capacity) {
@@ -221,44 +212,114 @@ static int32_t join_url(const char *base, uint32_t base_size, uint32_t scheme,
   return (int32_t)length;
 }
 
-int32_t zx_mesh_request(const char *request, uint32_t request_size, char *reply,
-                        uint32_t reply_capacity) {
-  if (!request_size) {
-    return -1;
+ZxValue zx_mesh_node_origin(ZxRuntime *r, ZxValue value) {
+  size_t size;
+  char *text = zx_to_utf8_bytes(r, value, &size);
+  int32_t length = 0;
+  if (size < REQUEST_CAPACITY) {
+    length = node_origin(text, (uint32_t)size, text, (uint32_t)size);
   }
-  char action = request[0];
-  const char *text = request + 1;
-  uint32_t size = request_size - 1;
-  if (action == 'O') {
-    return node_origin(text, size, reply, reply_capacity);
-  }
-  uint32_t base_size = size;
-  if (action == 'J' || action == 'W') {
-    base_size = 0;
-    while (base_size < size && text[base_size] != 0) {
-      base_size++;
+  ZxValue result = zx_utf8_bytes(r, text, (size_t)length);
+  free(text);
+  return result;
+}
+
+static ZxValue origin(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
+  (void)self;
+  return zx_mesh_node_origin(r, n ? a[0] : zx_void());
+}
+
+static ZxValue valid(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
+  (void)self;
+  size_t size;
+  char *text = zx_to_utf8_bytes(r, n ? a[0] : zx_void(), &size);
+  int result = size < REQUEST_CAPACITY &&
+               url_valid(text, (uint32_t)size, scheme_length(text, (uint32_t)size));
+  free(text);
+  return zx_boolean(result);
+}
+
+static ZxValue normalize(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
+  (void)self;
+  size_t size;
+  char *text = zx_to_utf8_bytes(r, n ? a[0] : zx_void(), &size);
+  ZxValue result = zx_void();
+  if (size < REQUEST_CAPACITY) {
+    uint32_t length = (uint32_t)size;
+    uint32_t scheme = scheme_length(text, length);
+    if (url_valid(text, length, scheme)) {
+      if (scheme) {
+        result = zx_utf8_bytes(r, text, size);
+      } else if (length <= REQUEST_CAPACITY - 7) {
+        char *reply = malloc(length + 7);
+        if (!reply) {
+          zx_error("out of memory");
+        }
+        copy_text(reply, "http://", 7);
+        copy_text(reply + 7, text, length);
+        result = zx_utf8_bytes(r, reply, length + 7);
+        free(reply);
+      }
     }
-    if (base_size == size) {
-      return 0;
+  }
+  free(text);
+  return result;
+}
+
+static ZxValue join(ZxRuntime *r, const ZxValue *a, size_t n, int websocket) {
+  if (n < 2) {
+    return zx_void();
+  }
+  size_t base_size;
+  char *base = zx_to_utf8_bytes(r, a[0], &base_size);
+  ZxValue result = zx_void();
+  if (base_size <= REQUEST_CAPACITY - 2) {
+    uint32_t length = (uint32_t)base_size;
+    uint32_t scheme = scheme_length(base, length);
+    if (url_valid(base, length, scheme)) {
+      size_t path_size;
+      char *path = zx_to_utf8_bytes(r, a[1], &path_size);
+      if (path_size <= REQUEST_CAPACITY - 2 - base_size) {
+        uint32_t capacity = length + (uint32_t)path_size;
+        char *reply = malloc(capacity);
+        if (!reply) {
+          zx_error("out of memory");
+        }
+        int32_t written = join_url(base, length, scheme, path, (uint32_t)path_size,
+                                   websocket, reply, capacity);
+        if (written > 0) {
+          result = zx_utf8_bytes(r, reply, (size_t)written);
+        }
+        free(reply);
+      }
+      free(path);
     }
   }
-  uint32_t scheme = scheme_length(text, base_size);
-  if (!url_valid(text, base_size, scheme)) {
-    return 0;
-  }
-  if (action == 'V') {
-    if (!reply_capacity) {
-      return -1;
-    }
-    reply[0] = '1';
-    return 1;
-  }
-  if (action == 'N') {
-    return normalize_url(text, size, scheme, reply, reply_capacity);
-  }
-  if (action == 'J' || action == 'W') {
-    return join_url(text, base_size, scheme, text + base_size + 1, size - base_size - 1,
-                    action == 'W', reply, reply_capacity);
-  }
-  return -1;
+  free(base);
+  return result;
+}
+
+static ZxValue join_http(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
+  (void)self;
+  return join(r, a, n, 0);
+}
+
+static ZxValue join_websocket(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
+  (void)self;
+  return join(r, a, n, 1);
+}
+
+void zx_mesh_register(ZxRuntime *r, void *platform) {
+  (void)platform;
+  zx_register_native(r, "mesh.nodeOrigin", origin);
+  zx_register_native(r, "mesh.urlValid", valid);
+  zx_register_native(r, "mesh.normalizeUrl", normalize);
+  zx_register_native(r, "mesh.joinUrl", join_http);
+  zx_register_native(r, "mesh.joinWebSocketUrl", join_websocket);
+  zx_mesh_register_login(r);
+  zx_mesh_register_keys(r);
+  zx_mesh_register_backup(r);
+  zx_mesh_register_backup_operation(r);
+  zx_mesh_register_backup_wire(r);
+  zx_mesh_register_policy(r);
 }

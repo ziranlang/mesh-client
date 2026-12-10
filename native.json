@@ -1,0 +1,17 @@
+{
+  "register": "zx_mesh_register",
+  "sources": [
+    "origin.c",
+    "login_wire.c",
+    "keys.c",
+    "backup.c",
+    "policy.c",
+    "backup_operation.c",
+    "backup_wire.c"
+  ],
+  "dependencies": [
+    "bytes",
+    "crypto",
+    "text"
+  ]
+}

@@ -28,7 +28,7 @@ protocol code does not generate or verify ML-DSA signatures.
 `origin.c` implements the Entity origin check used by `origin.ts` and ports
 the four URL operations from the original Mesh client's `url.zi`. Linux,
 Android and browser WebAssembly compile this same C source through
-`service.json`. `url.ts` exposes the original base URL and path composition
+`native.json`. `url.ts` exposes the original base URL and path composition
 contract, which accepts HTTP on private IPv4 networks and permits paths in
 the base. Authentication and account operations use the stricter
 `nodeOrigin` policy. URL composition accepts the caller's route and should
@@ -86,11 +86,12 @@ preparation corresponds to result 0. There are no retries, redirects or legacy
 protocol-domain attempts. A two-factor challenge is terminal; a subsequent
 operation receives the user's code explicitly.
 
-`backup.ts` implements the current encrypted backup codec without selecting a
+`backup.ts` exposes the C encrypted backup codec without selecting a
 KDF provider, UI, storage or transport. See [encrypted backups](backup.md) for the
 exact derivation parameters, authenticated format and recovery contract.
-`backup-operation.ts` adds explicitly polled, cancellable preparation/opening with
-a supplied KDF and random source; importing it binds no host service.
+`backup-operation.ts` exposes cancellable preparation and opening with a supplied
+KDF and random source. `backup-online.ts` uses the same C codec and state
+machines through a supplied account transport.
 
 `records.ts` implements signed device registration and bearer record transactions
 with injected transport, ML-DSA-44 account signing and Ed25519 device signing.

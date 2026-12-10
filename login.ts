@@ -1,15 +1,7 @@
+import { native } from "ziran/host";
 import type { Request, Result } from "../http/text";
-import {
-  accountIdentity,
-  challengePath,
-  loginBody,
-  prepareLogin,
-  twoFactorCode
-} from "./auth";
 import type { AuthCode, Identity, Signer, TwoFactorRejection } from "./auth";
-import { acceptLogin } from "./session";
 import type { Session } from "./session";
-import { nodeOrigin } from "./origin";
 
 export interface Transport {
   start: (request: Request) => Result;
@@ -44,145 +36,27 @@ export type LoginResult =
       twoFactor?: TwoFactorRejection;
     };
 
-// One explicit operation. Polling advances it; no timer, retry, redirect,
-// account selection or persistence is hidden in this module.
+const start: (
+  options: LoginOptions,
+  transport: Transport
+) => {
+  poll: () => LoginResult;
+  cancel: () => LoginResult;
+} = native("mesh.startLogin");
+
 export function startLogin(options: LoginOptions, transport: Transport) {
-  const origin = nodeOrigin(options.origin),
-    clock = options.now,
-    twoFactorInBody = options.twoFactorInBody === true;
-  const identity: Identity = {
-    accountId: options.identity.accountId,
-    publicKey: options.identity.publicKey,
-    clientId: options.identity.clientId,
-    restore: options.identity.restore
-  };
-  let sign: Signer | undefined = options.sign,
-    twoFactor = options.twoFactor ?? "",
-    id = 0,
-    stage: "challenge" | "login" = "challenge";
+  const operation = start(options, transport);
+  // Retain the caller's terminal object across WebAssembly boundary calls.
   let final: LoginResult | undefined;
-  function fail(code: AuthCode, reason = ""): LoginResult {
-    sign = undefined;
-    twoFactor = "";
-    final = { state: "error", code, transport: reason };
-    return final;
-  }
-  function send(request: Request) {
-    const reply = transport.start(request);
-    if (
-      reply.state === "started" &&
-      reply.id >= 1 &&
-      reply.id <= 2147483647 &&
-      Math.floor(reply.id) === reply.id
-    ) {
-      id = reply.id;
-    } else {
-      fail(
-        stage === "challenge" ? 4 : 6,
-        reply.state === "error" ? reply.error : "protocol"
-      );
-    }
-  }
-  if (!origin) {
-    fail(1);
-  } else if (!accountIdentity(identity)) {
-    fail(2);
-  } else if (
-    loginBody(identity, twoFactorInBody ? twoFactor : "") === undefined ||
-    !twoFactorCode(twoFactor)
-  ) {
-    fail(3);
-  } else {
-    send({
-      url: origin + challengePath(identity.accountId),
-      method: "GET",
-      headers: [{ name: "Accept", value: "application/json" }],
-      body: "",
-      timeout: 10000,
-      maxBytes: 4095
-    });
-  }
-  function poll(): LoginResult {
+  function read(action: () => LoginResult): LoginResult {
     if (final !== undefined) {
       return final;
     }
-    const reply = transport.poll(id);
-    if (reply.state === "pending") {
-      return { state: "pending", stage };
+    const result = action();
+    if (result.state !== "pending") {
+      final = result;
     }
-    id = 0;
-    if (reply.state !== "done") {
-      return fail(
-        stage === "challenge" ? 4 : 6,
-        reply.state === "error" ? reply.error : "protocol"
-      );
-    }
-    if (stage === "challenge") {
-      if (reply.status !== 200) {
-        return fail(reply.status === 401 ? 7 : 4);
-      }
-      if (sign === undefined) {
-        return fail(5);
-      }
-      const prepared = prepareLogin(
-        identity,
-        reply.body,
-        sign,
-        twoFactor,
-        twoFactorInBody
-      );
-      sign = undefined;
-      twoFactor = "";
-      if (!prepared.ok) {
-        return fail(prepared.code);
-      }
-      stage = "login";
-      send({
-        url: origin + "/api/v1/sync/login",
-        method: "POST",
-        headers: prepared.headers,
-        body: prepared.body,
-        timeout: 10000,
-        maxBytes: 8191
-      });
-      return final ?? { state: "pending", stage };
-    }
-    const accepted = acceptLogin(reply.status, reply.body, clock());
-    if (accepted.state === "error") {
-      if (accepted.twoFactor !== undefined) {
-        final = {
-          state: "error",
-          code: accepted.code,
-          transport: "",
-          twoFactor: accepted.twoFactor
-        };
-        return final;
-      }
-      return fail(accepted.code);
-    }
-    final = {
-      state: "ready",
-      session: {
-        origin,
-        accountId: identity.accountId,
-        clientId: identity.clientId,
-        value: accepted.session
-      }
-    };
-    return final;
+    return result;
   }
-  function cancel(): LoginResult {
-    if (final !== undefined) {
-      return final;
-    }
-    if (id) {
-      transport.cancel(id);
-    }
-    id = 0;
-    sign = undefined;
-    twoFactor = "";
-    final = { state: "cancelled" };
-    return final;
-  }
-  return { poll, cancel };
+  return { poll: () => read(operation.poll), cancel: () => read(operation.cancel) };
 }

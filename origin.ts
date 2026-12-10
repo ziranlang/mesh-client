@@ -1,9 +1,5 @@
-import { service } from "ziran/host";
-
-const mesh = service("mesh");
+import { native } from "ziran/host";
 
 // Entity's origin contract rejects user information, paths and request
 // parameters. Plain HTTP is accepted on loopback.
-export function nodeOrigin(text: string): string {
-  return mesh("O" + text) ?? "";
-}
+export const nodeOrigin: (text: string) => string = native("mesh.nodeOrigin");
