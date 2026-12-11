@@ -29,7 +29,39 @@ static int method_valid(ZxValue method) {
          zx_mesh_text_is(method, "PUT") || zx_mesh_text_is(method, "DELETE");
 }
 
-static int path_valid(ZxValue path) {
+static int url_word(uint16_t c) {
+  return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+         c == '_' || c == '.' || c == '-';
+}
+
+static int query_valid(const uint16_t *text, size_t length) {
+  size_t i = 0;
+  while (i < length) {
+    size_t key = i;
+    while (i < length && url_word(text[i])) {
+      i++;
+    }
+    if (i == key || i == length || text[i++] != '=') {
+      return 0;
+    }
+    size_t value = i;
+    while (i < length && url_word(text[i])) {
+      i++;
+    }
+    if (i == value) {
+      return 0;
+    }
+    if (i == length) {
+      return 1;
+    }
+    if (text[i++] != '&') {
+      return 0;
+    }
+  }
+  return 0;
+}
+
+static int path_valid(ZxValue path, int allow_query) {
   if (path.type != ZX_STRING || path.heap->length > PATH_MAX_LENGTH ||
       !zx_mesh_match(path.heap->text, path.heap->length, "/api/v1/") ||
       path.heap->length == 8) {
@@ -37,8 +69,11 @@ static int path_valid(ZxValue path) {
   }
   for (size_t i = 0; i < path.heap->length; i++) {
     uint16_t c = path.heap->text[i];
-    if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
-          c == '/' || c == '_' || c == '.' || c == '-')) {
+    if (c == '?') {
+      return allow_query && i > 8 &&
+             query_valid(path.heap->text + i + 1, path.heap->length - i - 1);
+    }
+    if (!url_word(c) && c != '/') {
       return 0;
     }
     if (c == '.' && i && path.heap->text[i - 1] == '.') {
@@ -338,7 +373,8 @@ ZxValue zx_mesh_start_account_operation(ZxRuntime *r, ZxValue options, ZxValue r
       fail_code(r, state, 2);
     } else if (body.type != ZX_STRING || !plain_text(client) ||
                !integer_limit(timeout, 120000) || !integer_limit(max_bytes, 5242880) ||
-               !method_valid(method) || !path_valid(path)) {
+               !method_valid(method) ||
+               !path_valid(path, !is_reward && zx_mesh_text_is(method, "GET"))) {
       fail_code(r, state, 3);
     } else if (zx_mesh_live_bearer(r, zx_mesh_field(r, bound, "value"), now)) {
       bearer(r, state);
