@@ -240,7 +240,8 @@ static void send_page(ZxRuntime *r, ZxValue state, double at) {
                     get(r, state, "key"),
                     zx_native_closure(r, nonce, NULL, 0),
                     get(r, state, "policy")};
-  held[1] = zx_mesh_inbe_seal_request(r, args);
+  held[1] =
+      zx_mesh_inbe_seal_request(r, args, get(r, get(r, state, "deps"), "formatUtc"));
   if (held[1].type == ZX_VOID) {
     r->roots = root.parent;
     retry(r, state, at);
@@ -376,7 +377,8 @@ static void poll_page(ZxRuntime *r, ZxValue state, double at) {
   ZxValue registration = get(r, reply, "registration");
   set(r, state, "registered", registration.type == ZX_NULL ? zx_void() : registration);
   ZxValue page = zx_mesh_inbe_open_page(r, get(r, reply, "body"), get(r, state, "key"),
-                                        get(r, state, "policy"));
+                                        get(r, state, "policy"),
+                                        get(r, get(r, state, "deps"), "parseRfc3339"));
   if (page.type == ZX_VOID) {
     retry(r, state, at);
     return;

@@ -157,10 +157,6 @@ static char *aad(ZxRuntime *r, ZxValue collection, ZxValue id, size_t *size) {
   return zx_to_utf8_bytes(r, zx_binary(r, 0, parts, zx_utf8(r, record_key_id)), size);
 }
 
-static ZxValue time_call(ZxRuntime *r, const char *name, ZxValue argument) {
-  return zx_call(r, zx_native(r, zx_utf8(r, name)), &argument, 1);
-}
-
 static int accepts(ZxRuntime *r, ZxValue policy, ZxValue collection, ZxValue id) {
   ZxValue input[] = {collection, id};
   return zx_truth(zx_call(r, member(r, policy, "accepts"), input, 2));
@@ -186,7 +182,7 @@ ZxValue zx_mesh_inbe_record_key(ZxRuntime *r, ZxValue self, const ZxValue *a,
 }
 
 static ZxValue seal_record(ZxRuntime *r, ZxValue record, ZxValue key, ZxValue nonce,
-                           ZxValue policy) {
+                           ZxValue policy, ZxValue format_stamp) {
   ZxValue collection = member(r, record, "collection"), id = member(r, record, "id");
   if (!accepts(r, policy, collection, id)) {
     return zx_void();
@@ -200,7 +196,7 @@ static ZxValue seal_record(ZxRuntime *r, ZxValue record, ZxValue key, ZxValue no
       !byte_array(key, "bytes.validBytes") || !byte_array(nonce, "bytes.validBytes")) {
     return zx_void();
   }
-  ZxValue stamp = time_call(r, "time.formatUtc", updated);
+  ZxValue stamp = zx_call(r, format_stamp, &updated, 1);
   if (stamp.heap->length == 20) {
     stamp = zx_binary(r, 0, zx_string(r, stamp.heap->text, 19), zx_utf8(r, ".000Z"));
   }
@@ -269,7 +265,8 @@ static ZxValue opened(ZxRuntime *r, int ok, ZxValue record) {
   return zx_mesh_object(r, keys, values, 2);
 }
 
-static ZxValue open_record(ZxRuntime *r, ZxValue key, ZxValue value, ZxValue policy) {
+static ZxValue open_record(ZxRuntime *r, ZxValue key, ZxValue value, ZxValue policy,
+                           ZxValue parse_stamp) {
   ZxValue collection =
       value.type == ZX_OBJECT ? member(r, value, "collection") : zx_void();
   if (collection.type != ZX_STRING) {
@@ -292,7 +289,7 @@ static ZxValue open_record(ZxRuntime *r, ZxValue key, ZxValue value, ZxValue pol
       !byte_array(key, "bytes.validBytes")) {
     return opened(r, 0, zx_void());
   }
-  ZxValue updated = time_call(r, "time.parseRfc3339", stamp);
+  ZxValue updated = zx_call(r, parse_stamp, &stamp, 1);
   ZxValue deleted = member(r, value, "deleted_at");
   if (deleted.type == ZX_VOID) {
     deleted = zx_number(0);
@@ -365,7 +362,8 @@ static int account_id(ZxValue owner) {
   return 1;
 }
 
-ZxValue zx_mesh_inbe_seal_request(ZxRuntime *r, const ZxValue *a) {
+ZxValue zx_mesh_inbe_seal_request(ZxRuntime *r, const ZxValue *a,
+                                  ZxValue format_stamp) {
   ZxValue request = a[0], owner = a[1], client = a[2], key = a[3], random = a[4],
           policy = a[5];
   ZxValue since = member(r, request, "since"), cursor = member(r, request, "cursor");
@@ -411,8 +409,8 @@ ZxValue zx_mesh_inbe_seal_request(ZxRuntime *r, const ZxValue *a) {
     if (held[2].type == ZX_VOID) {
       goto done;
     }
-    ZxValue sealed =
-        seal_record(r, zx_get(r, writes, zx_number((double)i)), key, held[2], policy);
+    ZxValue sealed = seal_record(r, zx_get(r, writes, zx_number((double)i)), key,
+                                 held[2], policy, format_stamp);
     if (sealed.type == ZX_VOID) {
       goto done;
     }
@@ -428,8 +426,8 @@ done:
   return result;
 }
 
-ZxValue zx_mesh_inbe_open_page(ZxRuntime *r, ZxValue reply, ZxValue key,
-                               ZxValue policy) {
+ZxValue zx_mesh_inbe_open_page(ZxRuntime *r, ZxValue reply, ZxValue key, ZxValue policy,
+                               ZxValue parse_stamp) {
   const ZxHeap *text = string_argument(reply, "text.byteLength");
   if (!text->length || text->text[0] != '{' || zx_mesh_byte_length(reply) >= 5242880) {
     return zx_void();
@@ -480,7 +478,7 @@ ZxValue zx_mesh_inbe_open_page(ZxRuntime *r, ZxValue reply, ZxValue key,
   ZxValue result = zx_void();
   size_t total = source.type == ZX_ARRAY ? source.heap->length : 0;
   for (size_t i = 0; i < total; i++) {
-    ZxValue item = open_record(r, key, source.heap->items[i], policy);
+    ZxValue item = open_record(r, key, source.heap->items[i], policy, parse_stamp);
     if (!zx_truth(member(r, item, "ok"))) {
       goto done;
     }
@@ -516,13 +514,14 @@ static ZxValue native_valid_cursor(ZxRuntime *r, ZxValue self, const ZxValue *a,
 static ZxValue native_seal_record(ZxRuntime *r, ZxValue self, const ZxValue *a,
                                   size_t n) {
   (void)self;
-  return seal_record(r, arg(a, n, 0), arg(a, n, 1), arg(a, n, 2), arg(a, n, 3));
+  return seal_record(r, arg(a, n, 0), arg(a, n, 1), arg(a, n, 2), arg(a, n, 3),
+                     arg(a, n, 4));
 }
 
 static ZxValue native_open_record(ZxRuntime *r, ZxValue self, const ZxValue *a,
                                   size_t n) {
   (void)self;
-  return open_record(r, arg(a, n, 0), arg(a, n, 1), arg(a, n, 2));
+  return open_record(r, arg(a, n, 0), arg(a, n, 1), arg(a, n, 2), arg(a, n, 3));
 }
 
 static ZxValue native_seal_request(ZxRuntime *r, ZxValue self, const ZxValue *a,
@@ -532,13 +531,14 @@ static ZxValue native_seal_request(ZxRuntime *r, ZxValue self, const ZxValue *a,
   for (size_t i = 0; i < 6; i++) {
     args[i] = arg(a, n, i);
   }
-  return zx_mesh_inbe_seal_request(r, args);
+  return zx_mesh_inbe_seal_request(r, args, arg(a, n, 6));
 }
 
 static ZxValue native_open_page(ZxRuntime *r, ZxValue self, const ZxValue *a,
                                 size_t n) {
   (void)self;
-  return zx_mesh_inbe_open_page(r, arg(a, n, 0), arg(a, n, 1), arg(a, n, 2));
+  return zx_mesh_inbe_open_page(r, arg(a, n, 0), arg(a, n, 1), arg(a, n, 2),
+                                arg(a, n, 3));
 }
 
 void zx_mesh_register_inbe(ZxRuntime *r) {

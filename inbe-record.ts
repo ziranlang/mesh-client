@@ -1,4 +1,6 @@
 import { native } from "ziran";
+import { formatUtc } from "../time/utc";
+import { parseRfc3339 } from "../time/rfc3339";
 import type { RemoteWrite } from "../sync/inbox";
 import type { Upload } from "./inbe-store";
 
@@ -31,15 +33,34 @@ export interface EncryptedRecord {
 export const recordKey: (accountSecret: number[]) => number[] | undefined =
   native("mesh.inbeRecordKey");
 
-export const sealRecord: (
+const seal: (
+  record: Upload,
+  key: number[],
+  nonce: number[],
+  policy: RecordPolicy,
+  format: (milliseconds: number) => string
+) => EncryptedRecord | undefined = native("mesh.inbeSealRecord");
+
+const open: (
+  key: number[],
+  value: unknown,
+  policy: RecordPolicy,
+  parse: (text: string) => number
+) => { ok: boolean; record: RemoteWrite | undefined } = native("mesh.inbeOpenRecord");
+
+export function sealRecord(
   record: Upload,
   key: number[],
   nonce: number[],
   policy: RecordPolicy
-) => EncryptedRecord | undefined = native("mesh.inbeSealRecord");
+): EncryptedRecord | undefined {
+  return seal(record, key, nonce, policy, formatUtc);
+}
 
-export const openRecord: (
+export function openRecord(
   key: number[],
   value: unknown,
   policy: RecordPolicy
-) => { ok: boolean; record: RemoteWrite | undefined } = native("mesh.inbeOpenRecord");
+): { ok: boolean; record: RemoteWrite | undefined } {
+  return open(key, value, policy, parseRfc3339);
+}

@@ -13,6 +13,8 @@ import type { DocumentStorage } from "../storage/documents";
 import type { AccountSyncStore } from "./inbe-store";
 import type { SyncPolicy } from "./inbe-wire";
 import { now } from "../time/time";
+import { formatUtc } from "../time/utc";
+import { parseRfc3339 } from "../time/rfc3339";
 import { clientIdentity } from "./client-id";
 import {
   start as startHttp,
@@ -68,6 +70,8 @@ export function accountSync(
     login,
     records,
     now,
+    formatUtc,
+    parseRfc3339,
     deviceKeys,
     accountKeys,
     blobTransport: { start: startHttp, poll: pollHttp, cancel: cancelHttp }

@@ -29,7 +29,6 @@
   ],
   "dependencies": [
     "crypto",
-    "json",
-    "time"
+    "json"
   ]
 }
