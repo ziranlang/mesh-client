@@ -152,6 +152,7 @@ ZxValue zx_mesh_read_device_seed(ZxRuntime *, ZxValue, const ZxValue *, size_t);
 void zx_mesh_register_inbe_sync(ZxRuntime *);
 double zx_mesh_byte_length(ZxValue);
 void zx_mesh_register_authorization(ZxRuntime *);
+ZxValue zx_mesh_start_blob_authorization(ZxRuntime *, ZxValue, ZxValue);
 void zx_mesh_register_client_id(ZxRuntime *);
 void zx_mesh_register_account_request(ZxRuntime *);
 ZxValue zx_mesh_parse_reward_claim(ZxRuntime *, ZxValue);

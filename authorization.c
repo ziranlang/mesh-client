@@ -735,6 +735,26 @@ static int owner_route(ZxValue path) {
          text_is(path, "/api/v1/telegram/account/bind");
 }
 
+static int blob_route(ZxRuntime *r, ZxValue path) {
+  static const char prefix[] = "/api/v1/blobs/";
+  size_t first = sizeof prefix - 1;
+  if (path.type != ZX_STRING || path.heap->length < first + 66) {
+    return 0;
+  }
+  for (size_t i = 0; i < first; i++) {
+    if (path.heap->text[i] != (unsigned char)prefix[i]) {
+      return 0;
+    }
+  }
+  size_t slash = first;
+  while (slash < path.heap->length && path.heap->text[slash] != '/') {
+    slash++;
+  }
+  return slash < path.heap->length &&
+         namespace_valid(slice(r, path.heap, first, slash)) &&
+         lower_hex(slice(r, path.heap, slash + 1, path.heap->length), 64);
+}
+
 static int transaction_valid(ZxRuntime *r, ZxValue tx) {
   return hex64(get(r, tx, "account_id")) && plain_text(get(r, tx, "app_id")) &&
          hex64(get(r, tx, "device_key_id")) && hex64(get(r, tx, "tx_id")) &&
@@ -742,8 +762,9 @@ static int transaction_valid(ZxRuntime *r, ZxValue tx) {
          number(get(r, tx, "expires_at")) > 0;
 }
 
-static ZxValue owner_message(ZxRuntime *r, ZxValue tx, ZxValue path) {
-  if (!owner_route(path) || !transaction_valid(r, tx)) {
+static ZxValue request_message(ZxRuntime *r, ZxValue tx, ZxValue path,
+                               const char *method) {
+  if (!transaction_valid(r, tx)) {
     return zx_void();
   }
   Text out = {0};
@@ -754,7 +775,8 @@ static ZxValue owner_message(ZxRuntime *r, ZxValue tx, ZxValue path) {
     value(r, &out, get(r, tx, before[i]));
     ascii(&out, "\n");
   }
-  ascii(&out, "POST\n");
+  ascii(&out, method);
+  ascii(&out, "\n");
   value(r, &out, path);
   ascii(&out, "\n");
   static const char *const after[] = {"body_sha256_hex", "nonce", "expires_at"};
@@ -765,9 +787,13 @@ static ZxValue owner_message(ZxRuntime *r, ZxValue tx, ZxValue path) {
   return finish(r, &out);
 }
 
-static ZxValue owner_header(ZxRuntime *r, ZxValue tx, ZxValue path, ZxValue account,
-                            ZxValue device) {
-  if (!owner_route(path) || !transaction_valid(r, tx) || !lower_hex(account, 4840) ||
+static ZxValue owner_message(ZxRuntime *r, ZxValue tx, ZxValue path) {
+  return owner_route(path) ? request_message(r, tx, path, "POST") : zx_void();
+}
+
+static ZxValue request_header(ZxRuntime *r, ZxValue tx, ZxValue path,
+                              const char *method, ZxValue account, ZxValue device) {
+  if (!transaction_valid(r, tx) || !lower_hex(account, 4840) ||
       !lower_hex(device, 128)) {
     return zx_void();
   }
@@ -780,7 +806,9 @@ static ZxValue owner_header(ZxRuntime *r, ZxValue tx, ZxValue path, ZxValue acco
   text_field(r, &out, "app_id", get(r, tx, "app_id"));
   ascii(&out, ",");
   text_field(r, &out, "device_key_id", get(r, tx, "device_key_id"));
-  ascii(&out, ",\"method\":\"POST\",");
+  ascii(&out, ",");
+  text_field(r, &out, "method", zx_utf8(r, method));
+  ascii(&out, ",");
   text_field(r, &out, "path", path);
   ascii(&out, ",");
   text_field(r, &out, "body_sha256", get(r, tx, "body_sha256_hex"));
@@ -794,6 +822,12 @@ static ZxValue owner_header(ZxRuntime *r, ZxValue tx, ZxValue path, ZxValue acco
   text_field(r, &out, "device_signature", device);
   ascii(&out, "}");
   return finish(r, &out);
+}
+
+static ZxValue owner_header(ZxRuntime *r, ZxValue tx, ZxValue path, ZxValue account,
+                            ZxValue device) {
+  return owner_route(path) ? request_header(r, tx, path, "POST", account, device)
+                           : zx_void();
 }
 
 static double server_now(ZxRuntime *r, ZxValue session, double now) {
@@ -819,10 +853,10 @@ static ZxValue code_result(ZxRuntime *r, int code) {
   return zx_mesh_object(r, keys, values, 2);
 }
 
-static ZxValue prepare_header(ZxRuntime *r, ZxValue options) {
+static ZxValue prepare_header(ZxRuntime *r, ZxValue options, int blob_read) {
   ZxValue path = get(r, options, "path"), body = get(r, options, "body");
   ZxValue device = get(r, options, "device");
-  if (!owner_route(path) || !length_of(r, body) ||
+  if ((blob_read ? !blob_route(r, path) : !owner_route(path) || !length_of(r, body)) ||
       get(r, options, "sign").type == ZX_VOID ||
       get(r, device, "sign").type == ZX_VOID || !hex64(get(r, device, "keyId"))) {
     return code_result(r, 3);
@@ -857,7 +891,8 @@ static ZxValue prepare_header(ZxRuntime *r, ZxValue options) {
                       zx_utf8(r, hash),
                       zx_number(effective + TRANSACTION_EXPIRY)};
   held[2] = zx_mesh_object(r, keys, values, 7);
-  held[3] = owner_message(r, held[2], path);
+  held[3] = blob_read ? request_message(r, held[2], path, "GET")
+                      : owner_message(r, held[2], path);
   if (held[3].type == ZX_VOID || zx_mesh_byte_length(held[3]) >= OWNER_MESSAGE_MAX) {
     goto done;
   }
@@ -872,7 +907,8 @@ static ZxValue prepare_header(ZxRuntime *r, ZxValue options) {
     goto done;
   }
   ZxValue header =
-      owner_header(r, held[2], get(r, options, "path"), held[0], device_signature);
+      blob_read ? request_header(r, held[2], path, "GET", held[0], device_signature)
+                : owner_header(r, held[2], path, held[0], device_signature);
   if (header.type == ZX_VOID || zx_mesh_byte_length(header) >= OWNER_HEADER_MAX) {
     goto done;
   }
@@ -1096,16 +1132,42 @@ static void send_request(ZxRuntime *r, ZxValue state) {
       state_get(r, state, "random"),      state_get(r, state, "path"),
       state_get(r, state, "body")};
   held = zx_mesh_object(r, keys, values, 9);
-  ZxValue prepared = prepare_header(r, held);
-  r->roots = root.parent;
+  int blob_read = zx_truth(state_get(r, state, "blobRead"));
+  held = prepare_header(r, held, blob_read);
+  ZxValue prepared = held;
   if (!zx_truth(get(r, prepared, "ok"))) {
     fail_code(r, state, (int)get(r, prepared, "code").number);
-    return;
+    goto done;
   }
   ZxValue target = url(r, state, state_get(r, state, "path"));
   if (target.type == ZX_VOID) {
     fail_code(r, state, 1);
-    return;
+    goto done;
+  }
+  if (blob_read) {
+    ZxValue headers = zx_array(r, NULL, 0);
+    ZxValue token = get(r, state_get(r, state, "session"), "token");
+    ZxValue items[] = {
+        header(r, "X-Mesh-User", state_get(r, state, "accountId")),
+        header(r, "X-Mesh-Client", state_get(r, state, "clientId")),
+        header(r, "Authorization", zx_binary(r, 0, zx_utf8(r, "Bearer "), token)),
+        header(r, "Accept", zx_utf8(r, "application/octet-stream")),
+        header(r, "X-Daochi-Tx", get(r, prepared, "header"))};
+    for (size_t i = 0; i < sizeof items / sizeof *items; i++) {
+      zx_method(r, headers, zx_utf8(r, "push"), &items[i], 1);
+    }
+    const char *scope_keys[] = {"origin", "accountId", "appId"};
+    ZxValue scope_values[] = {state_get(r, state, "origin"),
+                              state_get(r, state, "accountId"),
+                              state_get(r, state, "appId")};
+    const char *ready_keys[] = {"state", "scope", "url", "headers"};
+    ZxValue ready_values[] = {zx_utf8(r, "ready"),
+                              zx_mesh_object(r, scope_keys, scope_values, 3), target,
+                              headers};
+    state_set(r, state, "final", zx_mesh_object(r, ready_keys, ready_values, 4));
+    state_set(r, state, "accountSign", zx_void());
+    state_set(r, state, "deviceSign", zx_void());
+    goto done;
   }
   state_set(r, state, "stage", zx_utf8(r, "request"));
   ZxValue extra = header(r, "X-Mesh-Tx", get(r, prepared, "header"));
@@ -1113,6 +1175,8 @@ static void send_request(ZxRuntime *r, ZxValue state) {
        request_value(r, target, bearer_headers(r, state, extra),
                      state_get(r, state, "body"),
                      state_get(r, state, "replyMax").number));
+done:
+  r->roots = root.parent;
 }
 
 static ZxValue pending(ZxRuntime *r, const char *stage) {
@@ -1192,8 +1256,8 @@ static ZxValue cancel_owner(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t
   return final;
 }
 
-static ZxValue start_owner(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
-  (void)self;
+static ZxValue start_owner_mode(ZxRuntime *r, const ZxValue *a, size_t n,
+                                int blob_read) {
   ZxValue options = arg(a, n, 0), transport = arg(a, n, 1);
   ZxValue max_bytes = get(r, options, "maxBytes");
   ZxValue account = get(r, options, "account"), device = get(r, options, "device");
@@ -1210,10 +1274,10 @@ static ZxValue start_owner(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t 
                         "replyMax",    "accountId",       "clientId",
                         "deviceKeyId", "devicePublicKey", "session",
                         "accountSign", "deviceSign",      "stage",
-                        "id",          "transport"};
+                        "id",          "transport",       "blobRead"};
   ZxValue values[] = {zx_mesh_node_origin(r, get(r, options, "origin")),
                       get(r, options, "appId"),
-                      get(r, options, "body"),
+                      blob_read ? zx_utf8(r, "") : get(r, options, "body"),
                       get(r, options, "path"),
                       get(r, options, "random"),
                       get(r, options, "now"),
@@ -1228,7 +1292,8 @@ static ZxValue start_owner(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t 
                       get(r, device, "sign"),
                       zx_utf8(r, "registration"),
                       zx_number(0),
-                      transport};
+                      transport,
+                      zx_boolean(blob_read)};
   ZxValue state = zx_mesh_object(r, keys, values, sizeof values / sizeof *values);
   ZxRoots root = {r->roots, &state, 1};
   r->roots = &root;
@@ -1240,7 +1305,9 @@ static ZxValue start_owner(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t 
     fail_code(r, state, 1);
   } else if (!hex64(state_get(r, state, "accountId"))) {
     fail_code(r, state, 2);
-  } else if (!owner_route(get(r, options, "path")) || !length_of(r, body) ||
+  } else if ((blob_read
+                  ? !blob_route(r, get(r, options, "path"))
+                  : !owner_route(get(r, options, "path")) || !length_of(r, body)) ||
              !plain_text(state_get(r, state, "clientId")) ||
              !plain_text(state_get(r, state, "appId")) ||
              !hex64(state_get(r, state, "deviceKeyId")) ||
@@ -1263,6 +1330,22 @@ static ZxValue start_owner(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t 
   ZxValue functions[] = {zx_native_closure(r, poll_owner, &state, 1),
                          zx_native_closure(r, cancel_owner, &state, 1)};
   return zx_mesh_object(r, methods, functions, 2);
+}
+
+static ZxValue start_owner(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
+  (void)self;
+  return start_owner_mode(r, a, n, 0);
+}
+
+ZxValue zx_mesh_start_blob_authorization(ZxRuntime *r, ZxValue options,
+                                         ZxValue transport) {
+  ZxValue a[] = {options, transport};
+  return start_owner_mode(r, a, 2, 1);
+}
+
+static ZxValue start_blob_read(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
+  (void)self;
+  return zx_mesh_start_blob_authorization(r, arg(a, n, 0), arg(a, n, 1));
 }
 
 static ZxValue native_grant_valid(ZxRuntime *r, ZxValue self, const ZxValue *a,
@@ -1504,7 +1587,7 @@ static ZxValue native_whole_json(ZxRuntime *r, ZxValue self, const ZxValue *a,
 static ZxValue native_prepare_header(ZxRuntime *r, ZxValue self, const ZxValue *a,
                                      size_t n) {
   (void)self;
-  return prepare_header(r, arg(a, n, 0));
+  return prepare_header(r, arg(a, n, 0), 0);
 }
 
 static ZxValue native_prepare_approval(ZxRuntime *r, ZxValue self, const ZxValue *a,
@@ -1536,4 +1619,5 @@ void zx_mesh_register_authorization(ZxRuntime *r) {
   zx_register_native(r, "mesh.prepareOwnerAuthorizationHeader", native_prepare_header);
   zx_register_native(r, "mesh.prepareGrantApproval", native_prepare_approval);
   zx_register_native(r, "mesh.startOwnerAuthorization", start_owner);
+  zx_register_native(r, "mesh.startBlobReadAuthorization", start_blob_read);
 }

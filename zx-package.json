@@ -35,6 +35,10 @@
       "source": "backup-online.ts",
       "kind": "library"
     },
+    "blob": {
+      "source": "blob.ts",
+      "kind": "library"
+    },
     "client-id": {
       "source": "client-id.ts",
       "kind": "library"

@@ -14,6 +14,12 @@ import type { AccountSyncStore } from "./inbe-store";
 import type { SyncPolicy } from "./inbe-wire";
 import { now } from "../time/time";
 import { clientIdentity } from "./client-id";
+import {
+  start as startHttp,
+  poll as pollHttp,
+  cancel as cancelHttp
+} from "../http/text";
+import type { BlobReadAuthorizationOperation } from "./blob";
 
 export type { AccountSyncStore, Exchange, Request, Upload } from "./inbe-store";
 
@@ -29,6 +35,12 @@ export interface AccountSync {
   request: () => void;
   stop: () => void;
   session: () => BoundSession | undefined;
+  // The argument selects the blob storage namespace. Authorization uses this
+  // sync's original inbe app, account, session and held device identity.
+  authorizeBlob: (
+    appId: "entity" | "inbe",
+    address: string
+  ) => BlobReadAuthorizationOperation | undefined;
 }
 
 const start: (
@@ -57,6 +69,7 @@ export function accountSync(
     records,
     now,
     deviceKeys,
-    accountKeys
+    accountKeys,
+    blobTransport: { start: startHttp, poll: pollHttp, cancel: cancelHttp }
   });
 }

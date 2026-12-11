@@ -106,6 +106,12 @@ cursor and encrypted record layout behind the typed `inbe-cursor.ts`,
 `inbe-record.ts` and `inbe-wire.ts`. Each store owns its outbox, staged pages,
 durable commits and collection-specific document rules.
 
+`blob.ts` prepares signed private blob GETs through the same C registration and
+transaction machinery. `AccountSync.authorizeBlob(namespace, address)` reuses
+the active Inbe account and device for Diary's original `entity` and `inbe`
+photos. The caller owns binary HTTP, decoding and account-change guards. See
+[signed blob reads](authorization.md#signed-blob-reads).
+
 `device.c` provisions and validates the original Ed25519 device identity.
 `storage.c` provides the original bearer and registration-hint codecs with
 explicit host provenance and scope checks. See [device and session storage](device-storage.md).

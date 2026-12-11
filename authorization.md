@@ -10,6 +10,30 @@ authorization requests, claim messages, owner transaction messages and the
 signer, device signer, random source and ML-DSA-44 verifier are injected, and
 no server access hides inside a builder.
 
+## Signed blob reads
+
+`startBlobReadAuthorization(options, transport)` in `blob.ts` registers the
+supplied Ed25519 device through the bearer session, then returns the URL and
+headers for one exact `/api/v1/blobs/<namespace>/<64 lowercase hex>` GET.
+It uses the released `mesh-tx-v1` protocol 6 message with method `GET`, the
+empty-body SHA-256, a fresh transaction ID and nonce, and both account ML-DSA-44
+and device signatures. The signed header is `X-Daochi-Tx`; the bearer and
+account/client headers accompany it. Existing owner authorization POST routes
+and their wire bytes retain their separate contract.
+
+The operation performs only device registration. It does not download, retry,
+select an account or decode bytes. Start the returned binary request promptly
+and keep the caller's byte limits and account-change guards. Polling returns
+`pending` during registration, then `ready`, `error` or `cancelled`.
+
+`AccountSync.authorizeBlob(namespace, address)` supplies the active session,
+account signer and held device. It accepts the original Diary storage
+namespaces `entity` and `inbe`; its signing app and returned `scope.appId` are
+both `inbe`. It returns `undefined` until that sync has a current ready session.
+Stopping the sync cancels pending registrations, and polling a stale operation
+returns `cancelled`. The consumer must also cancel its binary request when its
+account changes.
+
 Grants carry the original field names (`account_id`, `grant_id`, `request_id`,
 `app_id`, `client_id`, `node_id`, `audience`, `signing_key`, `encryption_key`,
 `nonce`, `bot_id`, `telegram_id`, `telegram_stars`, `scopes`, `signature`)

@@ -116,6 +116,14 @@ static void cancel(ZxRuntime *r, ZxValue state) {
 
 static void stop(ZxRuntime *r, ZxValue state) {
   cancel(r, state);
+  ZxValue blobs = get(r, state, "blobOperations");
+  for (size_t i = 0; blobs.type == ZX_ARRAY && i < blobs.heap->length; i++) {
+    ZxValue operation = zx_get(r, blobs, zx_number((double)i));
+    if (operation.type != ZX_VOID) {
+      invoke(r, operation, "cancel", NULL, 0);
+      zx_set(r, blobs, zx_number((double)i), zx_void());
+    }
+  }
   set(r, state, "stopped", zx_boolean(1));
   if (defined(r, state, "device")) {
     invoke(r, get(r, state, "device"), "release", NULL, 0);
@@ -454,6 +462,96 @@ static ZxValue active_session(ZxRuntime *r, ZxValue self, const ZxValue *args,
   return get(r, state, "session");
 }
 
+static void forget_blob(ZxRuntime *r, ZxValue state, ZxValue operation) {
+  ZxValue blobs = get(r, state, "blobOperations");
+  for (size_t i = 0; i < blobs.heap->length; i++) {
+    ZxValue item = zx_get(r, blobs, zx_number((double)i));
+    if (item.type == operation.type && item.heap == operation.heap) {
+      zx_set(r, blobs, zx_number((double)i), zx_void());
+      break;
+    }
+  }
+}
+
+static ZxValue poll_blob(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
+  (void)args;
+  (void)n;
+  ZxValue state = self.heap->items[0], operation = self.heap->items[1];
+  if (zx_truth(get(r, state, "stopped")) ||
+      !zx_truth(zx_call(r, get(r, state, "current"), NULL, 0)) ||
+      !session_current(r, state)) {
+    invoke(r, operation, "cancel", NULL, 0);
+    forget_blob(r, state, operation);
+    const char *keys[] = {"state"};
+    ZxValue values[] = {zx_utf8(r, "cancelled")};
+    return zx_mesh_object(r, keys, values, 1);
+  }
+  ZxValue result = invoke(r, operation, "poll", NULL, 0);
+  if (!text_is(get(r, result, "state"), "pending")) {
+    forget_blob(r, state, operation);
+  }
+  return result;
+}
+
+static ZxValue cancel_blob(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
+  (void)args;
+  (void)n;
+  ZxValue operation = self.heap->items[1];
+  ZxValue result = invoke(r, operation, "cancel", NULL, 0);
+  forget_blob(r, self.heap->items[0], operation);
+  return result;
+}
+
+static ZxValue authorize_blob(ZxRuntime *r, ZxValue self, const ZxValue *args,
+                              size_t n) {
+  ZxValue state = self.heap->items[0];
+  ZxValue session = active_session(r, self, NULL, 0);
+  if (session.type == ZX_VOID || !defined(r, state, "device") ||
+      !defined(r, state, "client")) {
+    return zx_void();
+  }
+  ZxValue app = n ? args[0] : zx_void(), address = n > 1 ? args[1] : zx_void();
+  ZxValue held[2] = {zx_utf8(r, ""), zx_void()};
+  ZxRoots root = {r->roots, held, 2};
+  r->roots = &root;
+  if ((text_is(app, "entity") || text_is(app, "inbe")) &&
+      zx_mesh_lower_hex(address, 64)) {
+    held[0] = zx_binary(r, 0, zx_utf8(r, "/api/v1/blobs/"), app);
+    held[0] = zx_binary(r, 0, held[0], zx_utf8(r, "/"));
+    held[0] = zx_binary(r, 0, held[0], address);
+  }
+  const char *account_keys[] = {"accountId", "clientId"};
+  ZxValue account_values[] = {get(r, state, "accountId"), get(r, state, "client")};
+  const char *keys[] = {"origin", "account", "appId",  "session", "device",
+                        "sign",   "now",     "random", "path"};
+  ZxValue values[] = {get(r, state, "origin"),
+                      zx_mesh_object(r, account_keys, account_values, 2),
+                      zx_utf8(r, "inbe"),
+                      session,
+                      get(r, get(r, state, "device"), "device"),
+                      get(r, state, "sign"),
+                      get(r, state, "now"),
+                      zx_native_closure(r, random_pair, NULL, 0),
+                      held[0]};
+  held[0] = zx_mesh_object(r, keys, values, 9);
+  held[1] = zx_mesh_start_blob_authorization(
+      r, held[0], get(r, get(r, state, "deps"), "blobTransport"));
+  ZxValue blobs = get(r, state, "blobOperations");
+  size_t index = 0;
+  while (index < blobs.heap->length &&
+         zx_get(r, blobs, zx_number((double)index)).type != ZX_VOID) {
+    index++;
+  }
+  zx_set(r, blobs, zx_number((double)index), held[1]);
+  ZxValue captured[] = {state, held[1]};
+  const char *methods[] = {"poll", "cancel"};
+  ZxValue functions[] = {zx_native_closure(r, poll_blob, captured, 2),
+                         zx_native_closure(r, cancel_blob, captured, 2)};
+  ZxValue result = zx_mesh_object(r, methods, functions, 2);
+  r->roots = root.parent;
+  return result;
+}
+
 static ZxValue account_sync(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
   (void)self;
   ZxValue args[8];
@@ -487,16 +585,18 @@ static ZxValue account_sync(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t
   ZxValue state = zx_mesh_object(r, names, values, sizeof values / sizeof *values);
   ZxRoots root = {r->roots, &state, 1};
   r->roots = &root;
+  set(r, state, "blobOperations", zx_array(r, NULL, 0));
   set(r, state, "key", encryption_key(r, keys));
   ZxValue signer_args[] = {keys, get(r, deps, "accountKeys")};
   set(r, state, "sign", zx_mesh_account_signer(r, zx_void(), signer_args, 2));
   r->roots = root.parent;
-  const char *methods[] = {"frame", "request", "stop", "session"};
+  const char *methods[] = {"frame", "request", "stop", "session", "authorizeBlob"};
   ZxValue functions[] = {zx_native_closure(r, frame, &state, 1),
                          zx_native_closure(r, request, &state, 1),
                          zx_native_closure(r, stop_sync, &state, 1),
-                         zx_native_closure(r, active_session, &state, 1)};
-  return zx_mesh_object(r, methods, functions, 4);
+                         zx_native_closure(r, active_session, &state, 1),
+                         zx_native_closure(r, authorize_blob, &state, 1)};
+  return zx_mesh_object(r, methods, functions, 5);
 }
 
 void zx_mesh_register_inbe_sync(ZxRuntime *r) {
