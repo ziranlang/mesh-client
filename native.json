@@ -10,6 +10,7 @@
     "backup_wire.c",
     "release.c",
     "envelope.c",
+    "bytes.c",
     "account.c",
     "social.c",
     "sync.c",
@@ -27,7 +28,6 @@
     "account_request.c"
   ],
   "dependencies": [
-    "bytes",
     "crypto",
     "text",
     "json",

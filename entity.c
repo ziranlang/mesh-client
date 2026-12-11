@@ -63,15 +63,6 @@ static ZxValue encode_text(ZxRuntime *r, ZxValue value) {
   return native_call(r, "text.encodeUtf8", &value, 1);
 }
 
-static ZxValue base64(ZxRuntime *r, ZxValue value) {
-  return native_call(r, "bytes.encodeBase64Url", &value, 1);
-}
-
-static ZxValue unbase64(ZxRuntime *r, ZxValue value, double maximum) {
-  ZxValue args[] = {value, zx_number(maximum)};
-  return native_call(r, "bytes.decodeBase64Url", args, 2);
-}
-
 static ZxValue hmac(ZxRuntime *r, ZxValue key, ZxValue text) {
   ZxValue args[] = {key, encode_text(r, text)};
   return native_call(r, "crypto.hmacSha256", args, 2);
@@ -126,8 +117,7 @@ static ZxValue crypt_chunk(ZxRuntime *r, const ZxValue *a, int opening) {
   }
   if (!opening && valid_index(a[3]) && a[3].number == 0 && length < CHUNK_LIMIT) {
     ZxValue digest = native_call(r, "crypto.digestSha256", a + 4, 1);
-    if (digest.type == ZX_VOID ||
-        !same_text(native_call(r, "bytes.encodeHex", &digest, 1), a[2])) {
+    if (digest.type == ZX_VOID || !same_text(zx_mesh_encode_hex(r, digest), a[2])) {
       return zx_void();
     }
   }
@@ -185,7 +175,7 @@ static ZxValue seal_entity_record(ZxRuntime *r, const ZxValue *a) {
   if (envelope.type == ZX_VOID) {
     return envelope;
   }
-  ZxValue encoded = base64(r, encode_text(r, envelope));
+  ZxValue encoded = zx_mesh_encode_base64url(r, encode_text(r, envelope));
   return string_size(encoded) <= RECORD_TEXT_LIMIT ? encoded : zx_void();
 }
 
@@ -248,8 +238,8 @@ static ZxValue open_entity_record(ZxRuntime *r, const ZxValue *a) {
   if (aad.type == ZX_VOID || iv.type == ZX_VOID || body.type == ZX_VOID) {
     return zx_void();
   }
-  ZxValue nonce = unbase64(r, iv, RECORD_NONCE),
-          sealed = unbase64(r, body, maximum + TAG_SIZE);
+  ZxValue nonce = zx_mesh_decode_base64url(r, iv, RECORD_NONCE),
+          sealed = zx_mesh_decode_base64url(r, body, maximum + TAG_SIZE);
   if (array_size(nonce) != RECORD_NONCE || array_size(sealed) <= TAG_SIZE) {
     return zx_void();
   }
@@ -283,10 +273,11 @@ BINDING(chunk_open, 5, crypt_chunk(r, a, 1))
 BINDING(record_collection, 1,
         valid_kind(a[0]) ? kind_label(r, entity_collection, a[0], -1) : zx_void())
 BINDING(record_nonce_text, 1,
-        array_size(a[0]) == RECORD_NONCE ? base64(r, a[0]) : zx_void())
+        array_size(a[0]) == RECORD_NONCE ? zx_mesh_encode_base64url(r, a[0])
+                                         : zx_void())
 BINDING(record_envelope, 1,
         string_size(a[0]) && string_size(a[0]) <= RECORD_TEXT_LIMIT
-            ? unbase64(r, a[0], RECORD_TEXT_LIMIT * 3 / 4)
+            ? zx_mesh_decode_base64url(r, a[0], RECORD_TEXT_LIMIT * 3 / 4)
             : zx_void())
 BINDING(record_seal, 4, seal_entity_record(r, a))
 BINDING(record_open, 4, open_entity_record(r, a))

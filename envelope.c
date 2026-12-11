@@ -43,10 +43,6 @@ static void clear_keys(ZxRuntime *r, ZxValue keys) {
   zx_set(r, keys, zx_utf8(r, "secret_key"), zx_array(r, NULL, 0));
 }
 
-static ZxValue encode_hex(ZxRuntime *r, ZxValue bytes) {
-  return zx_call(r, zx_native(r, zx_utf8(r, "bytes.encodeHex")), &bytes, 1);
-}
-
 static ZxValue create_encryption_keys(ZxRuntime *r, ZxValue self, const ZxValue *a,
                                       size_t n) {
   (void)self;
@@ -70,7 +66,7 @@ static ZxValue create_encryption_keys(ZxRuntime *r, ZxValue self, const ZxValue 
 static ZxValue encryption_public_hex(ZxRuntime *r, ZxValue self, const ZxValue *a,
                                      size_t n) {
   (void)self;
-  return n ? encode_hex(r, zx_mesh_field(r, a[0], "public_key")) : zx_void();
+  return n ? zx_mesh_encode_hex(r, zx_mesh_field(r, a[0], "public_key")) : zx_void();
 }
 
 static ZxValue clear_encryption_keys(ZxRuntime *r, ZxValue self, const ZxValue *a,
@@ -224,8 +220,8 @@ static ZxValue seal_collection_key(ZxRuntime *r, ZxValue self, const ZxValue *a,
     ZxValue fields[] = {zx_number(1), zx_void(), zx_void(), zx_void()};
     ZxRoots field_root = {r->roots, fields, 4};
     r->roots = &field_root;
-    fields[1] = encode_hex(r, zx_mesh_field(r, encapsulated, "ciphertext"));
-    fields[2] = encode_hex(r, nonce_array);
+    fields[1] = zx_mesh_encode_hex(r, zx_mesh_field(r, encapsulated, "ciphertext"));
+    fields[2] = zx_mesh_encode_hex(r, nonce_array);
     fields[3] = zx_utf8_bytes(r, sealed_hex, sizeof sealed_hex);
     result = zx_json_stringify(r, zx_mesh_object(r, names, fields, 4));
     r->roots = field_root.parent;

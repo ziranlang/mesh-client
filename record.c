@@ -103,15 +103,6 @@ static ZxValue call(ZxRuntime *r, const char *name, const ZxValue *args, size_t 
   return zx_call(r, zx_native(r, zx_utf8(r, name)), args, n);
 }
 
-static ZxValue encode(ZxRuntime *r, ZxValue bytes) {
-  return call(r, "bytes.encodeBase64Url", &bytes, 1);
-}
-
-static ZxValue decode(ZxRuntime *r, ZxValue text, double maximum) {
-  ZxValue args[] = {text, zx_number(maximum)};
-  return call(r, "bytes.decodeBase64Url", args, 2);
-}
-
 static ZxValue encode_aad_v1(ZxRuntime *r, ZxValue value) {
   ZxValue text = zx_json_stringify(r, value);
   return call(r, "text.encodeUtf8", &text, 1);
@@ -152,9 +143,9 @@ ZxValue zx_mesh_seal_record_v1(ZxRuntime *r, ZxValue metadata, ZxValue key,
   const char *keys[] = {"aad", "alg", "ciphertext", "key_id", "nonce", "profile"};
   ZxValue values[] = {aad,
                       zx_utf8(r, record_algorithm),
-                      encode(r, sealed),
+                      zx_mesh_encode_base64url(r, sealed),
                       header.key,
-                      encode(r, nonce),
+                      zx_mesh_encode_base64url(r, nonce),
                       zx_utf8(r, record_profile)};
   return zx_json_stringify(r, zx_mesh_object(r, keys, values, 6));
 }
@@ -215,8 +206,9 @@ static ZxValue open_v1(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n
       fields[4].type != ZX_STRING || fields[2].type != ZX_STRING) {
     return zx_void();
   }
-  ZxValue nonce = decode(r, fields[4], RECORD_NONCE_BYTES);
-  ZxValue sealed = decode(r, fields[2], RECORD_PLAIN_MAX + RECORD_TAG_BYTES);
+  ZxValue nonce = zx_mesh_decode_base64url(r, fields[4], RECORD_NONCE_BYTES);
+  ZxValue sealed =
+      zx_mesh_decode_base64url(r, fields[2], RECORD_PLAIN_MAX + RECORD_TAG_BYTES);
   return opened(r, header, args[1], nonce, sealed, encode_aad_v1(r, aad));
 }
 
@@ -259,7 +251,7 @@ static ZxValue seal_v2(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n
   }
   memcpy(wire.heap->items + at, sealed.heap->items,
          sealed.heap->length * sizeof(ZxValue));
-  return encode(r, wire);
+  return zx_mesh_encode_base64url(r, wire);
 }
 
 static ZxValue read_label(ZxRuntime *r, const ZxHeap *wire, size_t *at,
@@ -287,7 +279,7 @@ static ZxValue open_v2(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n
       floor(maximum) != maximum) {
     return zx_void();
   }
-  ZxValue raw = decode(r, args[2], maximum + RECORD_V2_OVERHEAD_MAX);
+  ZxValue raw = zx_mesh_decode_base64url(r, args[2], maximum + RECORD_V2_OVERHEAD_MAX);
   if (raw.type != ZX_ARRAY || raw.heap->length < 48) {
     return zx_void();
   }

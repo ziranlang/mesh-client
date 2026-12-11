@@ -2,7 +2,7 @@
 #define ZIRAN_MESH_WIRE_H
 
 #include "zx/runtime.h"
-#include "ziran_bytes.h"
+#include "../bytes/ziran_bytes.h"
 #include "ziran_json.h"
 #include <math.h>
 #include <string.h>
@@ -105,6 +105,9 @@ static inline ZxValue zx_mesh_empty_session(ZxRuntime *r) {
   return zx_mesh_object(r, keys, values, 9);
 }
 
+ZxValue zx_mesh_encode_hex(ZxRuntime *, ZxValue);
+ZxValue zx_mesh_encode_base64url(ZxRuntime *, ZxValue);
+ZxValue zx_mesh_decode_base64url(ZxRuntime *, ZxValue, double maximum);
 ZxValue zx_mesh_node_origin(ZxRuntime *, ZxValue);
 int zx_mesh_usable_document(ZxRuntime *, ZxValue);
 ZxValue zx_mesh_read_recovery(ZxRuntime *, ZxValue, ZxValue);
