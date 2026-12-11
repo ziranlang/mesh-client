@@ -1,6 +1,8 @@
 #include "wire.h"
 #include "zx/heap.h"
 
+#include <stdlib.h>
+
 ZxValue zx_mesh_encode_hex(ZxRuntime *r, ZxValue bytes) {
   if (bytes.type != ZX_ARRAY) {
     zx_error("bytes.encodeHex requires an array");
@@ -75,4 +77,18 @@ ZxValue zx_mesh_decode_base64url(ZxRuntime *r, ZxValue text, double maximum) {
     }
   }
   return accumulator ? zx_void() : bytes;
+}
+
+ZxValue zx_mesh_encode_utf8(ZxRuntime *r, ZxValue text) {
+  if (text.type != ZX_STRING) {
+    zx_error("text.encodeUtf8 requires a string");
+  }
+  size_t length;
+  char *data = zx_to_utf8_bytes(r, text, &length);
+  ZxValue bytes = zx_heap_value(r, ZX_ARRAY, length);
+  for (size_t i = 0; i < length; i++) {
+    bytes.heap->items[i] = zx_number((unsigned char)data[i]);
+  }
+  free(data);
+  return bytes;
 }

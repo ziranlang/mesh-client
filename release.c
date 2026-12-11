@@ -1,7 +1,7 @@
 #include "wire.h"
 #include "ziran_crypto.h"
 #include "ziran_json.h"
-#include "ziran_text.h"
+#include "../text/ziran_text.h"
 #include "zx/heap.h"
 
 #include <stdio.h>

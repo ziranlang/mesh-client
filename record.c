@@ -105,7 +105,7 @@ static ZxValue call(ZxRuntime *r, const char *name, const ZxValue *args, size_t 
 
 static ZxValue encode_aad_v1(ZxRuntime *r, ZxValue value) {
   ZxValue text = zx_json_stringify(r, value);
-  return call(r, "text.encodeUtf8", &text, 1);
+  return zx_mesh_encode_utf8(r, text);
 }
 
 static ZxValue seal(ZxRuntime *r, ZxValue key, ZxValue nonce, ZxValue plaintext,

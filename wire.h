@@ -105,6 +105,7 @@ static inline ZxValue zx_mesh_empty_session(ZxRuntime *r) {
   return zx_mesh_object(r, keys, values, 9);
 }
 
+ZxValue zx_mesh_encode_utf8(ZxRuntime *, ZxValue);
 ZxValue zx_mesh_encode_hex(ZxRuntime *, ZxValue);
 ZxValue zx_mesh_encode_base64url(ZxRuntime *, ZxValue);
 ZxValue zx_mesh_decode_base64url(ZxRuntime *, ZxValue, double maximum);

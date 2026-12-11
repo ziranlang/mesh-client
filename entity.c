@@ -59,12 +59,8 @@ static ZxValue native_call(ZxRuntime *r, const char *name, const ZxValue *args,
   return zx_call(r, zx_native(r, zx_utf8(r, name)), args, n);
 }
 
-static ZxValue encode_text(ZxRuntime *r, ZxValue value) {
-  return native_call(r, "text.encodeUtf8", &value, 1);
-}
-
 static ZxValue hmac(ZxRuntime *r, ZxValue key, ZxValue text) {
-  ZxValue args[] = {key, encode_text(r, text)};
+  ZxValue args[] = {key, zx_mesh_encode_utf8(r, text)};
   return native_call(r, "crypto.hmacSha256", args, 2);
 }
 
@@ -130,7 +126,8 @@ static ZxValue crypt_chunk(ZxRuntime *r, const ZxValue *a, int opening) {
     zero[i] = zx_number(0);
   }
   ZxValue aad = kind_label(r, "daochi-entity-v1/blob/", a[1], (int)a[3].number);
-  ZxValue args[] = {key, zx_array(r, zero, CHUNK_NONCE), a[4], encode_text(r, aad)};
+  ZxValue args[] = {key, zx_array(r, zero, CHUNK_NONCE), a[4],
+                    zx_mesh_encode_utf8(r, aad)};
   return native_call(r, opening ? "crypto.openChacha20" : "crypto.sealChacha20", args,
                      4);
 }
@@ -175,7 +172,7 @@ static ZxValue seal_entity_record(ZxRuntime *r, const ZxValue *a) {
   if (envelope.type == ZX_VOID) {
     return envelope;
   }
-  ZxValue encoded = zx_mesh_encode_base64url(r, encode_text(r, envelope));
+  ZxValue encoded = zx_mesh_encode_base64url(r, zx_mesh_encode_utf8(r, envelope));
   return string_size(encoded) <= RECORD_TEXT_LIMIT ? encoded : zx_void();
 }
 
@@ -247,7 +244,7 @@ static ZxValue open_entity_record(ZxRuntime *r, const ZxValue *a) {
   if (key.type == ZX_VOID) {
     return key;
   }
-  ZxValue args[] = {key, nonce, sealed, encode_text(r, aad)};
+  ZxValue args[] = {key, nonce, sealed, zx_mesh_encode_utf8(r, aad)};
   ZxValue plaintext = native_call(r, "crypto.openXchacha20", args, 4);
   if (plaintext.type == ZX_VOID) {
     return plaintext;
