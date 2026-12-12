@@ -1,26 +1,27 @@
 # Mesh device identity and persistence
 
-`device.c` implements the device identity and `device.ts` provides the typed
-bindings. It takes an injected Ed25519 provider with `generate`, `publicKey`
-and `sign`. The application can pass those functions from
-`../ed25519/keys.ts`. `createDevice` and the readers return a `DeviceIdentity`
-whose `device` can be passed directly to the record operation. The device ID is
-the lowercase SHA-256 of the raw 32-byte public key.
+`createDevice` generates an independent ML-DSA-44 key pair using `generate`,
+`publicKey` and `sign` from `../mldsa44/keys.ts`. The device ID is the lowercase
+SHA-256 digest of the 1,312-byte public key. Never reuse the account private key
+as an installation key.
 
-Entity and Habits share the installation's `device.key`, which holds exactly
-64 hex characters for the seed, without a line ending. Pass its text to
-`readDeviceSeed`. Call `createDevice` explicitly when provisioning an
-installation, then persist `identity.exportSeed()` before using the new key.
-For Breeze's settings, use `readDeviceSettings` and `writeDeviceSettings`.
-They use `sync_device_private_key` for the 64-byte `seed || public key` hex and
-`sync_device_public_key` and `sync_device_key_id` for the other two fields.
-The reader checks the embedded and separate public keys and the ID against the
-derived key before returning a signer. A failed read returns an error.
+Entity and Habits share `device.mldsa44.key`. Store the 5,120 hex characters
+from `identity.exportPrivateKey()` without a line ending. Use a conditional
+write when the file is missing. Load it with `readDevicePrivateKey` and stop
+on a malformed file. Breeze's `writeDeviceSettings` and `readDeviceSettings`
+use the `sync_device_mldsa44_private_key`, `sync_device_mldsa44_public_key`
+and `sync_device_mldsa44_key_id` fields. The reader checks the public key and
+ID against the derived values before returning a signer.
+
+Older Inbe and Breeze installs keep `device.key` and their original settings.
+The server accepts their Ed25519 device proofs through December 12, 2027 UTC.
+Current clients register the new key separately and never retry a failed
+operation with the older key. The account and collection keys do not change.
 
 Call `identity.release()` after the last signing operation, including when a
-session is abandoned. It drops the internal seed reference and disables seed
+session is abandoned. It drops the internal private key reference and disables
 export and signing, including through a previously captured `device.sign`.
-The application controls copies of any exported seed or settings text.
+The application controls copies of exported keys and settings.
 
 `storage.c` implements the session and registration codecs, and `storage.ts`
 provides the typed bindings. They use the original Breeze bearer settings, `sync_auth_token`,

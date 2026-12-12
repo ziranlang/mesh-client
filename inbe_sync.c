@@ -161,10 +161,10 @@ static ZxValue device_identity(ZxRuntime *r, ZxValue state) {
     if (zx_truth(invoke(r, held[0], "done", NULL, 0)) ||
         zx_truth(invoke(r, held[0], "conflict", NULL, 0))) {
       set(r, state, "identityWrite", zx_void());
-      held[1] = read_document(r, state, "device.key");
+      held[1] = read_document(r, state, "device.mldsa44.key");
       if (zx_truth(get(r, held[1], "ok")) && !zx_truth(get(r, held[1], "missing"))) {
         ZxValue args[] = {get(r, held[1], "text"), device_keys(r, state)};
-        held[2] = zx_mesh_read_device_seed(r, zx_void(), args, 2);
+        held[2] = zx_mesh_read_device_key(r, zx_void(), args, 2);
         if (zx_truth(get(r, held[2], "ok"))) {
           result = get(r, held[2], "identity");
         }
@@ -174,7 +174,7 @@ static ZxValue device_identity(ZxRuntime *r, ZxValue state) {
     }
     goto done;
   }
-  held[1] = read_document(r, state, "device.key");
+  held[1] = read_document(r, state, "device.mldsa44.key");
   if (!zx_truth(get(r, held[1], "ok"))) {
     goto done;
   }
@@ -184,7 +184,7 @@ static ZxValue device_identity(ZxRuntime *r, ZxValue state) {
     held[2] = zx_mesh_create_device(r, zx_void(), &provider, 1);
   } else {
     ZxValue args[] = {get(r, held[1], "text"), device_keys(r, state)};
-    held[2] = zx_mesh_read_device_seed(r, zx_void(), args, 2);
+    held[2] = zx_mesh_read_device_key(r, zx_void(), args, 2);
   }
   if (!zx_truth(get(r, held[2], "ok"))) {
     goto done;
@@ -194,14 +194,14 @@ static ZxValue device_identity(ZxRuntime *r, ZxValue state) {
     result = held[2];
     goto done;
   }
-  ZxValue seed = invoke(r, held[2], "exportSeed", NULL, 0);
-  if (seed.type == ZX_VOID) {
+  ZxValue private_key = invoke(r, held[2], "exportPrivateKey", NULL, 0);
+  if (private_key.type == ZX_VOID) {
     invoke(r, held[2], "release", NULL, 0);
     goto done;
   }
   const char *condition_keys[] = {"missing"};
   ZxValue condition_values[] = {zx_boolean(1)};
-  ZxValue args[] = {zx_utf8(r, "device.key"), seed,
+  ZxValue args[] = {zx_utf8(r, "device.mldsa44.key"), private_key,
                     zx_mesh_object(r, condition_keys, condition_values, 1)};
   held[0] = invoke(r, get(r, state, "storage"), "writeIf", args, 3);
   if (held[0].type == ZX_VOID) {

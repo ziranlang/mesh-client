@@ -2,9 +2,13 @@
 #include "ziran_crypto.h"
 #include <stdlib.h>
 
-enum { HASH_HEX_SIZE = 64, PUBLIC_KEY_SIZE = 1312, PRIVATE_KEY_SIZE = 2560 };
+enum {
+  HASH_HEX_SIZE = 64,
+  PUBLIC_KEY_SIZE = MESH_MLDSA_PUBLIC_HEX / 2,
+  PRIVATE_KEY_SIZE = MESH_MLDSA_PRIVATE_HEX / 2
+};
 
-static ZxValue account_id(ZxRuntime *r, ZxValue public_key) {
+ZxValue zx_mesh_key_id(ZxRuntime *r, ZxValue public_key) {
   if (public_key.type != ZX_STRING || public_key.heap->length != 2 * PUBLIC_KEY_SIZE) {
     return zx_void();
   }
@@ -36,7 +40,7 @@ static int same_hex(ZxValue a, ZxValue b) {
   return 1;
 }
 
-static ZxValue lowercase(ZxRuntime *r, ZxValue text) {
+ZxValue zx_mesh_lowercase_key(ZxRuntime *r, ZxValue text) {
   if (text.type != ZX_STRING) {
     return zx_utf8(r, "");
   }
@@ -86,7 +90,7 @@ static ZxValue validate(ZxRuntime *r, ZxValue keys, ZxValue provider) {
       !zx_mesh_hex(private_key, PRIVATE_KEY_SIZE * 2)) {
     return zx_mesh_error(r, "key");
   }
-  ZxValue id = account_id(r, public_key);
+  ZxValue id = zx_mesh_key_id(r, public_key);
   if (!same_hex(id, original_id)) {
     return zx_mesh_error(r, "key");
   }
@@ -104,7 +108,7 @@ static ZxValue validate(ZxRuntime *r, ZxValue keys, ZxValue provider) {
   }
   ZxValue text = zx_binary(r, 0, zx_utf8(r, "account-key-v1\n"), id);
   text = zx_binary(r, 0, text, zx_utf8(r, "\n"));
-  text = zx_binary(r, 0, text, lowercase(r, public_key));
+  text = zx_binary(r, 0, text, zx_mesh_lowercase_key(r, public_key));
   kept[3] = zx_binary(r, 0, text, zx_utf8(r, "\n"));
   ZxValue sign_args[] = {zx_mesh_field(r, keys, "privateKey"), kept[3]};
   result = call(r, provider, "sign", sign_args, 2);
@@ -119,8 +123,8 @@ static ZxValue validate(ZxRuntime *r, ZxValue keys, ZxValue provider) {
   }
   if (zx_truth(zx_mesh_field(r, result, "valid"))) {
     ZxValue normalized =
-        key_object(r, id, lowercase(r, zx_mesh_field(r, keys, "publicKey")),
-                   lowercase(r, zx_mesh_field(r, keys, "privateKey")));
+        key_object(r, id, zx_mesh_lowercase_key(r, zx_mesh_field(r, keys, "publicKey")),
+                   zx_mesh_lowercase_key(r, zx_mesh_field(r, keys, "privateKey")));
     result = zx_mesh_result(r, 1, "keys", normalized);
   } else {
     result = zx_mesh_error(r, "key");
@@ -132,7 +136,7 @@ out:
 
 static ZxValue public_id(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
   (void)self;
-  return n ? account_id(r, args[0]) : zx_void();
+  return n ? zx_mesh_key_id(r, args[0]) : zx_void();
 }
 
 static ZxValue check_keys(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
@@ -151,7 +155,7 @@ static ZxValue create_keys(ZxRuntime *r, ZxValue self, const ZxValue *args, size
   }
   ZxValue keys = zx_mesh_field(r, result, "keys");
   ZxValue pub = zx_mesh_field(r, keys, "publicKey");
-  ZxValue id = account_id(r, pub);
+  ZxValue id = zx_mesh_key_id(r, pub);
   if (id.type == ZX_VOID) {
     return zx_mesh_error(r, "key");
   }
@@ -206,7 +210,7 @@ ZxValue zx_mesh_read_keys(ZxRuntime *r, ZxValue input, ZxValue provider) {
 ZxValue zx_mesh_write_keys(ZxRuntime *r, ZxValue keys) {
   ZxValue public_key = zx_mesh_field(r, keys, "publicKey");
   ZxValue private_key = zx_mesh_field(r, keys, "privateKey");
-  ZxValue id = account_id(r, public_key);
+  ZxValue id = zx_mesh_key_id(r, public_key);
   if (!same_hex(id, zx_mesh_field(r, keys, "accountId")) ||
       !zx_mesh_hex(private_key, PRIVATE_KEY_SIZE * 2)) {
     return zx_void();

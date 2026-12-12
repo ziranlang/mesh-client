@@ -93,7 +93,7 @@ KDF and random source. `backup-online.ts` uses the same C codec and state
 machines through a supplied account transport.
 
 `records.ts` implements signed device registration and bearer record transactions
-with injected transport, ML-DSA-44 account signing and Ed25519 device signing.
+with injected transport, separate ML-DSA-44 account and device signatures.
 `records-http.ts` binds the HTTP provider. See [record requests](records.md)
 for wire limits, registration hints, cancellation and explicit recovery steps.
 
@@ -111,7 +111,7 @@ the active Inbe account and device for Diary's original `entity` and `inbe`
 photos. The caller owns binary HTTP, decoding and account-change guards. See
 [signed blob reads](authorization.md#signed-blob-reads).
 
-`device.c` provisions and validates the original Ed25519 device identity.
+`device.c` provisions and validates the ML-DSA-44 device identity.
 `storage.c` provides the original bearer and registration-hint codecs with
 explicit host provenance and scope checks. See [device and session storage](device-storage.md).
 

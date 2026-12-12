@@ -3,11 +3,8 @@
 #include "zx/json.h"
 
 enum {
-  REGISTRATION_MESSAGE_MAX = 1024,
-  REGISTRATION_BODY_MAX = 6144,
   TRANSACTION_MESSAGE_MAX = 4096,
   TRANSACTION_HEADER_MAX = 8192,
-  REGISTRATION_REPLY_MAX = 2047,
   SYNC_REPLY_MAX = 5242880,
   URL_MAX = 2047,
   REQUEST_TIMEOUT = 30000,
@@ -181,6 +178,9 @@ static void send(ZxRuntime *r, ZxValue state, const char *stage, const char *pat
 static ZxValue transcript(ZxRuntime *r, const char *prefix, const ZxValue *lines,
                           size_t count, size_t limit) {
   char text[TRANSACTION_MESSAGE_MAX];
+  if (limit > sizeof text) {
+    return zx_void();
+  }
   size_t used = strlen(prefix);
   memcpy(text, prefix, used);
   for (size_t i = 0; i < count; i++) {
@@ -234,7 +234,7 @@ static void send_registration(ZxRuntime *r, ZxValue state) {
           public_key = field(r, state, "devicePublic");
   ZxValue lines[] = {account, app, device, client, public_key, iv, zx_text(r, expires)};
   ZxValue message = transcript(r, "mesh-device-registration-v1\n", lines, 7,
-                               REGISTRATION_MESSAGE_MAX);
+                               MESH_REGISTRATION_MESSAGE_MAX);
   if (message.type == ZX_VOID) {
     fail_code(r, state, 3);
     return;
@@ -251,12 +251,12 @@ static void send_registration(ZxRuntime *r, ZxValue state) {
                         "nonce",  "expires_at",    "signature"};
   ZxValue values[] = {app, device, client, public_key, iv, expires, signed_message};
   ZxValue body = signed_json(r, keys, values, 7, 5);
-  if (!zx_mesh_utf8_under(r, body, REGISTRATION_BODY_MAX)) {
+  if (!zx_mesh_utf8_under(r, body, MESH_REGISTRATION_BODY_MAX)) {
     fail_code(r, state, 3);
     return;
   }
   send(r, state, "registration", registration_path, body, zx_void(),
-       zx_number(REGISTRATION_REPLY_MAX));
+       zx_number(MESH_REGISTRATION_REPLY_MAX));
 }
 
 static void send_sync(ZxRuntime *r, ZxValue state) {
@@ -299,10 +299,10 @@ static void send_sync(ZxRuntime *r, ZxValue state) {
   }
   ZxValue signed_message = held[4] =
       signature(r, field(r, state, "sign"), message, 4840);
-  ZxValue signed_device =
-      signed_message.type == ZX_VOID
-          ? zx_void()
-          : signature(r, field(r, state, "signDevice"), message, 128);
+  ZxValue signed_device = signed_message.type == ZX_VOID
+                              ? zx_void()
+                              : signature(r, field(r, state, "signDevice"), message,
+                                          MESH_MLDSA_SIGNATURE_HEX);
   if (signed_device.type == ZX_VOID) {
     fail_code(r, state, 5);
     goto done;
@@ -331,8 +331,8 @@ static void send_sync(ZxRuntime *r, ZxValue state) {
                       iv,
                       expires,
                       zx_utf8(r, "mesh-tx-v1"),
-                      signed_message,
-                      signed_device};
+                      zx_mesh_signature_field(r, signed_message),
+                      zx_mesh_signature_field(r, signed_device)};
   ZxValue header = signed_json(r, keys, values, 13, 9);
   if (!zx_mesh_utf8_under(r, header, TRANSACTION_HEADER_MAX)) {
     fail_code(r, state, 3);
@@ -514,8 +514,9 @@ static ZxValue start_records(ZxRuntime *r, ZxValue self, const ZxValue *args,
   } else if (!zx_mesh_hex(account, 64)) {
     fail_code(r, state, 2);
   } else if (!plain(client) || !plain(app) || !zx_mesh_hex(key, 64) ||
-             !zx_mesh_hex(public_key, 64) || body.type != ZX_STRING ||
-             !body.heap->length || !integer_between(budget, 1, SYNC_REPLY_MAX)) {
+             !zx_mesh_hex(public_key, MESH_MLDSA_PUBLIC_HEX) ||
+             body.type != ZX_STRING || !body.heap->length ||
+             !integer_between(budget, 1, SYNC_REPLY_MAX)) {
     fail_code(r, state, 3);
   } else if (!scope_matches(r, args[2], origin, account, client)) {
     fail_code(r, state, 2);

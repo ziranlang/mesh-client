@@ -7,7 +7,7 @@ static const double maximum_seconds = 9007199254740991.0;
 
 enum {
   REGISTRATION_WINDOW = 3600,
-  REGISTRATION_TEXT_LIMIT = 6 * (511 + 64 + 64 + 128 + 64 + 64) + 256
+  REGISTRATION_TEXT_LIMIT = 6 * (511 + 64 + 64 + 128 + 64 + MESH_MLDSA_PUBLIC_HEX) + 256
 };
 
 static ZxValue member(ZxRuntime *r, ZxValue object, const char *name) {
@@ -144,7 +144,8 @@ static int registration_current(ZxRuntime *r, ZxValue hint, ZxValue scope,
     return 0;
   }
   ZxValue public_key = member(r, device, "publicKey");
-  if (!hex(public_key, 64) || !same(r, member(r, hint, "publicKey"), public_key)) {
+  if (!hex(public_key, MESH_MLDSA_PUBLIC_HEX) ||
+      !same(r, member(r, hint, "publicKey"), public_key)) {
     return 0;
   }
   if (now.type != ZX_NUMBER) {

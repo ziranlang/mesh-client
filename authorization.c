@@ -17,9 +17,6 @@ enum {
   SERVER_CLOCK_WINDOW = 86400,
   OWNER_MESSAGE_MAX = 2048,
   OWNER_HEADER_MAX = 8192,
-  REGISTRATION_MESSAGE_MAX = 1024,
-  REGISTRATION_BODY_MAX = 6144,
-  REGISTRATION_REPLY_MAX = 2047,
   REQUEST_TIMEOUT = 30000,
   OWNER_REPLY_MAX = 5242880,
   URL_MAX = 2047
@@ -386,7 +383,7 @@ static int grant_valid(ZxRuntime *r, ZxValue grant, ZxValue at) {
       !lower_hex(get(r, grant, "client_id"), 64) ||
       !lower_hex(get(r, grant, "node_id"), 64) ||
       !line_text(get(r, grant, "audience"), AUDIENCE_LIMIT) ||
-      !lower_hex(get(r, grant, "signing_key"), 64) ||
+      !lower_hex(get(r, grant, "signing_key"), MESH_MLDSA_PUBLIC_HEX) ||
       !lower_hex(get(r, grant, "encryption_key"), 2368) ||
       !lower_hex(get(r, grant, "nonce"), 32)) {
     return 0;
@@ -541,7 +538,8 @@ static ZxValue read_grant(ZxRuntime *r, ZxValue json, ZxValue at) {
     return zx_void();
   }
   ZxValue version = member_integer(fields[0]);
-  static const double limits[] = {0, 64, 32, 32, 64, 64, 64, AUDIENCE_LIMIT, 64, 2368};
+  static const double limits[] = {
+      0, 64, 32, 32, 64, 64, 64, AUDIENCE_LIMIT, MESH_MLDSA_PUBLIC_HEX, 2368};
   ZxValue strings[10];
   for (size_t i = 1; i < 10; i++) {
     strings[i] = member_string(r, fields[i], limits[i]);
@@ -664,8 +662,9 @@ static ZxValue read_owner_rendezvous(ZxRuntime *r, ZxValue json) {
   if (!whole_json(json) || !object_fields(r, json, 0, names, 15, fields)) {
     return zx_void();
   }
-  static const double limits[] = {32, 32, 64,   64, 64, AUDIENCE_LIMIT, -1, -1, -1,
-                                  64, 64, 2368, 32, 16};
+  static const double limits[] = {
+      32,   32, 64, 64, 64, AUDIENCE_LIMIT, -1, -1, -1, 64, MESH_MLDSA_PUBLIC_HEX,
+      2368, 32, 16};
   ZxValue values[15];
   for (size_t i = 0; i < 14; i++) {
     values[i] = limits[i] < 0 ? member_integer(fields[i])
@@ -794,7 +793,7 @@ static ZxValue owner_message(ZxRuntime *r, ZxValue tx, ZxValue path) {
 static ZxValue request_header(ZxRuntime *r, ZxValue tx, ZxValue path,
                               const char *method, ZxValue account, ZxValue device) {
   if (!transaction_valid(r, tx) || !lower_hex(account, 4840) ||
-      !lower_hex(device, 128)) {
+      !lower_hex(device, MESH_MLDSA_SIGNATURE_HEX)) {
     return zx_void();
   }
   Text out = {0};
@@ -817,9 +816,9 @@ static ZxValue request_header(ZxRuntime *r, ZxValue tx, ZxValue path,
   ascii(&out, ",");
   number_field(r, &out, "expires_at", get(r, tx, "expires_at"));
   ascii(&out, ",\"signature_context\":\"mesh-tx-v1\",");
-  text_field(r, &out, "signature", account);
+  text_field(r, &out, "signature", zx_mesh_signature_field(r, account));
   ascii(&out, ",");
-  text_field(r, &out, "device_signature", device);
+  text_field(r, &out, "device_signature", zx_mesh_signature_field(r, device));
   ascii(&out, "}");
   return finish(r, &out);
 }
@@ -903,7 +902,7 @@ static ZxValue prepare_header(ZxRuntime *r, ZxValue options, int blob_read) {
   held[0] = account;
   ZxValue signer = get(r, get(r, options, "device"), "sign");
   ZxValue device_signature = zx_call(r, signer, &held[3], 1);
-  if (!lower_hex(device_signature, 128)) {
+  if (!lower_hex(device_signature, MESH_MLDSA_SIGNATURE_HEX)) {
     goto done;
   }
   ZxValue header =
@@ -1071,7 +1070,7 @@ static void send_registration(ZxRuntime *r, ZxValue state) {
     ascii(&out, "\n");
   }
   ZxValue message = finish(r, &out);
-  if (zx_mesh_byte_length(message) >= REGISTRATION_MESSAGE_MAX) {
+  if (zx_mesh_byte_length(message) >= MESH_REGISTRATION_MESSAGE_MAX) {
     fail_code(r, state, 3);
     goto done;
   }
@@ -1092,7 +1091,7 @@ static void send_registration(ZxRuntime *r, ZxValue state) {
   json_text(r, &out, ",\"signature\":", signature);
   ascii(&out, "}");
   ZxValue request = finish(r, &out);
-  if (zx_mesh_byte_length(request) >= REGISTRATION_BODY_MAX) {
+  if (zx_mesh_byte_length(request) >= MESH_REGISTRATION_BODY_MAX) {
     fail_code(r, state, 3);
     goto done;
   }
@@ -1104,7 +1103,7 @@ static void send_registration(ZxRuntime *r, ZxValue state) {
   state_set(r, state, "stage", zx_utf8(r, "registration"));
   send(r, state,
        request_value(r, target, bearer_headers(r, state, zx_void()), request,
-                     REGISTRATION_REPLY_MAX));
+                     MESH_REGISTRATION_REPLY_MAX));
 done:
   r->roots = root.parent;
 }
@@ -1311,7 +1310,8 @@ static ZxValue start_owner_mode(ZxRuntime *r, const ZxValue *a, size_t n,
              !plain_text(state_get(r, state, "clientId")) ||
              !plain_text(state_get(r, state, "appId")) ||
              !hex64(state_get(r, state, "deviceKeyId")) ||
-             !hex64(state_get(r, state, "devicePublicKey"))) {
+             !zx_mesh_hex(state_get(r, state, "devicePublicKey"),
+                          MESH_MLDSA_PUBLIC_HEX)) {
     fail_code(r, state, 3);
   } else if (!same(r, get(r, scope, "origin"), origin) ||
              !same(r, get(r, scope, "accountId"), state_get(r, state, "accountId")) ||
@@ -1487,7 +1487,7 @@ static ZxValue native_claim_message(ZxRuntime *r, ZxValue self, const ZxValue *a
   ZxValue pending_value = arg(a, n, 0), client = arg(a, n, 1), signing = arg(a, n, 2),
           encryption = arg(a, n, 3), digest = arg(a, n, 4);
   int digest_empty = digest.type == ZX_STRING && !digest.heap->length;
-  if (!lower_hex(client, 64) || !lower_hex(signing, 64) ||
+  if (!lower_hex(client, 64) || !lower_hex(signing, MESH_MLDSA_PUBLIC_HEX) ||
       !lower_hex(encryption, 2368) || (!digest_empty && !lower_hex(digest, 64)) ||
       !lower_hex(get(r, pending_value, "request_id"), 32) ||
       !namespace_valid(get(r, pending_value, "app_id")) ||
@@ -1518,8 +1518,9 @@ static ZxValue native_claim_body(ZxRuntime *r, ZxValue self, const ZxValue *a,
   (void)self;
   ZxValue request = arg(a, n, 0), client = arg(a, n, 1), signing = arg(a, n, 2),
           encryption = arg(a, n, 3), init = arg(a, n, 4), proof = arg(a, n, 5);
-  if (!lower_hex(request, 32) || !lower_hex(client, 64) || !lower_hex(signing, 64) ||
-      !lower_hex(encryption, 2368) || !lower_hex(proof, 128) ||
+  if (!lower_hex(request, 32) || !lower_hex(client, 64) ||
+      !lower_hex(signing, MESH_MLDSA_PUBLIC_HEX) || !lower_hex(encryption, 2368) ||
+      !lower_hex(proof, MESH_MLDSA_SIGNATURE_HEX) ||
       zx_mesh_byte_length(init) > INIT_DATA_LIMIT) {
     return zx_void();
   }

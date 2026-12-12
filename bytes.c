@@ -53,6 +53,28 @@ ZxValue zx_mesh_encode_base64url(ZxRuntime *r, ZxValue bytes) {
   return text;
 }
 
+// Two hex signatures exceed the 8 KiB HTTP field limit. The Mesh binary
+// codec accepts padded Base64URL. Only the transport encoding changes.
+ZxValue zx_mesh_signature_field(ZxRuntime *r, ZxValue signature) {
+  uint8_t bytes[MESH_MLDSA_SIGNATURE_HEX / 2];
+  if (signature.type != ZX_STRING || signature.heap->length != sizeof bytes * 2 ||
+      !zx_hex_decode(signature.heap->text, bytes, sizeof bytes)) {
+    return zx_void();
+  }
+  char encoded[4 * ((sizeof bytes + 2) / 3)];
+  size_t used = 0;
+  for (size_t i = 0; i < sizeof bytes; i += 3) {
+    unsigned count = sizeof bytes - i < 3 ? (unsigned)(sizeof bytes - i) : 3;
+    unsigned b = count > 1 ? bytes[i + 1] : 0;
+    unsigned c = count > 2 ? bytes[i + 2] : 0;
+    used += zx_base64url_encode_group(bytes[i], b, c, count, encoded + used);
+  }
+  while (used < sizeof encoded) {
+    encoded[used++] = '=';
+  }
+  return zx_utf8_bytes(r, encoded, used);
+}
+
 ZxValue zx_mesh_decode_base64url(ZxRuntime *r, ZxValue text, double maximum) {
   if (text.type != ZX_STRING) {
     zx_error("bytes.decodeBase64Url requires a string");

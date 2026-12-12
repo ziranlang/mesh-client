@@ -1,5 +1,5 @@
 import { native } from "ziran";
-import type { Failure, Generated, PublicKey, Signature } from "../ed25519/keys";
+import type { Failure, Generated, PublicKey, Signature } from "../mldsa44/keys";
 import type { Device } from "./records";
 
 export interface DeviceProvider {
@@ -10,26 +10,28 @@ export interface DeviceProvider {
 
 export interface DeviceIdentity {
   device: Device;
-  exportSeed: () => string | undefined;
+  exportPrivateKey: () => string | undefined;
   release: () => void;
 }
 
 export type DeviceResult = { ok: true; identity: DeviceIdentity } | Failure;
 
 export interface DeviceSettings {
-  sync_device_private_key: string;
-  sync_device_public_key: string;
-  sync_device_key_id: string;
+  sync_device_mldsa44_private_key: string;
+  sync_device_mldsa44_public_key: string;
+  sync_device_mldsa44_key_id: string;
 }
 
 export const createDevice: (provider: DeviceProvider) => DeviceResult =
   native("mesh.createDevice");
 
-// Entity and Habits share device.key, exactly 32 bytes encoded as 64 hex digits.
-export const readDeviceSeed: (text: string, provider: DeviceProvider) => DeviceResult =
-  native("mesh.readDeviceSeed");
+// Entity and Habits share device.mldsa44.key, the expanded ML-DSA-44 private key in hex.
+export const readDevicePrivateKey: (
+  text: string,
+  provider: DeviceProvider
+) => DeviceResult = native("mesh.readDevicePrivateKey");
 
-// Breeze settings store the Monocypher secret as seed || public key.
+// Current Breeze settings are independent of older installations.
 export const readDeviceSettings: (
   settings: unknown,
   provider: DeviceProvider

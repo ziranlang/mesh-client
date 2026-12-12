@@ -1,43 +1,7 @@
 #include "wire.h"
-#include "ziran_crypto.h"
-
-enum { SEED_HEX = 64, SECRET_HEX = 128, SIGNATURE_HEX = 128 };
 
 static ZxValue member(ZxRuntime *r, ZxValue object, const char *name) {
   return zx_get(r, object, zx_utf8(r, name));
-}
-
-static int hex(ZxValue text, size_t length) {
-  if (text.type != ZX_STRING) {
-    zx_error("bytes.isHex requires a string");
-  }
-  return text.heap->length == length && zx_hex_valid(text.heap->text, length);
-}
-
-static uint16_t fold(uint16_t unit) {
-  return unit >= 'A' && unit <= 'Z' ? unit + ('a' - 'A') : unit;
-}
-
-static int folded_equal(ZxValue a, ZxValue b) {
-  if (a.type != ZX_STRING || b.type != ZX_STRING) {
-    zx_error("text.equalIgnoringCase requires a string");
-  }
-  if (a.heap->length != b.heap->length) {
-    return 0;
-  }
-  for (size_t i = 0; i < a.heap->length; i++) {
-    if (fold(a.heap->text[i]) != fold(b.heap->text[i])) {
-      return 0;
-    }
-  }
-  return 1;
-}
-
-static ZxValue lower_hex(ZxRuntime *r, const uint8_t *bytes, size_t count) {
-  char text[2 * 64 + 1];
-  zx_hex_encode(bytes, text, count);
-  text[2 * count] = 0;
-  return zx_utf8(r, text);
 }
 
 static ZxValue sign_message(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
@@ -53,17 +17,17 @@ static ZxValue sign_message(ZxRuntime *r, ZxValue self, const ZxValue *args, siz
     return zx_void();
   }
   ZxValue signature = member(r, result, "signature");
-  return hex(signature, SIGNATURE_HEX) ? signature : zx_void();
+  return zx_mesh_hex(signature, MESH_MLDSA_SIGNATURE_HEX) ? signature : zx_void();
 }
 
-static ZxValue export_seed(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
+static ZxValue export_key(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
   (void)r;
   (void)args;
   (void)n;
   return self.heap->items[0].heap->items[0];
 }
 
-static ZxValue release_seed(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
+static ZxValue release_key(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
   (void)r;
   (void)args;
   (void)n;
@@ -71,45 +35,41 @@ static ZxValue release_seed(ZxRuntime *r, ZxValue self, const ZxValue *args, siz
   return zx_void();
 }
 
-static ZxValue open_device(ZxRuntime *r, ZxValue seed, ZxValue provider,
+static ZxValue open_device(ZxRuntime *r, ZxValue encoded_private, ZxValue provider,
                            ZxValue expected_public, ZxValue expected_id) {
-  if (!hex(seed, SEED_HEX)) {
+  if (!zx_mesh_hex(encoded_private, MESH_MLDSA_PRIVATE_HEX)) {
     return zx_mesh_error(r, "format");
   }
-  ZxValue held[] = {seed, provider, expected_public, expected_id};
+  ZxValue held[] = {encoded_private, provider, expected_public, expected_id};
   ZxRoots root = {r->roots, held, sizeof held / sizeof *held};
   r->roots = &root;
-  ZxValue derived = zx_call(r, member(r, provider, "publicKey"), &seed, 1);
+  ZxValue derived = zx_call(r, member(r, provider, "publicKey"), &encoded_private, 1);
   r->roots = root.parent;
   if (!zx_truth(member(r, derived, "ok"))) {
     return derived;
   }
   ZxValue derived_key = member(r, derived, "publicKey");
-  if (!hex(derived_key, SEED_HEX)) {
+  ZxValue key_id = zx_mesh_key_id(r, derived_key);
+  if (key_id.type == ZX_VOID) {
     return zx_mesh_error(r, "key");
   }
-  uint8_t public_bytes[32], digest[32], secret[32];
-  zx_hex_decode(derived_key.heap->text, public_bytes, sizeof public_bytes);
-  ZxCryptoBytes span = {public_bytes, sizeof public_bytes};
-  zx_crypto_digest(ZX_CRYPTO_SHA256, &span, 1, digest);
-  ZxValue public_key = lower_hex(r, public_bytes, sizeof public_bytes);
-  ZxValue key_id = lower_hex(r, digest, sizeof digest);
-  if ((expected_public.type != ZX_VOID && !folded_equal(expected_public, public_key)) ||
+  ZxValue public_key = zx_mesh_lowercase_key(r, derived_key);
+  if ((expected_public.type != ZX_VOID &&
+       zx_truth(
+           zx_binary(r, 7, zx_mesh_lowercase_key(r, expected_public), public_key))) ||
       (expected_id.type != ZX_VOID && zx_truth(zx_binary(r, 7, expected_id, key_id)))) {
     return zx_mesh_error(r, "key");
   }
-  zx_hex_decode(seed.heap->text, secret, sizeof secret);
-  ZxValue private_key = lower_hex(r, secret, sizeof secret);
-  zx_crypto_clear(secret, sizeof secret);
+  ZxValue private_key = zx_mesh_lowercase_key(r, encoded_private);
   ZxValue state = zx_array(r, &private_key, 1);
   ZxValue signer[] = {state, member(r, provider, "sign")};
   const char *device_keys[] = {"keyId", "publicKey", "sign"};
   ZxValue device_values[] = {key_id, public_key,
                              zx_native_closure(r, sign_message, signer, 2)};
-  const char *identity_keys[] = {"device", "exportSeed", "release"};
+  const char *identity_keys[] = {"device", "exportPrivateKey", "release"};
   ZxValue identity_values[] = {zx_mesh_object(r, device_keys, device_values, 3),
-                               zx_native_closure(r, export_seed, &state, 1),
-                               zx_native_closure(r, release_seed, &state, 1)};
+                               zx_native_closure(r, export_key, &state, 1),
+                               zx_native_closure(r, release_key, &state, 1)};
   return zx_mesh_result(r, 1, "identity",
                         zx_mesh_object(r, identity_keys, identity_values, 3));
 }
@@ -127,8 +87,8 @@ ZxValue zx_mesh_create_device(ZxRuntime *r, ZxValue self, const ZxValue *args,
                      member(r, keys, "publicKey"), zx_void());
 }
 
-ZxValue zx_mesh_read_device_seed(ZxRuntime *r, ZxValue self, const ZxValue *args,
-                                 size_t n) {
+ZxValue zx_mesh_read_device_key(ZxRuntime *r, ZxValue self, const ZxValue *args,
+                                size_t n) {
   (void)self;
   return open_device(r, n ? args[0] : zx_void(), n > 1 ? args[1] : zx_void(), zx_void(),
                      zx_void());
@@ -141,42 +101,36 @@ static ZxValue read_settings(ZxRuntime *r, ZxValue self, const ZxValue *args,
   if (settings.type != ZX_OBJECT) {
     return zx_mesh_error(r, "format");
   }
-  ZxValue secret = member(r, settings, "sync_device_private_key");
-  ZxValue public_key = member(r, settings, "sync_device_public_key");
-  ZxValue key_id = member(r, settings, "sync_device_key_id");
-  if (secret.type != ZX_STRING || !hex(secret, SECRET_HEX) ||
-      public_key.type != ZX_STRING || !hex(public_key, SEED_HEX) ||
-      key_id.type != ZX_STRING || !hex(key_id, SEED_HEX)) {
+  ZxValue secret = member(r, settings, "sync_device_mldsa44_private_key");
+  ZxValue public_key = member(r, settings, "sync_device_mldsa44_public_key");
+  ZxValue key_id = member(r, settings, "sync_device_mldsa44_key_id");
+  if (!zx_mesh_hex(secret, MESH_MLDSA_PRIVATE_HEX) ||
+      !zx_mesh_hex(public_key, MESH_MLDSA_PUBLIC_HEX) || !zx_mesh_hex(key_id, 64)) {
     return zx_mesh_error(r, "format");
   }
-  ZxValue tail = zx_string(r, secret.heap->text + SEED_HEX, SEED_HEX);
-  if (!folded_equal(tail, public_key)) {
-    return zx_mesh_error(r, "key");
-  }
-  return open_device(r, zx_string(r, secret.heap->text, SEED_HEX),
-                     n > 1 ? args[1] : zx_void(), public_key, key_id);
+  return open_device(r, secret, n > 1 ? args[1] : zx_void(), public_key, key_id);
 }
 
 static ZxValue write_settings(ZxRuntime *r, ZxValue self, const ZxValue *args,
                               size_t n) {
   (void)self;
   ZxValue identity = n ? args[0] : zx_void();
-  ZxValue seed = zx_call(r, member(r, identity, "exportSeed"), NULL, 0);
-  if (seed.type == ZX_VOID) {
-    return seed;
+  ZxValue encoded_private =
+      zx_call(r, member(r, identity, "exportPrivateKey"), NULL, 0);
+  if (encoded_private.type == ZX_VOID) {
+    return encoded_private;
   }
   ZxValue device = member(r, identity, "device");
   ZxValue public_key = member(r, device, "publicKey");
-  const char *keys[] = {"sync_device_private_key", "sync_device_public_key",
-                        "sync_device_key_id"};
-  ZxValue values[] = {zx_binary(r, 0, seed, public_key), public_key,
-                      member(r, device, "keyId")};
+  const char *keys[] = {"sync_device_mldsa44_private_key",
+                        "sync_device_mldsa44_public_key", "sync_device_mldsa44_key_id"};
+  ZxValue values[] = {encoded_private, public_key, member(r, device, "keyId")};
   return zx_mesh_object(r, keys, values, 3);
 }
 
 void zx_mesh_register_device(ZxRuntime *r) {
   zx_register_native(r, "mesh.createDevice", zx_mesh_create_device);
-  zx_register_native(r, "mesh.readDeviceSeed", zx_mesh_read_device_seed);
+  zx_register_native(r, "mesh.readDevicePrivateKey", zx_mesh_read_device_key);
   zx_register_native(r, "mesh.readDeviceSettings", read_settings);
   zx_register_native(r, "mesh.writeDeviceSettings", write_settings);
 }

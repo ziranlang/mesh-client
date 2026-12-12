@@ -7,6 +7,19 @@
 #include <math.h>
 #include <string.h>
 
+enum {
+  MESH_MLDSA_PUBLIC_HEX = 1312 * 2,
+  MESH_MLDSA_PRIVATE_HEX = 2560 * 2,
+  MESH_MLDSA_SIGNATURE_HEX = 2420 * 2,
+  MESH_REGISTRATION_MESSAGE_MAX = 4096,
+  MESH_REGISTRATION_BODY_MAX = 9216,
+  MESH_REGISTRATION_REPLY_MAX = 4096
+};
+
+ZxValue zx_mesh_key_id(ZxRuntime *, ZxValue);
+ZxValue zx_mesh_lowercase_key(ZxRuntime *, ZxValue);
+ZxValue zx_mesh_signature_field(ZxRuntime *, ZxValue);
+
 static inline ZxValue zx_mesh_field(ZxRuntime *r, ZxValue object, const char *name) {
   return (object.type == ZX_OBJECT || object.type == ZX_USERDATA)
              ? zx_get(r, object, zx_utf8(r, name))
@@ -152,7 +165,7 @@ ZxValue zx_mesh_inbe_record_key(ZxRuntime *, ZxValue, const ZxValue *, size_t);
 ZxValue zx_mesh_inbe_seal_request(ZxRuntime *, const ZxValue *, ZxValue);
 ZxValue zx_mesh_inbe_open_page(ZxRuntime *, ZxValue, ZxValue, ZxValue, ZxValue);
 ZxValue zx_mesh_create_device(ZxRuntime *, ZxValue, const ZxValue *, size_t);
-ZxValue zx_mesh_read_device_seed(ZxRuntime *, ZxValue, const ZxValue *, size_t);
+ZxValue zx_mesh_read_device_key(ZxRuntime *, ZxValue, const ZxValue *, size_t);
 void zx_mesh_register_inbe_sync(ZxRuntime *);
 double zx_mesh_byte_length(ZxValue);
 void zx_mesh_register_authorization(ZxRuntime *);

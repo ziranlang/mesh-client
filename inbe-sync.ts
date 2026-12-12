@@ -1,9 +1,4 @@
 import { native, randomId } from "ziran";
-import {
-  generate as generateDevice,
-  publicKey as devicePublicKey,
-  sign as signDevice
-} from "../ed25519/keys";
 import { generate, publicKey, sign as signAccount, verify } from "../mldsa44/keys";
 import type { AccountKeys } from "./keys";
 import { login } from "./http";
@@ -25,11 +20,6 @@ import type { BlobReadAuthorizationOperation } from "./blob";
 
 export type { AccountSyncStore, Exchange, Request, Upload } from "./inbe-store";
 
-const deviceKeys = {
-  generate: generateDevice,
-  publicKey: devicePublicKey,
-  sign: signDevice
-};
 const accountKeys = { generate, publicKey, sign: signAccount, verify };
 
 export interface AccountSync {
@@ -72,7 +62,7 @@ export function accountSync(
     now,
     formatUtc,
     parseRfc3339,
-    deviceKeys,
+    deviceKeys: accountKeys,
     accountKeys,
     blobTransport: { start: startHttp, poll: pollHttp, cancel: cancelHttp }
   });

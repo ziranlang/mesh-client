@@ -3,10 +3,7 @@
 `records.c` implements the original Mesh record-request operation. One signed
 `POST /api/v1/sync` transaction uses the bearer session from a completed
 login and advances through explicit polls with cancellation. `records.ts`
-provides the typed binding and adapts caller transport callbacks. It is a 1:1 port of the
-wire behavior of the mesh client used by Entity and Habits
-(`git.waozi.xyz/ziranlang/mesh-client`, pinned revision `490dd3045692...`:
-`client.zi`, `async_client.zi`, `async_sync.zi`, `sync.zi`, `transaction.zi`).
+provides the typed binding and adapts transport callbacks for Entity and Habits.
 The protocol has no per-record signatures: the bearer token authenticates the
 request, the account key signs the device registration and the sync
 transaction, and the registered device key co-signs the transaction. Request
@@ -58,13 +55,12 @@ Each sync request carries the original bearer headers (`X-Mesh-User`,
 `X-Mesh-Client`, `Authorization: Bearer`, `Accept`, `Content-Type`) plus
 `X-Mesh-Tx`: the canonical `mesh-tx-v1` transaction JSON with a fresh 64-hex
 transaction id and nonce, the SHA-256 body digest, a 300-second expiry from
-server-adjusted time, the ML-DSA-44 account signature and the Ed25519 device
-signature. Bodies pass through unchanged and responses stay bounded to the
-original request budget (5 MiB, 30 s; device registration replies 2,047
-bytes). The caller may lower the sync reply budget with `maxBytes`
-(whole bytes from 1 to 5,242,880, default 5,242,880); it is validated as
-payload before any byte is sent, and registration replies keep their
-2,047-byte bound.
+server-adjusted time and two independent ML-DSA-44 signatures. Each 2,420-byte
+signature uses 3,228 characters of padded Base64URL. The raw JSON header fits
+within 8 KiB. Registration still uses a hex account signature and now includes
+the 2,624-character hex device public key. Registration replies allow 4,096
+bytes. Sync replies allow 5 MiB with a 30-second timeout. The caller can lower
+the sync reply budget with `maxBytes` (1 to 5,242,880 whole bytes).
 
 Errors preserve the Mesh client result numbers: 1 invalid origin, 2 invalid
 identity or foreign session, 3 invalid payload, 5 signing or randomness

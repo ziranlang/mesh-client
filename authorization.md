@@ -13,7 +13,7 @@ no server access hides inside a builder.
 ## Signed blob reads
 
 `startBlobReadAuthorization(options, transport)` in `blob.ts` registers the
-supplied Ed25519 device through the bearer session, then returns the URL and
+supplied ML-DSA-44 device through the bearer session, then returns the URL and
 headers for one exact `/api/v1/blobs/<namespace>/<64 lowercase hex>` GET.
 It uses the released `mesh-tx-v1` protocol 6 message with method `GET`, the
 empty-body SHA-256, a fresh transaction ID and nonce, and both account ML-DSA-44
@@ -38,7 +38,7 @@ Grants carry the original field names (`account_id`, `grant_id`, `request_id`,
 `app_id`, `client_id`, `node_id`, `audience`, `signing_key`, `encryption_key`,
 `nonce`, `bot_id`, `telegram_id`, `telegram_stars`, `scopes`, `signature`)
 under the released checker limits: 64-hex account/client/node keys, 32-hex
-grant/request/nonce identifiers, 2,368-hex recipient key, 512-byte audience,
+grant/request/nonce identifiers, 2,624-hex signing key, 2,368-hex recipient key, 512-byte audience,
 one to sixteen strictly ordered scopes, 30-day lifetime, and the telegram
 bot/id pairing rules. `collection()` keeps the reserved `account.*` and
 `private.inbe.v1.*` prefixes and the four-component visibility grammar.
@@ -82,8 +82,8 @@ Owner operations keep protocol v6. `ownerAuthorizationRoute` accepts exactly
 `/api/v1/authorization/revoke` and `/api/v1/telegram/account/bind`.
 `transactionValid` and `buildOwnerMessage` reproduce the `mesh-tx-v1` protocol
 6 bytes over the 64-hex transaction fields; `buildOwnerHeader` emits the
-header JSON with `signature_context: "mesh-tx-v1"`, the 4,840-hex account
-signature and the 128-hex device signature. `serverNow` applies the login
+header JSON with `signature_context: "mesh-tx-v1"`, separate account and device
+ML-DSA-44 signatures encoded as padded Base64URL. `serverNow` applies the login
 clock pair within the original 86,400-second window.
 
 | Original `mesh_client` API | Ziran API |
