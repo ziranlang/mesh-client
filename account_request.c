@@ -112,18 +112,28 @@ static ZxValue finish(ZxRuntime *r, ZxValue state, ZxValue result) {
   return result;
 }
 
-static ZxValue fail_status(ZxRuntime *r, ZxValue state, ZxValue code, ZxValue reason,
-                           double status) {
+static ZxValue fail_response(ZxRuntime *r, ZxValue state, ZxValue code, ZxValue reason,
+                             double status, ZxValue body) {
   if (reward(r, state)) {
     const char *keys[] = {"state", "scope", "code", "transport"};
     ZxValue values[] = {zx_utf8(r, "error"), zx_mesh_field(r, state, "scope"), code,
                         reason};
     return finish(r, state, zx_mesh_object(r, keys, values, 4));
   }
-  const char *keys[] = {"state", "scope", "code", "status", "transport"};
-  ZxValue values[] = {zx_utf8(r, "error"), zx_mesh_field(r, state, "scope"), code,
-                      zx_number(status), reason};
-  return finish(r, state, zx_mesh_object(r, keys, values, 5));
+  const char *keys[] = {"state", "scope", "code", "status", "transport", "body"};
+  ZxValue values[] = {zx_utf8(r, "error"),
+                      zx_mesh_field(r, state, "scope"),
+                      code,
+                      zx_number(status),
+                      reason,
+                      body};
+  return finish(r, state,
+                zx_mesh_object(r, keys, values, body.type == ZX_STRING ? 6 : 5));
+}
+
+static ZxValue fail_status(ZxRuntime *r, ZxValue state, ZxValue code, ZxValue reason,
+                           double status) {
+  return fail_response(r, state, code, reason, status, zx_void());
 }
 
 static ZxValue fail(ZxRuntime *r, ZxValue state, ZxValue code, ZxValue reason) {
@@ -301,8 +311,8 @@ static ZxValue poll_request(ZxRuntime *r, ZxValue self, const ZxValue *args,
     }
     return fail_status(r, state, zx_number(7), zx_utf8(r, ""), 401);
   }
-  return fail_status(r, state, zx_number(6), zx_utf8(r, ""),
-                     status.type == ZX_NUMBER ? status.number : 0);
+  return fail_response(r, state, zx_number(6), zx_utf8(r, ""),
+                       status.type == ZX_NUMBER ? status.number : 0, body);
 }
 
 static ZxValue cancel_request(ZxRuntime *r, ZxValue self, const ZxValue *args,

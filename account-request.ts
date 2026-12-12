@@ -38,6 +38,8 @@ export type AccountRequestResult =
       code: AuthCode;
       status: number;
       transport: string;
+      /** Bounded application response, omitted for transport and authentication failures. */
+      body?: string;
     };
 
 export interface AccountRequestOperation {

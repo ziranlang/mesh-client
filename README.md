@@ -143,8 +143,10 @@ response parsing and the reward operation. Their HTTP adapters are
 `account-request.ts` sends one bearer request to an `/api/v1/` route of the
 account's node. `account_request.c` runs the shared challenge, login and bearer
 stages with one retry after a 401, and reward claims use the same machine. A
-failed request reports its HTTP status beside the result code. Other modules
-reach it from C through `ziran_mesh.h`.
+failed request reports its HTTP status beside the result code. Application
+errors also carry the bounded response body so callers can distinguish a
+rejected action from a network failure. Authentication and transport errors
+omit the body. Other modules reach it from C through `ziran_mesh.h`.
 
 `events.ts` validates WebSocket URLs and remote events, with the original
 session renewal and two-attempt receive lifetime through injected callbacks.
