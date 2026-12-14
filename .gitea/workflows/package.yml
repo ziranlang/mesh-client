@@ -58,6 +58,10 @@ jobs:
         run: python3 tools/packages/tests/e2e.py
         working-directory: tao
 
+      - name: Prepare pinned portable liboqs source
+        run: sh modules/oqs/prepare.sh
+        working-directory: tao
+
       - name: Build every public entry image (staged candidate)
         run: python3 tools/packages/zxpm.py build --root "modules/${MODULE_DIR}" --registry "${REGISTRY}"
         working-directory: tao

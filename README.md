@@ -160,9 +160,9 @@ with ML-KEM-768 and ChaCha20-Poly1305. See [authorization](authorization.md) and
 
 `oqs.ts` explicitly connects these protocols to the [liboqs module](../oqs/README.md):
 `mlKem768Provider()` supplies the envelope provider, `envelopeNonce()` supplies a
-fresh nonce, and `verifyGrant()` checks ML-DSA-44 owner signatures. Native and
-Android use liboqs; the browser provider uses the pinned interoperable Noble
-implementation. The adapter chooses no account or persistent key store.
+fresh nonce, and `verifyGrant()` checks ML-DSA-44 owner signatures. OQS runs the
+same liboqs algorithms in ZX on native and browser targets. Applications own
+account selection and persistent key storage.
 
 Applications still supply durable key/storage providers, account selection and
 record merge rules. End-to-end application integration remains in progress.
