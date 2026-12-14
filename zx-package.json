@@ -1,6 +1,7 @@
 {
   "format": 1,
   "name": "ziran/mesh",
+  "license": "BSD-3-Clause",
   "description": "Connect to the Mesh network.",
   "entries": {
     "account": {
@@ -177,5 +178,6 @@
   "hosts": {
     "native": "native.json",
     "include": ["audit/", "origin.h", "wire.h", "ziran_mesh.h"]
-  }
+  },
+  "assets": ["LICENSE"]
 }
