@@ -97,18 +97,8 @@ with injected transport, separate ML-DSA-44 account and device signatures.
 `records-http.ts` binds the HTTP provider. See [record requests](records.md)
 for wire limits, registration hints, cancellation and explicit recovery steps.
 
-`inbe_sync.c` runs the released Inbe v6 exchange for an app-owned store behind
-the typed `inbe-sync.ts`. Its caller supplies the active-account guard, identity
-storage, collection predicate and change callback. The app advances it on its
-own frames and stops it on account changes. `inbe.c` implements the v6 request,
-cursor and encrypted record layout behind the typed `inbe-cursor.ts`,
-`inbe-record.ts` and `inbe-wire.ts`. Each store owns its outbox, staged pages,
-durable commits and collection-specific document rules.
-
 `blob.ts` prepares signed private blob GETs through the same C registration and
-transaction machinery. `AccountSync.authorizeBlob(namespace, address)` reuses
-the active Inbe account and device for Diary's original `entity` and `inbe`
-photos. The caller owns binary HTTP, decoding and account-change guards. See
+transaction machinery. The caller owns binary HTTP, decoding and account-change guards. See
 [signed blob reads](authorization.md#signed-blob-reads).
 
 `device.c` provisions and validates the ML-DSA-44 device identity.

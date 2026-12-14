@@ -34,8 +34,6 @@ void zx_mesh_register(ZxRuntime *r, void *platform) {
   zx_mesh_register_entity(r);
   zx_mesh_register_device(r);
   zx_mesh_register_storage(r);
-  zx_mesh_register_inbe(r);
-  zx_mesh_register_inbe_sync(r);
   zx_mesh_register_authorization(r);
   zx_mesh_register_client_id(r);
   zx_mesh_register_account_request(r);

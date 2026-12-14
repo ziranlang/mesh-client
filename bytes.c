@@ -3,6 +3,29 @@
 
 #include <stdlib.h>
 
+double zx_mesh_byte_length(ZxValue value) {
+  if (value.type != ZX_STRING) {
+    zx_error("text.byteLength requires a string");
+  }
+  const ZxHeap *text = value.heap;
+  double length = 0;
+  for (size_t at = 0; at < text->length; at++) {
+    unsigned unit = text->text[at];
+    if (unit < 0x80) {
+      length++;
+    } else if (unit < 0x800) {
+      length += 2;
+    } else if (unit >= 0xd800 && unit <= 0xdbff && at + 1 < text->length &&
+               text->text[at + 1] >= 0xdc00 && text->text[at + 1] <= 0xdfff) {
+      length += 4;
+      at++;
+    } else {
+      length += 3;
+    }
+  }
+  return length;
+}
+
 ZxValue zx_mesh_encode_hex(ZxRuntime *r, ZxValue bytes) {
   if (bytes.type != ZX_ARRAY) {
     zx_error("bytes.encodeHex requires an array");

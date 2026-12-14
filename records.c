@@ -420,6 +420,9 @@ static ZxValue poll_records(ZxRuntime *r, ZxValue self, const ZxValue *args, siz
     send_registration(r, state);
     return pending(r, state, "registration");
   }
+  if (status.number == 408 || status.number == 429 || status.number >= 500) {
+    return fail(r, state, 6, zx_utf8(r, "transient"));
+  }
   return fail_code(r, state, status.number == 401 ? 7 : 6);
 }
 

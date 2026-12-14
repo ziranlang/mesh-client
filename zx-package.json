@@ -64,22 +64,6 @@
       "source": "http.ts",
       "kind": "library"
     },
-    "inbe-cursor": {
-      "source": "inbe-cursor.ts",
-      "kind": "library"
-    },
-    "inbe-record": {
-      "source": "inbe-record.ts",
-      "kind": "library"
-    },
-    "inbe-sync": {
-      "source": "inbe-sync.ts",
-      "kind": "library"
-    },
-    "inbe-wire": {
-      "source": "inbe-wire.ts",
-      "kind": "library"
-    },
     "keys": {
       "source": "keys.ts",
       "kind": "library"
@@ -177,7 +161,14 @@
   },
   "hosts": {
     "native": "native.json",
-    "include": ["audit/", "origin.h", "wire.h", "ziran_mesh.h"]
+    "include": [
+      "audit/",
+      "origin.h",
+      "wire.h",
+      "ziran_mesh.h"
+    ]
   },
-  "assets": ["LICENSE"]
+  "assets": [
+    "LICENSE"
+  ]
 }

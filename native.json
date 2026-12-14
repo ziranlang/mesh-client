@@ -21,8 +21,6 @@
     "entity.c",
     "device.c",
     "storage.c",
-    "inbe.c",
-    "inbe_sync.c",
     "authorization.c",
     "client_id.c",
     "account_request.c"
