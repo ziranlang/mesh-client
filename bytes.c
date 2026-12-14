@@ -1,7 +1,12 @@
 #include "wire.h"
 #include "zx/heap.h"
+#include "../text/ziran_text.h"
 
 #include <stdlib.h>
+
+int zx_mesh_utf8_valid(const unsigned char *bytes, size_t length) {
+  return zx_text_utf8_valid(bytes, length);
+}
 
 double zx_mesh_byte_length(ZxValue value) {
   if (value.type != ZX_STRING) {

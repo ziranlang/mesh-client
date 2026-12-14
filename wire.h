@@ -162,6 +162,7 @@ void zx_mesh_register_device(ZxRuntime *);
 void zx_mesh_register_storage(ZxRuntime *);
 ZxValue zx_mesh_create_device(ZxRuntime *, ZxValue, const ZxValue *, size_t);
 ZxValue zx_mesh_read_device_key(ZxRuntime *, ZxValue, const ZxValue *, size_t);
+int zx_mesh_utf8_valid(const unsigned char *, size_t);
 double zx_mesh_byte_length(ZxValue);
 void zx_mesh_register_authorization(ZxRuntime *);
 ZxValue zx_mesh_start_blob_authorization(ZxRuntime *, ZxValue, ZxValue);
