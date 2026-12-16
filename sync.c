@@ -657,6 +657,10 @@ static ZxValue start_sync(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n
     return zx_void();
   }
   ZxValue options = a[0], host = a[1];
+  /* Both absent values select the single-request flow without a durable host. */
+  if (host.type == ZX_VOID) {
+    host = zx_null();
+  }
   const char *account_keys[] = {"accountId", "clientId"};
   ZxValue account =
       copy_fields(r, zx_mesh_field(r, options, "account"), account_keys, 2);
