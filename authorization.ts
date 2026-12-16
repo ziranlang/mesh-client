@@ -218,7 +218,9 @@ export const buildClaimBody: (
 export const readPublicRendezvous: (json: string) => PublicRendezvous | undefined =
   native("mesh.readPublicRendezvous");
 
-// The four released owner-authorization routes; anything else stays rejected.
+// The four released owner-authorization routes and signed purchase intents at
+// /api/v1/tokens/purchases/<provider>/intents. Provider is 1..32 lowercase ASCII
+// letters, digits or hyphens; queries, encoding and trailing paths are rejected.
 export const ownerAuthorizationRoute: (path: string) => boolean = native(
   "mesh.ownerAuthorizationRoute"
 );

@@ -728,10 +728,37 @@ static ZxValue read_public_rendezvous(ZxRuntime *r, ZxValue json) {
 }
 
 static int owner_route(ZxValue path) {
-  return text_is(path, "/api/v1/authorization/requests") ||
-         text_is(path, "/api/v1/authorization/cancel") ||
-         text_is(path, "/api/v1/authorization/revoke") ||
-         text_is(path, "/api/v1/telegram/account/bind");
+  if (text_is(path, "/api/v1/authorization/requests") ||
+      text_is(path, "/api/v1/authorization/cancel") ||
+      text_is(path, "/api/v1/authorization/revoke") ||
+      text_is(path, "/api/v1/telegram/account/bind")) {
+    return 1;
+  }
+  static const char prefix[] = "/api/v1/tokens/purchases/";
+  static const char suffix[] = "/intents";
+  const size_t start = sizeof prefix - 1, end = sizeof suffix - 1;
+  if (path.type != ZX_STRING || path.heap->length < start + 1 + end ||
+      path.heap->length > start + 32 + end) {
+    return 0;
+  }
+  size_t stop = path.heap->length - end;
+  for (size_t i = 0; i < start; i++) {
+    if (path.heap->text[i] != (unsigned char)prefix[i]) {
+      return 0;
+    }
+  }
+  for (size_t i = start; i < stop; i++) {
+    uint16_t c = path.heap->text[i];
+    if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-')) {
+      return 0;
+    }
+  }
+  for (size_t i = 0; i < end; i++) {
+    if (path.heap->text[stop + i] != (unsigned char)suffix[i]) {
+      return 0;
+    }
+  }
+  return 1;
 }
 
 static int blob_route(ZxRuntime *r, ZxValue path) {
