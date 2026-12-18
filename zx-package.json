@@ -146,7 +146,7 @@
     }
   },
   "dependencies": {
-    "ziran/argon2id": "e4571d4c1ee40e9d9a24758e1ac4c8bdb8a29047",
+    "ziran/argon2id": "26892beff056e4d8dec4a59454e00d283cb42399",
     "ziran/bytes": "042efe245f77772e3144b03caa6cc856249d5273",
     "ziran/crypto": "249c5a5790fb3a135661d3b5e0283ffda6568e94",
     "ziran/http": "28a00532bccc75ee9a1a73ceb60b58d1b7073b33",
