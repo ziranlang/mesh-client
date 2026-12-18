@@ -148,8 +148,8 @@
   "dependencies": {
     "ziran/argon2id": "e4571d4c1ee40e9d9a24758e1ac4c8bdb8a29047",
     "ziran/bytes": "042efe245f77772e3144b03caa6cc856249d5273",
-    "ziran/crypto": "cb79615fdf771d2cf06a2205d9accc25f116dee7",
-    "ziran/http": "071d760a832cd713ff45a1581346a37b1da827bb",
+    "ziran/crypto": "249c5a5790fb3a135661d3b5e0283ffda6568e94",
+    "ziran/http": "28a00532bccc75ee9a1a73ceb60b58d1b7073b33",
     "ziran/json": "45aaf24e8b971d2947ad9e93923dbc17542862cb",
     "ziran/mldsa44": "5c3d8fd0740e34fa2b59e52af26bb4bb1e92f3f4",
     "ziran/oqs": "ce23269028c6430f2060e1b0198bf7fe5e3ea14b",
