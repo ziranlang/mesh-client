@@ -1,14 +1,15 @@
 import { native } from "ziran";
+import type { Request, Result } from "../http/text";
 import type { AuthCode, Identity, Signer, TwoFactorRejection } from "./auth";
 import type { Session } from "./session";
 
 /** The transport contract of the shared HTTP module, as the mesh layer uses
- * it: one request object in, one polled operation out. The compiler's export
- * table types each callable; this interface states only the call shape. */
+ * it: one Request in, one Result out per call. The types come from the HTTP
+ * module's declared C types. */
 export interface Transport {
-  start: (request: object) => unknown;
-  poll: (id: number) => unknown;
-  cancel: (id: number) => unknown;
+  start: (request: Request) => Result;
+  poll: (id: number) => Result;
+  cancel: (id: number) => Result;
 }
 
 export interface LoginOptions {
