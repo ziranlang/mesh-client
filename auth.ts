@@ -1,5 +1,4 @@
 import { native } from "ziran";
-import type { Header } from "../http/text";
 
 // Existing Mesh result numbers are part of the client contract.
 export type AuthCode = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
@@ -15,8 +14,10 @@ export interface Identity {
 }
 
 export type Signer = (message: string) => string | undefined;
+/** The reply headers come from the shared HTTP module's C objects; the mesh
+ * layer reads only the body, so the header values stay opaque here. */
 export type PreparedLogin =
-  { ok: true; body: string; headers: Header[] } | { ok: false; code: AuthCode };
+  { ok: true; body: string; headers: unknown[] } | { ok: false; code: AuthCode };
 
 export const twoFactorRejection: (
   status: number,

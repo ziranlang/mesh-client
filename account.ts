@@ -1,5 +1,4 @@
 import { native } from "ziran";
-import type { Header } from "../http/text";
 import type { Identity, Signer } from "./auth";
 import type { BoundSession, Transport } from "./login";
 
@@ -51,8 +50,10 @@ export interface AccountOperation {
   cancel: () => AccountResult;
 }
 
+/** The reply headers come from the shared HTTP module's C objects; the mesh
+ * layer reads only the body, so the header values stay opaque here. */
 export type PreparedDeletion =
-  { ok: true; body: string; headers: Header[] } | { ok: false; code: 3 | 4 | 5 };
+  { ok: true; body: string; headers: unknown[] } | { ok: false; code: 3 | 4 | 5 };
 
 export const buildDeleteBody = native("mesh.buildDeleteBody") as (
   accountId: string,
