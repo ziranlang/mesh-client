@@ -25,6 +25,33 @@
     "client_id.c",
     "account_request.c"
   ],
+  "windows": {
+    "sources": [
+      "origin.c",
+      "login_wire.c",
+      "keys.c",
+      "backup.c",
+      "policy.c",
+      "backup_operation.c",
+      "backup_wire.c",
+      "release.c",
+      "envelope.c",
+      "bytes.c",
+      "account.c",
+      "social.c",
+      "sync.c",
+      "record.c",
+      "records.c",
+      "events.c",
+      "rewards.c",
+      "entity.c",
+      "device.c",
+      "storage.c",
+      "authorization.c",
+      "client_id.c",
+      "account_request.c"
+    ]
+  },
   "dependencies": [
     "crypto",
     "json"
