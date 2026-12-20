@@ -158,3 +158,31 @@ Applications still supply durable key/storage providers, account selection and
 record merge rules. End-to-end application integration remains in progress.
 Importing an `*-http.ts` adapter or `http.ts` binds the HTTP service. The URL
 core has no networking capability.
+
+`blob.startBlobAuthorization(options, transport)` registers the supplied device
+and returns one signed request's URL and headers without transferring blob bytes.
+`BlobAuthorizationOptions` extends the existing read options with required
+`method: "GET" | "PUT" | "HEAD"` and optional `bodySha256`. PUT requires a lowercase
+64-character SHA-256 digest of the exact binary body. GET/HEAD sign the empty-body
+digest. `startBlobReadAuthorization` continues to authorize GET only.
+
+`revocation.buildDeviceRevocationBody({accountId, appId, deviceId, nonce,
+expiresAt}, sign)` returns the existing server JSON or undefined. Send it with
+the current bearer session to DELETE `/api/v1/account/devices`. It uses the
+existing `mesh-device-revocation-v1` message and injected account signer.
+
+`local.localNodePolicy(json, nodeId, blockedApps)` checks the pinned node and
+rejects outward replication for the listed scopes. `pinnedLocalTransport` and
+`pinnedLocalBinaryTransport` take `{origin, nodeId, blockedApps, current}` and
+probe `/api/v1/node` without credentials before each application request. Both
+set HTTP `localOnly: true`, reject redirects and recheck `current()` before
+sending or returning data. The binary constructor additionally takes the shared
+HTTP `executeBinary` function. Origins must be literal HTTP loopback origins.
+`current()` must check the caller's current account, pinned node and explicit
+per-node consent; device creation and sign-in never grant that consent. These
+APIs create no SSH forwards, discover no peers and enable no synchronization.
+
+The implementations reuse existing Mesh registration and transaction framing,
+the shared JSON reader and HTTP validation/provider code. The revocation message
+matches `mesh-server/internal/authn/device_keys.go`; signing remains injected.
+No new cryptographic algorithm or transport backend is introduced.

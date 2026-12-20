@@ -902,6 +902,18 @@ static ZxValue prepare_header(ZxRuntime *r, ZxValue options, int blob_read) {
   }
   char hash[65];
   sha256_hex(r, body, hash);
+  const char *method = "POST";
+  ZxValue digest = zx_utf8(r, hash);
+  if (blob_read) {
+    ZxValue verb = get(r, options, "method");
+    method = text_is(verb, "PUT") ? "PUT" : text_is(verb, "HEAD") ? "HEAD" : "GET";
+    if (!strcmp(method, "PUT")) {
+      digest = get(r, options, "bodySha256");
+    }
+    if (!lower_hex(digest, 64)) {
+      goto done;
+    }
+  }
   double effective =
       server_now(r, get(r, options, "session"), number(get(r, options, "now")));
   if (effective <= 0 || effective > server_clock_limit) {
@@ -914,10 +926,10 @@ static ZxValue prepare_header(ZxRuntime *r, ZxValue options, int blob_read) {
                       get(r, device, "keyId"),
                       held[0],
                       held[1],
-                      zx_utf8(r, hash),
+                      digest,
                       zx_number(effective + TRANSACTION_EXPIRY)};
   held[2] = zx_mesh_object(r, keys, values, 7);
-  held[3] = blob_read ? request_message(r, held[2], path, "GET")
+  held[3] = blob_read ? request_message(r, held[2], path, method)
                       : owner_message(r, held[2], path);
   if (held[3].type == ZX_VOID || zx_mesh_byte_length(held[3]) >= OWNER_MESSAGE_MAX) {
     goto done;
@@ -933,7 +945,7 @@ static ZxValue prepare_header(ZxRuntime *r, ZxValue options, int blob_read) {
     goto done;
   }
   ZxValue header =
-      blob_read ? request_header(r, held[2], path, "GET", held[0], device_signature)
+      blob_read ? request_header(r, held[2], path, method, held[0], device_signature)
                 : owner_header(r, held[2], path, held[0], device_signature);
   if (header.type == ZX_VOID || zx_mesh_byte_length(header) >= OWNER_HEADER_MAX) {
     goto done;
@@ -1158,6 +1170,8 @@ static void send_request(ZxRuntime *r, ZxValue state) {
       state_get(r, state, "random"),      state_get(r, state, "path"),
       state_get(r, state, "body")};
   held = zx_mesh_object(r, keys, values, 9);
+  zx_set(r, held, zx_utf8(r, "method"), state_get(r, state, "method"));
+  zx_set(r, held, zx_utf8(r, "bodySha256"), state_get(r, state, "bodySha256"));
   int blob_read = zx_truth(state_get(r, state, "blobRead"));
   held = prepare_header(r, held, blob_read);
   ZxValue prepared = held;
@@ -1323,6 +1337,9 @@ static ZxValue start_owner_mode(ZxRuntime *r, const ZxValue *a, size_t n,
   ZxValue state = zx_mesh_object(r, keys, values, sizeof values / sizeof *values);
   ZxRoots root = {r->roots, &state, 1};
   r->roots = &root;
+  ZxValue method = blob_read == 1 ? zx_utf8(r, "GET") : get(r, options, "method");
+  state_set(r, state, "method", method);
+  state_set(r, state, "bodySha256", get(r, options, "bodySha256"));
   ZxValue now = zx_call(r, state_get(r, state, "clock"), NULL, 0);
   ZxValue origin = state_get(r, state, "origin"), body = state_get(r, state, "body");
   ZxValue reply_max = state_get(r, state, "replyMax");
@@ -1331,6 +1348,11 @@ static ZxValue start_owner_mode(ZxRuntime *r, const ZxValue *a, size_t n,
     fail_code(r, state, 1);
   } else if (!hex64(state_get(r, state, "accountId"))) {
     fail_code(r, state, 2);
+  } else if (blob_read && ((!text_is(method, "GET") && !text_is(method, "PUT") &&
+                            !text_is(method, "HEAD")) ||
+                           (text_is(method, "PUT") &&
+                            !lower_hex(get(r, options, "bodySha256"), 64)))) {
+    fail_code(r, state, 3);
   } else if ((blob_read
                   ? !blob_route(r, get(r, options, "path"))
                   : !owner_route(get(r, options, "path")) || !length_of(r, body)) ||
@@ -1372,7 +1394,12 @@ ZxValue zx_mesh_start_blob_authorization(ZxRuntime *r, ZxValue options,
 
 static ZxValue start_blob_read(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
   (void)self;
-  return zx_mesh_start_blob_authorization(r, arg(a, n, 0), arg(a, n, 1));
+  return start_owner_mode(r, a, n, 1);
+}
+
+static ZxValue start_blob(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
+  (void)self;
+  return start_owner_mode(r, a, n, 2);
 }
 
 static ZxValue native_grant_valid(ZxRuntime *r, ZxValue self, const ZxValue *a,
@@ -1648,4 +1675,5 @@ void zx_mesh_register_authorization(ZxRuntime *r) {
   zx_register_native(r, "mesh.prepareGrantApproval", native_prepare_approval);
   zx_register_native(r, "mesh.startOwnerAuthorization", start_owner);
   zx_register_native(r, "mesh.startBlobReadAuthorization", start_blob_read);
+  zx_register_native(r, "mesh.startBlobAuthorization", start_blob);
 }

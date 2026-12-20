@@ -143,13 +143,21 @@
     "url": {
       "source": "url.ts",
       "kind": "library"
+    },
+    "local": {
+      "source": "local.ts",
+      "kind": "library"
+    },
+    "revocation": {
+      "source": "revocation.ts",
+      "kind": "library"
     }
   },
   "dependencies": {
     "ziran/argon2id": "a6c72f4fe16e2b5b52f0cd417eaab1dd512df257",
     "ziran/bytes": "088119b7cfea01cd8d94c22e28276c6c62181f70",
     "ziran/crypto": "c434f24a69c7367d21681fc9241e748db29a639f",
-    "ziran/http": "8539d50a7f2ead537a62d3ddc481ac3e965671f3",
+    "ziran/http": "36eaada058c19339ccabd8ff7bbf94d9894e44fe",
     "ziran/json": "12f293fe81eee7357c384f87f4fb953eb97e6230",
     "ziran/mldsa44": "5c3d8fd0740e34fa2b59e52af26bb4bb1e92f3f4",
     "ziran/oqs": "1877b737f9bb1bb0c7d458877d5c313ad2992fa6",
