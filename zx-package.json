@@ -175,7 +175,8 @@
       "wire.h",
       "ziran_mesh.h",
       "signed_protocol.h",
-      "signed_protocol.c"
+      "signed_protocol.c",
+      "record_wire.h"
     ]
   },
   "assets": [

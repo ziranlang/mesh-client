@@ -1,6 +1,8 @@
 #include "wire.h"
+#include "record_wire.h"
 #include "zx/heap.h"
 #include "zx/json.h"
+#include <stdlib.h>
 
 enum {
   RECORD_KEY_BYTES = 32,
@@ -60,9 +62,30 @@ static ZxValue aad_v1(ZxRuntime *r, RecordHeader header) {
   return zx_mesh_object(r, keys, values, 5);
 }
 
+static int portable_metadata(RecordHeader h, char text[5][257],
+                             ZxMeshRecordMetadata *m) {
+  if (!valid_identity(h) || !zx_mesh_record_label(h.schema, RECORD_LABEL_LIMIT)) {
+    return 0;
+  }
+  ZxValue fields[] = {h.account, h.app, h.collection, h.id, h.schema};
+  for (size_t i = 0; i < 5; i++) {
+    for (size_t j = 0; j < fields[i].heap->length; j++) {
+      text[i][j] = (char)fields[i].heap->text[j];
+    }
+    text[i][fields[i].heap->length] = 0;
+  }
+  *m = (ZxMeshRecordMetadata){text[0], text[1], text[2], text[3], text[4]};
+  return 1;
+}
+
 ZxValue zx_mesh_record_aad(ZxRuntime *r, ZxValue header) {
-  ZxValue value = aad_v1(r, read_header(r, header));
-  return value.type == ZX_VOID ? value : zx_json_stringify(r, value);
+  char fields[5][257], out[ZX_MESH_RECORD_AAD_CAPACITY];
+  ZxMeshRecordMetadata m;
+  if (!portable_metadata(read_header(r, header), fields, &m)) {
+    return zx_void();
+  }
+  size_t length = zx_mesh_record_v1_aad(&m, out, sizeof out);
+  return length ? zx_utf8_bytes(r, out, length) : zx_void();
 }
 
 static ZxValue record_aad(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
@@ -104,7 +127,7 @@ static ZxValue call(ZxRuntime *r, const char *name, const ZxValue *args, size_t 
 }
 
 static ZxValue encode_aad_v1(ZxRuntime *r, ZxValue value) {
-  ZxValue text = zx_json_stringify(r, value);
+  ZxValue text = zx_mesh_record_aad(r, value);
   return zx_mesh_encode_utf8(r, text);
 }
 
@@ -140,14 +163,36 @@ ZxValue zx_mesh_seal_record_v1(ZxRuntime *r, ZxValue metadata, ZxValue key,
   if (sealed.type == ZX_VOID) {
     return sealed;
   }
-  const char *keys[] = {"aad", "alg", "ciphertext", "key_id", "nonce", "profile"};
-  ZxValue values[] = {aad,
-                      zx_utf8(r, record_algorithm),
-                      zx_mesh_encode_base64url(r, sealed),
-                      header.key,
-                      zx_mesh_encode_base64url(r, nonce),
-                      zx_utf8(r, record_profile)};
-  return zx_json_stringify(r, zx_mesh_object(r, keys, values, 6));
+  char fields[5][257], key_id[129];
+  ZxMeshRecordMetadata m;
+  if (!portable_metadata(header, fields, &m)) {
+    return zx_void();
+  }
+  for (size_t i = 0; i < header.key.heap->length; i++) {
+    key_id[i] = (char)header.key.heap->text[i];
+  }
+  key_id[header.key.heap->length] = 0;
+  ZxValue held[3] = {sealed, zx_void(), zx_void()};
+  ZxRoots roots = {r->roots, held, 3};
+  r->roots = &roots;
+  held[1] = zx_mesh_encode_base64url(r, sealed);
+  held[2] = zx_mesh_encode_base64url(r, nonce);
+  size_t sealed_length, nonce_length;
+  char *sealed_text = zx_to_utf8_bytes(r, held[1], &sealed_length);
+  char *nonce_text = zx_to_utf8_bytes(r, held[2], &nonce_length);
+  size_t length =
+      zx_mesh_record_v1_encoded(&m, key_id, nonce_text, sealed_text, NULL, 0);
+  char *out = length ? malloc(length + 1) : NULL;
+  ZxValue result = zx_void();
+  if (out && zx_mesh_record_v1_encoded(&m, key_id, nonce_text, sealed_text, out,
+                                       length + 1) == length) {
+    result = zx_utf8_bytes(r, out, length);
+  }
+  free(out);
+  free(nonce_text);
+  free(sealed_text);
+  r->roots = roots.parent;
+  return result;
 }
 
 static ZxValue seal_v1(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
@@ -193,7 +238,7 @@ static ZxValue open_v1(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n
   ZxValue aad = aad_v1(r, header);
   ZxValue fields[6] = {0};
   if (aad.type == ZX_VOID || !v1_fields(r, args[2], fields) ||
-      !raw_aad_matches(fields[0], zx_json_stringify(r, aad))) {
+      !raw_aad_matches(fields[0], zx_mesh_record_aad(r, args[0]))) {
     return zx_void();
   }
   for (size_t i = 1; i < 6; i++) {

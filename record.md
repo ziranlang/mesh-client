@@ -6,6 +6,31 @@ Base64url modules, without binding a service, generating keys or nonces, selecti
 an account or starting transport. The caller supplies a content key and a fresh
 24-byte nonce for every seal under that key.
 
+Standalone C99 providers include `record_wire.h` (included in package host files).
+`ZxMeshRecordMetadata` holds `account_id`, `app_id`, `collection`, `id`, `schema`.
+`zx_mesh_record_v1_aad(&metadata, output, capacity)` returns exact compact AAD.
+Pass those bytes to the existing encryption provider, then call
+`zx_mesh_record_v1_envelope(&metadata, key_id, nonce24, sealed, sealed_size,
+output, capacity)` with its ciphertext including the 16-byte tag. These helpers
+return the byte length excluding NUL or zero on invalid input/short output.
+Passing NULL output and zero capacity measures the result; allocate length plus
+one. Buffers must not overlap, and strings must be NUL-terminated. Writable
+output is empty on failure. This serializer performs no encryption or validation
+of a cryptographic tag; providers and key/nonce ownership stay with the caller.
+
+`zx_mesh_record_v1_encoded` serves adapters already holding canonical unpadded
+Base64url nonce and ciphertext strings. The existing `record.c` API reuses these
+same serializers for AAD, sealing output and canonical AAD checking. Base64url
+groups reuse the BSD-3-Clause byte module's portable helper; no algorithm or
+external code was added. The SDK crypto call and v2 format remain unchanged.
+
+Run `python3 record_wire_test.py` for strict C99 compilation and disposable
+offline byte fixtures, including all Base64url remainders, exact capacities,
+invalid metadata and the original 8 MiB boundary. These fixtures use synthetic
+sealed bytes and independently express the established JSON wire; they test
+serialization, not encryption or live interoperability. The test shared object
+uses the existing `build/` and is removed on completion.
+
 `RecordMetadata` uses the original names: `account_id`, `app_id`, `collection`,
 `id`, and `schema`. Account IDs are exactly 64 lowercase hex characters. Other
 metadata contains only ASCII letters, digits, `-`, `.`, `:`, and `_`, with the

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Share the exact v1 record AAD and envelope serializer through a portable C99
+  header, reused by the existing record API with its encryption provider unchanged.
 - Add explicit portable C99 SignedProtocolDaochi login, device registration and
   GET/POST/PUT/HEAD/DELETE transaction serialization with precomputed body
   digests and caller-owned signers, preserving the existing Mesh wire paths.
