@@ -1,6 +1,6 @@
 #include "wire.h"
 #include "zx/heap.h"
-#include "zx/json.h"
+#include "json-wire.h"
 
 enum {
   TRANSACTION_MESSAGE_MAX = 4096,
@@ -200,14 +200,14 @@ static ZxValue signed_json(ZxRuntime *r, const char *const *keys, ZxValue *value
                            size_t count, size_t expiry_index) {
   double expiry = values[expiry_index].number;
   if (isfinite(expiry)) {
-    return zx_json_stringify(r, zx_mesh_object(r, keys, values, count));
+    return zx_mesh_json_write(r, zx_mesh_object(r, keys, values, count));
   }
   // The released transcript interpolates the expiry directly. Preserve its
   // literal spelling even for a caller-supplied non-finite server time.
-  ZxValue before = zx_json_stringify(r, zx_mesh_object(r, keys, values, expiry_index));
-  ZxValue after = zx_json_stringify(r, zx_mesh_object(r, keys + expiry_index + 1,
-                                                      values + expiry_index + 1,
-                                                      count - expiry_index - 1));
+  ZxValue before = zx_mesh_json_write(r, zx_mesh_object(r, keys, values, expiry_index));
+  ZxValue after = zx_mesh_json_write(r, zx_mesh_object(r, keys + expiry_index + 1,
+                                                       values + expiry_index + 1,
+                                                       count - expiry_index - 1));
   ZxValue text = zx_string(r, before.heap->text, before.heap->length - 1);
   text = zx_binary(r, 0, text, zx_utf8(r, ",\"expires_at\":"));
   text = zx_binary(r, 0, text, zx_text(r, values[expiry_index]));

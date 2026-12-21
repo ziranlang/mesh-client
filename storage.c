@@ -1,6 +1,6 @@
 #include "wire.h"
 #include "ziran_crypto.h"
-#include "zx/json.h"
+#include "json-wire.h"
 #include <stdlib.h>
 
 static const double maximum_seconds = 9007199254740991.0;
@@ -165,9 +165,9 @@ static ZxValue read_registration(ZxRuntime *r, ZxValue text, ZxValue scope,
                          zx_number(REGISTRATION_TEXT_LIMIT)))) {
     return zx_void();
   }
-  ZxValue decoded = zx_json_parse(r, text, 1);
-  ZxValue fields = member(r, decoded, "value");
-  if (!zx_truth(member(r, decoded, "ok")) || fields.type != ZX_OBJECT) {
+  ZiranJsonHostResult decoded = ziran_json_host_read(r, text);
+  ZxValue fields = decoded.value;
+  if (decoded.error || fields.type != ZX_OBJECT) {
     return zx_void();
   }
   const char *names[] = {"server", "account",    "app",       "client",
@@ -281,7 +281,7 @@ static ZxValue write_registration(ZxRuntime *r, ZxValue self, const ZxValue *a,
   for (size_t i = 0; i < 7; i++) {
     values[i] = member(r, hint, from[i]);
   }
-  return zx_json_stringify(r, zx_mesh_object(r, keys, values, 7));
+  return zx_mesh_json_write(r, zx_mesh_object(r, keys, values, 7));
 }
 
 static ZxValue restore_session(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {

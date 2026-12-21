@@ -1,6 +1,6 @@
 #include "wire.h"
 #include "ziran_crypto.h"
-#include "zx/json.h"
+#include "json-wire.h"
 #include "zx/sha256.h"
 #include <math.h>
 #include <stdlib.h>
@@ -98,14 +98,13 @@ static ZxValue encode_login(ZxRuntime *r, ZxValue identity, ZxValue code,
     keys[count] = "two_factor_code";
     values[count++] = code;
   }
-  ZxValue body = zx_json_stringify(r, zx_mesh_object(r, keys, values, count));
+  ZxValue body = zx_mesh_json_write(r, zx_mesh_object(r, keys, values, count));
   return zx_mesh_utf8_under(r, body, 4096) ? body : zx_void();
 }
 
 ZxValue zx_mesh_decode_object(ZxRuntime *r, ZxValue text) {
-  ZxValue decoded = zx_json_parse(r, text, 1);
-  ZxValue value = zx_mesh_field(r, decoded, "value");
-  return value.type == ZX_OBJECT ? value : zx_void();
+  ZiranJsonHostResult decoded = ziran_json_host_read(r, text);
+  return !decoded.error && decoded.value.type == ZX_OBJECT ? decoded.value : zx_void();
 }
 
 static ZxValue account_identity(ZxRuntime *r, ZxValue self, const ZxValue *a,
@@ -564,9 +563,9 @@ ZxValue zx_mesh_start_login(ZxRuntime *r, ZxValue self, const ZxValue *args, siz
   ZxValue in_body = zx_mesh_field(r, options, "twoFactorInBody");
   in_body = zx_boolean(in_body.type == ZX_BOOLEAN && zx_truth(in_body));
   ZxValue grant = optional_grant(r, zx_mesh_field(r, options, "passwordGrant"));
-  const char *fields[] = {"origin",          "identity", "clock", "sign",
-                          "twoFactor",       "twoFactorInBody", "stage", "id",
-                          "transport",       "final",    "passwordGrant"};
+  const char *fields[] = {"origin",    "identity",        "clock",        "sign",
+                          "twoFactor", "twoFactorInBody", "stage",        "id",
+                          "transport", "final",           "passwordGrant"};
   ZxValue values[] = {origin,
                       identity,
                       clock,

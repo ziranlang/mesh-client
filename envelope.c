@@ -1,7 +1,7 @@
 #include "wire.h"
 #include "ziran_crypto.h"
 #include "zx/heap.h"
-#include "zx/json.h"
+#include "json-wire.h"
 
 enum {
   PUBLIC_BYTES = 1184,
@@ -165,7 +165,11 @@ static int envelope_fields(ZxRuntime *r, ZxValue text, uint8_t kem[KEM_BYTES],
     if (wire.type != ZX_STRING || wire.heap->length < 2 || wire.heap->text[0] != '"') {
       return 0;
     }
-    ZxValue hex = zx_json_parse(r, wire, 0);
+    ZiranJsonHostResult decoded = ziran_json_host_read(r, wire);
+    if (decoded.error) {
+      return 0;
+    }
+    ZxValue hex = decoded.value;
     if (!zx_mesh_lower_hex(hex, sizes[i] * 2) ||
         !zx_hex_decode(hex.heap->text, outputs[i], sizes[i])) {
       return 0;
@@ -223,7 +227,7 @@ static ZxValue seal_collection_key(ZxRuntime *r, ZxValue self, const ZxValue *a,
     fields[1] = zx_mesh_encode_hex(r, zx_mesh_field(r, encapsulated, "ciphertext"));
     fields[2] = zx_mesh_encode_hex(r, nonce_array);
     fields[3] = zx_utf8_bytes(r, sealed_hex, sizeof sealed_hex);
-    result = zx_json_stringify(r, zx_mesh_object(r, names, fields, 4));
+    result = zx_mesh_json_write(r, zx_mesh_object(r, names, fields, 4));
     r->roots = field_root.parent;
   }
   r->roots = root.parent;

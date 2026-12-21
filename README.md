@@ -191,3 +191,7 @@ matches `mesh-server/internal/authn/device_keys.go`; signing remains injected.
 No new cryptographic algorithm or transport backend is introduced.
 
 Entity-specific encrypted records, account backups and seed derivation live in `waozi/entity`. Portable Daochi request signing and record serialization remain in `signed_protocol.h` and `record_wire.h`.
+
+Native JSON messages use `ziran/json`'s raw-data codec. `json-wire.h` preserves
+Mesh's released number spellings using the value-free shortest-digit core in
+`ziran/math`; it does not invoke language getters or serialization hooks.

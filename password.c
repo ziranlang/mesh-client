@@ -1,6 +1,6 @@
 #include "wire.h"
 #include "ziran_crypto.h"
-#include "zx/json.h"
+#include "json-wire.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -176,9 +176,8 @@ static ZxValue password_proof(ZxRuntime *r, ZxValue derived) {
 }
 
 static ZxValue erase_secrets(ZxRuntime *r, ZxValue state) {
-  static const char *const secrets[] = {"password", "newPassword", "proof",
-                                        "newProof", "sign",        "twoFactor",
-                                        "body",     "session"};
+  static const char *const secrets[] = {"password", "newPassword", "proof", "newProof",
+                                        "sign",     "twoFactor",   "body",  "session"};
   for (size_t i = 0; i < sizeof secrets / sizeof *secrets; i++) {
     set(r, state, secrets[i], zx_void());
   }
@@ -241,7 +240,7 @@ static int send(ZxRuntime *r, ZxValue state, const char *method, ZxValue path,
 
 static int send_json(ZxRuntime *r, ZxValue state, const char *path,
                      const char *const *names, const ZxValue *values, size_t count) {
-  ZxValue body = zx_json_stringify(r, zx_mesh_object(r, names, values, count));
+  ZxValue body = zx_mesh_json_write(r, zx_mesh_object(r, names, values, count));
   ZxRoots root = {r->roots, &body, 1};
   r->roots = &root;
   int sent = send(r, state, "POST", zx_utf8(r, path), json_headers(r), body,
@@ -358,7 +357,8 @@ static ZxValue operation(ZxRuntime *r, ZxValue state, ZxNative poll, ZxNative ca
                         2);
 }
 
-static ZxValue cancel_operation(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
+static ZxValue cancel_operation(ZxRuntime *r, ZxValue self, const ZxValue *a,
+                                size_t n) {
   (void)a;
   (void)n;
   ZxValue state = self.heap->items[0];
@@ -477,9 +477,9 @@ static ZxValue poll_verify(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t 
     }
     stage(r, state, "verify");
     const char *names[] = {"name", "proof", "client_id", "origin"};
-    ZxValue values[] = {zx_mesh_field(r, state, "name"), zx_mesh_field(r, state, "proof"),
-                        zx_mesh_field(r, state, "clientId"),
-                        zx_mesh_field(r, state, "origin")};
+    ZxValue values[] = {
+        zx_mesh_field(r, state, "name"), zx_mesh_field(r, state, "proof"),
+        zx_mesh_field(r, state, "clientId"), zx_mesh_field(r, state, "origin")};
     int sent = send_json(r, state, "/api/v1/account/password/verify", names, values, 4);
     set(r, state, "proof", zx_void());
     return sent ? pending(r) : fail(r, state, "node");
@@ -628,8 +628,7 @@ static int signed_text(ZxRuntime *r, ZxValue state, ZxValue options) {
   copy(r, state, options, "operationId");
   copy(r, state, options, "now");
   ZxValue code = zx_mesh_field(r, options, "twoFactor");
-  set(r, state, "twoFactor",
-      code.type == ZX_STRING ? code : zx_utf8(r, ""));
+  set(r, state, "twoFactor", code.type == ZX_STRING ? code : zx_utf8(r, ""));
   ZxValue signer_args[] = {keys, zx_mesh_field(r, options, "provider")};
   set(r, state, "sign", zx_mesh_account_signer(r, zx_void(), signer_args, 2));
   return zx_mesh_lower_hex(account, 64) &&
@@ -641,15 +640,14 @@ static int signed_text(ZxRuntime *r, ZxValue state, ZxValue options) {
 
 static const char *enroll_error(ZxRuntime *r, ZxValue reply) {
   ZxValue error = reply_error(r, reply);
-  static const char *const known[][2] = {
-      {"username taken", "username-taken"},
-      {"username reserved", "username-reserved"},
-      {"username premium", "username-premium"},
-      {"username mismatch", "username-mismatch"},
-      {"invalid username", "username-invalid"},
-      {"password exists", "password-exists"},
-      {"invalid password", "password"},
-      {"no password", "no-password"}};
+  static const char *const known[][2] = {{"username taken", "username-taken"},
+                                         {"username reserved", "username-reserved"},
+                                         {"username premium", "username-premium"},
+                                         {"username mismatch", "username-mismatch"},
+                                         {"invalid username", "username-invalid"},
+                                         {"password exists", "password-exists"},
+                                         {"invalid password", "password"},
+                                         {"no password", "no-password"}};
   for (size_t i = 0; i < sizeof known / sizeof *known; i++) {
     if (zx_mesh_text_is(error, known[i][0])) {
       return known[i][1];
@@ -715,14 +713,12 @@ static ZxValue poll_signed(ZxRuntime *r, ZxValue state, const char *path,
 static ZxValue enroll_body(ZxRuntime *r, ZxValue state) {
   const char *names[] = {"user_id_hash", "public_key", "client_id", "operation_id",
                          "username",     "salt",       "proof"};
-  ZxValue values[] = {zx_mesh_field(r, state, "accountId"),
-                      zx_mesh_field(r, state, "publicKey"),
-                      zx_mesh_field(r, state, "clientId"),
-                      zx_mesh_field(r, state, "operationId"),
-                      zx_mesh_field(r, state, "username"),
-                      zx_mesh_field(r, state, "salt"),
-                      zx_mesh_field(r, state, "proof")};
-  return zx_json_stringify(r, zx_mesh_object(r, names, values, 7));
+  ZxValue values[] = {
+      zx_mesh_field(r, state, "accountId"), zx_mesh_field(r, state, "publicKey"),
+      zx_mesh_field(r, state, "clientId"),  zx_mesh_field(r, state, "operationId"),
+      zx_mesh_field(r, state, "username"),  zx_mesh_field(r, state, "salt"),
+      zx_mesh_field(r, state, "proof")};
+  return zx_mesh_json_write(r, zx_mesh_object(r, names, values, 7));
 }
 
 static ZxValue poll_enroll(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
@@ -792,13 +788,11 @@ static ZxValue read_change(ZxRuntime *r, ZxValue state, ZxValue reply) {
 static ZxValue change_body(ZxRuntime *r, ZxValue state) {
   const char *names[] = {"user_id_hash", "client_id", "operation_id",
                          "proof",        "salt",      "new_proof"};
-  ZxValue values[] = {zx_mesh_field(r, state, "accountId"),
-                      zx_mesh_field(r, state, "clientId"),
-                      zx_mesh_field(r, state, "operationId"),
-                      zx_mesh_field(r, state, "proof"),
-                      zx_mesh_field(r, state, "newSalt"),
-                      zx_mesh_field(r, state, "newProof")};
-  return zx_json_stringify(r, zx_mesh_object(r, names, values, 6));
+  ZxValue values[] = {
+      zx_mesh_field(r, state, "accountId"),   zx_mesh_field(r, state, "clientId"),
+      zx_mesh_field(r, state, "operationId"), zx_mesh_field(r, state, "proof"),
+      zx_mesh_field(r, state, "newSalt"),     zx_mesh_field(r, state, "newProof")};
+  return zx_mesh_json_write(r, zx_mesh_object(r, names, values, 6));
 }
 
 static ZxValue poll_change(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
@@ -918,8 +912,8 @@ static ZxValue start_logout(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t
   ZxValue account = zx_mesh_field(r, bound, "accountId");
   ZxValue origin = zx_mesh_field(r, state, "origin");
   if (!zx_truth(origin) ||
-      !zx_truth(zx_binary(r, 6, zx_mesh_node_origin(r, zx_mesh_field(r, bound, "origin")),
-                          origin))) {
+      !zx_truth(zx_binary(
+          r, 6, zx_mesh_node_origin(r, zx_mesh_field(r, bound, "origin")), origin))) {
     fail(r, state, "origin");
   } else if (token.type != ZX_STRING || !token.heap->length ||
              !zx_mesh_lower_hex(account, 64)) {

@@ -1,6 +1,6 @@
 #include "wire.h"
 #include "ziran_crypto.h"
-#include "zx/json.h"
+#include "json-wire.h"
 #include <stdlib.h>
 
 static const double integer_limit = 9007199254740991.0;
@@ -277,9 +277,9 @@ static ZxValue member_string(ZxRuntime *r, ZxValue item, double maximum) {
       item.heap->length < 2) {
     return zx_void();
   }
-  ZxValue decoded = zx_json_parse(r, item, 1), text = get(r, decoded, "value");
-  if (!zx_truth(get(r, decoded, "ok")) || text.type != ZX_STRING ||
-      zx_mesh_byte_length(text) > maximum) {
+  ZiranJsonHostResult decoded = ziran_json_host_read(r, item);
+  ZxValue text = decoded.value;
+  if (decoded.error || text.type != ZX_STRING || zx_mesh_byte_length(text) > maximum) {
     return zx_void();
   }
   for (size_t i = 0; i < text.heap->length; i++) {
@@ -320,7 +320,7 @@ static int whole_json(ZxValue json) {
 }
 
 static void quote(ZxRuntime *r, Text *out, ZxValue text) {
-  ZxValue quoted = zx_json_stringify(r, text);
+  ZxValue quoted = zx_mesh_json_write(r, text);
   const uint16_t *q = quoted.heap->text;
   size_t length = quoted.heap->length;
   for (size_t i = 0; i < length; i++) {
@@ -1071,7 +1071,7 @@ static ZxValue request_value(ZxRuntime *r, ZxValue target, ZxValue headers,
 
 static void json_text(ZxRuntime *r, Text *out, const char *prefix, ZxValue item) {
   ascii(out, prefix);
-  value(r, out, zx_json_stringify(r, item));
+  value(r, out, zx_mesh_json_write(r, item));
 }
 
 static void send_registration(ZxRuntime *r, ZxValue state) {

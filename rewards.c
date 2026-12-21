@@ -1,13 +1,13 @@
 #include "wire.h"
 #include "zx/heap.h"
-#include "zx/json.h"
+#include "json-wire.h"
 
 static ZxValue reward_body(ZxRuntime *r, ZxValue reward) {
   if (!zx_mesh_identifier(reward, 1, 64)) {
     return zx_void();
   }
   const char *keys[] = {"reward"};
-  return zx_json_stringify(r, zx_mesh_object(r, keys, &reward, 1));
+  return zx_mesh_json_write(r, zx_mesh_object(r, keys, &reward, 1));
 }
 
 static int contains(const ZxHeap *text, const char *literal) {

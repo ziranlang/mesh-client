@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use the JSON module's raw-data codec with the existing Mesh number spelling.
+
 - Pin `http bff0d365`, which pins the committed `host` byte-string revision, `json 12c186f3`, `crypto 116a47f5` and `storage c099c5dc`.
 
 - Add the `password` entry for the Mesh password credential v1: canonical

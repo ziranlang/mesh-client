@@ -1,5 +1,5 @@
 #include "wire.h"
-#include "zx/json.h"
+#include "json-wire.h"
 
 static const char delete_path[] = "/api/v1/account/delete";
 static const char json[] = "application/json";
@@ -17,7 +17,7 @@ static ZxValue default_value(ZxValue value, ZxValue fallback) {
 
 static ZxValue json_body(ZxRuntime *r, const char *const *keys, const ZxValue *values,
                          size_t count, size_t limit) {
-  ZxValue body = zx_json_stringify(r, zx_mesh_object(r, keys, values, count));
+  ZxValue body = zx_mesh_json_write(r, zx_mesh_object(r, keys, values, count));
   if (!zx_mesh_utf8_under(r, body, limit)) {
     return zx_void();
   }
