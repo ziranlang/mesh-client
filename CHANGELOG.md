@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pin `http bff0d365`, which pins the committed `host` byte-string revision, `json 12c186f3`, `crypto 116a47f5` and `storage c099c5dc`.
+
 - Add the `password` entry for the Mesh password credential v1: canonical
   sign-in names, exact-byte password checks, the Argon2id proof, password
   grants, signed enrollment and change, session logout and the
