@@ -3,6 +3,7 @@
   "sources": [
     "origin.c",
     "login_wire.c",
+    "password.c",
     "keys.c",
     "recovery.c",
     "policy.c",
@@ -25,6 +26,7 @@
     "sources": [
       "origin.c",
       "login_wire.c",
+      "password.c",
       "keys.c",
       "recovery.c",
       "policy.c",

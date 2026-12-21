@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Add the `password` entry for the Mesh password credential v1: canonical
+  sign-in names, exact-byte password checks, the Argon2id proof, password
+  grants, signed enrollment and change, session logout and the
+  `account-password-v1` capability probe. Login accepts an optional
+  `passwordGrant`; without it the body is unchanged.
+- Compare bound account-request sessions without the Lua runtime.
+
 - Move account backups, Entity record encryption and seed derivation to waozi/entity; retain portable Daochi wire APIs and recovery documents.
 
 - Share the exact v1 record AAD and envelope serializer through a portable C99

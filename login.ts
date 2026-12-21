@@ -19,6 +19,9 @@ export interface LoginOptions {
   now: () => number;
   twoFactor?: string;
   twoFactorInBody?: boolean;
+  /** A grant from `startPasswordVerify`; sent only to nodes that list
+   * `account-password-v1`. Omit it for the unchanged login body. */
+  passwordGrant?: string;
 }
 
 export interface BoundSession {

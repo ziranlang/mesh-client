@@ -38,5 +38,6 @@ export const prepareLogin: (
   challenge: string,
   sign: Signer,
   twoFactor?: string,
-  twoFactorInBody?: boolean
+  twoFactorInBody?: boolean,
+  passwordGrant?: string
 ) => PreparedLogin = native("mesh.prepareLogin");

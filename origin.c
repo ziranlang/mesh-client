@@ -17,6 +17,7 @@ ZxValue zx_mesh_node_origin(ZxRuntime *r, ZxValue value) {
 void zx_mesh_register(ZxRuntime *r, void *platform) {
   (void)platform;
   zx_mesh_register_login(r);
+  zx_mesh_register_password(r);
   zx_mesh_register_keys(r);
   zx_mesh_register_recovery(r);
   zx_mesh_register_policy(r);

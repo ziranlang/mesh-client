@@ -48,19 +48,51 @@ static ZxValue optional_code(ZxRuntime *r, const ZxValue *args, size_t n, size_t
   return n > at && args[at].type != ZX_VOID ? args[at] : zx_utf8(r, "");
 }
 
-static ZxValue encode_login(ZxRuntime *r, ZxValue identity, ZxValue code) {
+// A password grant from /api/v1/account/password/verify: base64url text.
+static int grant_valid(ZxValue grant) {
+  if (grant.type == ZX_VOID) {
+    return 1;
+  }
+  if (grant.type != ZX_STRING || grant.heap->length < 16 || grant.heap->length > 512) {
+    return 0;
+  }
+  for (size_t i = 0; i < grant.heap->length; i++) {
+    unsigned c = grant.heap->text[i];
+    if (!(c >= '0' && c <= '9') && !(c >= 'a' && c <= 'z') && !(c >= 'A' && c <= 'Z') &&
+        c != '-' && c != '_') {
+      return 0;
+    }
+  }
+  return 1;
+}
+
+static ZxValue optional_grant(ZxRuntime *r, ZxValue value) {
+  (void)r;
+  return value.type == ZX_STRING && value.heap->length ? value : zx_void();
+}
+
+static ZxValue encode_login(ZxRuntime *r, ZxValue identity, ZxValue code,
+                            ZxValue grant) {
   ZxValue client = zx_mesh_field(r, identity, "clientId");
   if (client.type != ZX_STRING || !client.heap->length || contains_nul(client) ||
-      !zx_mesh_two_factor_code(code)) {
+      !zx_mesh_two_factor_code(code) || !grant_valid(grant)) {
     return zx_void();
   }
-  const char *keys[] = {"user_id_hash", "client_id", "public_key", NULL, NULL};
-  ZxValue values[] = {zx_mesh_field(r, identity, "accountId"), client,
-                      zx_mesh_field(r, identity, "publicKey"), zx_void(), zx_void()};
+  const char *keys[] = {"user_id_hash", "client_id", "public_key", NULL, NULL, NULL};
+  ZxValue values[] = {zx_mesh_field(r, identity, "accountId"),
+                      client,
+                      zx_mesh_field(r, identity, "publicKey"),
+                      zx_void(),
+                      zx_void(),
+                      zx_void()};
   size_t count = 3;
   if (zx_truth(zx_mesh_field(r, identity, "restore"))) {
     keys[count] = "restore";
     values[count++] = zx_boolean(1);
+  }
+  if (grant.type == ZX_STRING) {
+    keys[count] = "password_grant";
+    values[count++] = grant;
   }
   if (code.heap->length) {
     keys[count] = "two_factor_code";
@@ -84,8 +116,9 @@ static ZxValue account_identity(ZxRuntime *r, ZxValue self, const ZxValue *a,
 
 static ZxValue login_body(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {
   (void)self;
-  return n && account_valid(r, a[0]) ? encode_login(r, a[0], optional_code(r, a, n, 1))
-                                     : zx_void();
+  return n && account_valid(r, a[0])
+             ? encode_login(r, a[0], optional_code(r, a, n, 1), zx_void())
+             : zx_void();
 }
 
 ZxValue zx_mesh_challenge_path(ZxRuntime *r, ZxValue account) {
@@ -188,7 +221,8 @@ ZxValue zx_mesh_prepare_login(ZxRuntime *r, ZxValue self, const ZxValue *a, size
   }
   ZxValue code = optional_code(r, a, n, 3);
   int code_in_body = n > 4 && zx_truth(a[4]);
-  ZxValue body = encode_login(r, a[0], code_in_body ? code : zx_utf8(r, ""));
+  ZxValue grant = n > 5 ? optional_grant(r, a[5]) : zx_void();
+  ZxValue body = encode_login(r, a[0], code_in_body ? code : zx_utf8(r, ""), grant);
   if (body.type == ZX_VOID || !zx_mesh_two_factor_code(code)) {
     return prepare_error(r, 3);
   }
@@ -348,6 +382,7 @@ static void login_set(ZxRuntime *r, ZxValue state, const char *key, ZxValue valu
 static void erase_login_secret(ZxRuntime *r, ZxValue state) {
   login_set(r, state, "sign", zx_void());
   login_set(r, state, "twoFactor", zx_utf8(r, ""));
+  login_set(r, state, "passwordGrant", zx_void());
 }
 
 static ZxValue finish_login(ZxRuntime *r, ZxValue state, ZxValue result) {
@@ -420,13 +455,16 @@ static ZxValue continue_login(ZxRuntime *r, ZxValue state, ZxValue status,
     return fail_code(r, state,
                      status.type == ZX_NUMBER && status.number == 401.0 ? 7 : 4);
   }
-  ZxValue args[] = {
-      zx_mesh_field(r, state, "identity"), body, zx_mesh_field(r, state, "sign"),
-      zx_mesh_field(r, state, "twoFactor"), zx_mesh_field(r, state, "twoFactorInBody")};
+  ZxValue args[] = {zx_mesh_field(r, state, "identity"),
+                    body,
+                    zx_mesh_field(r, state, "sign"),
+                    zx_mesh_field(r, state, "twoFactor"),
+                    zx_mesh_field(r, state, "twoFactorInBody"),
+                    zx_mesh_field(r, state, "passwordGrant")};
   if (args[2].type == ZX_VOID) {
     return fail_code(r, state, 5);
   }
-  ZxValue prepared = zx_mesh_prepare_login(r, zx_void(), args, 5);
+  ZxValue prepared = zx_mesh_prepare_login(r, zx_void(), args, 6);
   erase_login_secret(r, state);
   if (!zx_truth(zx_mesh_field(r, prepared, "ok"))) {
     return fail_login(r, state, zx_mesh_field(r, prepared, "code"), zx_utf8(r, ""),
@@ -525,9 +563,10 @@ ZxValue zx_mesh_start_login(ZxRuntime *r, ZxValue self, const ZxValue *args, siz
   }
   ZxValue in_body = zx_mesh_field(r, options, "twoFactorInBody");
   in_body = zx_boolean(in_body.type == ZX_BOOLEAN && zx_truth(in_body));
-  const char *fields[] = {
-      "origin",          "identity", "clock", "sign",      "twoFactor",
-      "twoFactorInBody", "stage",    "id",    "transport", "final"};
+  ZxValue grant = optional_grant(r, zx_mesh_field(r, options, "passwordGrant"));
+  const char *fields[] = {"origin",          "identity", "clock", "sign",
+                          "twoFactor",       "twoFactorInBody", "stage", "id",
+                          "transport",       "final",    "passwordGrant"};
   ZxValue values[] = {origin,
                       identity,
                       clock,
@@ -537,15 +576,17 @@ ZxValue zx_mesh_start_login(ZxRuntime *r, ZxValue self, const ZxValue *args, siz
                       zx_utf8(r, "challenge"),
                       zx_number(0),
                       args[1],
-                      zx_void()};
-  ZxValue state = zx_mesh_object(r, fields, values, 10);
+                      zx_void(),
+                      grant};
+  ZxValue state = zx_mesh_object(r, fields, values, 11);
   ZxRoots roots = {r->roots, &state, 1};
   r->roots = &roots;
   if (!zx_truth(origin)) {
     fail_code(r, state, 1);
   } else if (!account_valid(r, identity)) {
     fail_code(r, state, 2);
-  } else if (encode_login(r, identity, zx_truth(in_body) ? two_factor : zx_utf8(r, ""))
+  } else if (encode_login(r, identity, zx_truth(in_body) ? two_factor : zx_utf8(r, ""),
+                          grant)
                      .type == ZX_VOID ||
              !zx_mesh_two_factor_code(two_factor)) {
     fail_code(r, state, 3);

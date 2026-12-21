@@ -46,6 +46,21 @@ proof before returning normalized keys. Unknown fields, duplicate fields and
 older formats fail; the current file accepts LF or CRLF and an optional UTF-8
 BOM. Writing emits the original five fields in their canonical order.
 
+`password.ts` is the client for a node's password credential (capability
+`account-password-v1`). A password is its exact UTF-8 bytes, 1-1024 of them, with
+no trimming or character rules. The client derives Argon2id v1.3 (64 MiB, 3
+passes, 1 lane, 32 bytes) over a 16-byte per-credential salt through the
+caller's `ziran/argon2id` provider, and sends only
+`SHA-256("mesh-account-password-v1\n" || derived)`. `startPasswordVerify` looks up
+the salt, checks the password and returns a single-use grant. The grant lasts five
+minutes and is bound to the origin, the account and the client ID. A grant
+opens nothing: pass it as `passwordGrant` to `startLogin` together with the
+account's key. `startPasswordEnroll` and `startPasswordChange` are signed like
+login and accept the same 2FA codes. Retries reuse the caller's operation ID and
+salt. `startLogout` revokes one bound session, and `startNodeCapabilities`
+reports whether a node offers passwords. Names are a 64-hex public account ID or
+a 4-32 character `[a-z0-9_]` alias, normalized like the node does.
+
 `recovery.ts` extends that private device document with the current optional
 `self_context` hex field. It preserves up to 127 UTF-8 bytes of recovery context,
 including spaces and Unicode, and rejects controls, malformed Unicode, duplicate

@@ -64,6 +64,10 @@
       "source": "origin.ts",
       "kind": "library"
     },
+    "password": {
+      "source": "password.ts",
+      "kind": "library"
+    },
     "records": {
       "source": "records.ts",
       "kind": "library"

@@ -144,6 +144,7 @@ int zx_mesh_two_factor_code(ZxValue);
 ZxValue zx_mesh_signed_post(ZxRuntime *, const char *, ZxValue, ZxValue);
 void zx_mesh_register_account(ZxRuntime *);
 void zx_mesh_register_login(ZxRuntime *);
+void zx_mesh_register_password(ZxRuntime *);
 void zx_mesh_register_social(ZxRuntime *);
 void zx_mesh_register_sync(ZxRuntime *);
 void zx_mesh_register_device(ZxRuntime *);

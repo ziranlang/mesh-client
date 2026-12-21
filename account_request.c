@@ -6,6 +6,26 @@ static const char json_type[] = "application/json";
 
 enum { REQUEST_TIMEOUT = 15000, REQUEST_REPLY_MAX = 1023, PATH_MAX_LENGTH = 255 };
 
+// Raw equality: strings by content, other heap values by identity.
+static int raw_same(ZxValue a, ZxValue b) {
+  if (a.type != b.type) {
+    return 0;
+  }
+  switch (a.type) {
+  case ZX_VOID:
+  case ZX_NULL:
+    return 1;
+  case ZX_BOOLEAN:
+  case ZX_NUMBER:
+    return a.number == b.number;
+  case ZX_STRING:
+    return a.heap->length == b.heap->length &&
+           !memcmp(a.heap->text, b.heap->text, a.heap->length * sizeof(uint16_t));
+  default:
+    return a.heap == b.heap;
+  }
+}
+
 static int plain_text(ZxValue value) {
   if (value.type != ZX_STRING || !value.heap->length) {
     return 0;
@@ -377,9 +397,9 @@ ZxValue zx_mesh_start_account_operation(ZxRuntime *r, ZxValue options, ZxValue r
     fail_code(r, state, 2);
   } else {
     ZxValue bound = host_call(r, state, "readSession");
-    if (!zx_lua_raw_equal(origin, zx_mesh_field(r, bound, "origin")) ||
-        !zx_lua_raw_equal(account, zx_mesh_field(r, bound, "accountId")) ||
-        !zx_lua_raw_equal(client, zx_mesh_field(r, bound, "clientId"))) {
+    if (!raw_same(origin, zx_mesh_field(r, bound, "origin")) ||
+        !raw_same(account, zx_mesh_field(r, bound, "accountId")) ||
+        !raw_same(client, zx_mesh_field(r, bound, "clientId"))) {
       fail_code(r, state, 2);
     } else if (body.type != ZX_STRING || !plain_text(client) ||
                !integer_limit(timeout, 120000) || !integer_limit(max_bytes, 5242880) ||
