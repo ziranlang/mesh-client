@@ -51,7 +51,7 @@ BOM. Writing emits the original five fields in their canonical order.
 including spaces and Unicode, and rejects controls, malformed Unicode, duplicate
 fields and unknown fields. Device storage and sealed-backup plaintext use this
 same codec so restoring an account retains its app recovery material. These
-plaintext documents are internal storage; user-facing backups use `backup.ts`.
+plaintext documents are internal storage; user-facing encrypted backups are owned by `waozi/entity`.
 
 The codec accepts an explicit key provider; its type-only dependency does not
 bind a signing service. The `../mldsa44/keys.ts` implements that provider
@@ -91,13 +91,6 @@ preparation corresponds to result 0. There are no retries, redirects or legacy
 protocol-domain attempts. A two-factor challenge is terminal; a subsequent
 operation receives the user's code explicitly.
 
-`backup.ts` exposes the C encrypted backup codec without selecting a
-KDF provider, UI, storage or transport. See [encrypted backups](backup.md) for the
-exact derivation parameters, authenticated format and recovery contract.
-`backup-operation.ts` exposes cancellable preparation and opening with a supplied
-KDF and random source. `backup-online.ts` uses the same C codec and state
-machines through a supplied account transport.
-
 `records.ts` implements signed device registration and bearer record transactions
 with injected transport, separate ML-DSA-44 account and device signatures.
 `records-http.ts` binds the HTTP provider. See [record requests](records.md)
@@ -111,20 +104,9 @@ transaction machinery. The caller owns binary HTTP, decoding and account-change 
 `storage.c` provides the original bearer and registration-hint codecs with
 explicit host provenance and scope checks. See [device and session storage](device-storage.md).
 
-`record.ts` seals and opens the released v1 JSON and v2 MRV2 encrypted record
-formats with XChaCha20-Poly1305. See [encrypted records](record.md) for
-metadata, nonce and decoding-capacity contracts.
-
 `account.ts` supplies signed account deletion and all five two-factor operations.
 `account-http.ts` binds the HTTP provider. See [account operations](account.md)
 for action mappings, scope checks and cancellation.
-
-`seed.ts` implements all four released master-seed key derivations with
-HKDF-SHA-256. See [master-seed key separation](seed.md) for exact labels and bounds.
-
-`entity.ts` ports the legacy Entity record/blob/chunk keys and encrypted wire
-formats, including metadata validation and collection/nonce/envelope helpers.
-See [Entity v1 data](entity.md) for the content-hash and capacity contracts.
 
 `sync.ts` adds the original resumable page state, page request/acceptance rules,
 registration caching and explicitly polled single-shot or paged synchronization.
@@ -192,3 +174,5 @@ The implementations reuse existing Mesh registration and transaction framing,
 the shared JSON reader and HTTP validation/provider code. The revocation message
 matches `mesh-server/internal/authn/device_keys.go`; signing remains injected.
 No new cryptographic algorithm or transport backend is introduced.
+
+Entity-specific encrypted records, account backups and seed derivation live in `waozi/entity`. Portable Daochi request signing and record serialization remain in `signed_protocol.h` and `record_wire.h`.

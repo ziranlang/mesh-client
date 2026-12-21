@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Move account backups, Entity record encryption and seed derivation to waozi/entity; retain portable Daochi wire APIs and recovery documents.
+
 - Share the exact v1 record AAD and envelope serializer through a portable C99
   header, reused by the existing record API with its encryption provider unchanged.
 - Add explicit portable C99 SignedProtocolDaochi login, device registration and

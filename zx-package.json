@@ -24,18 +24,6 @@
       "source": "authorization.ts",
       "kind": "library"
     },
-    "backup": {
-      "source": "backup.ts",
-      "kind": "library"
-    },
-    "backup-operation": {
-      "source": "backup-operation.ts",
-      "kind": "library"
-    },
-    "backup-online": {
-      "source": "backup-online.ts",
-      "kind": "library"
-    },
     "blob": {
       "source": "blob.ts",
       "kind": "library"
@@ -46,10 +34,6 @@
     },
     "device": {
       "source": "device.ts",
-      "kind": "library"
-    },
-    "entity": {
-      "source": "entity.ts",
       "kind": "library"
     },
     "envelope": {
@@ -80,14 +64,6 @@
       "source": "origin.ts",
       "kind": "library"
     },
-    "passphrase": {
-      "source": "passphrase.ts",
-      "kind": "library"
-    },
-    "record": {
-      "source": "record.ts",
-      "kind": "library"
-    },
     "records": {
       "source": "records.ts",
       "kind": "library"
@@ -110,10 +86,6 @@
     },
     "rewards-http": {
       "source": "rewards-http.ts",
-      "kind": "library"
-    },
-    "seed": {
-      "source": "seed.ts",
       "kind": "library"
     },
     "session": {
@@ -154,7 +126,6 @@
     }
   },
   "dependencies": {
-    "ziran/argon2id": "a6c72f4fe16e2b5b52f0cd417eaab1dd512df257",
     "ziran/bytes": "088119b7cfea01cd8d94c22e28276c6c62181f70",
     "ziran/crypto": "c434f24a69c7367d21681fc9241e748db29a639f",
     "ziran/http": "a4c305781a5d0c20161fe2de29ee553c37cddb68",
