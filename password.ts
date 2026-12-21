@@ -3,23 +3,21 @@ import type { TwoFactorRejection } from "./auth";
 import type { AccountKeys, KeyProvider } from "./keys";
 import type { BoundSession, Transport } from "./login";
 
+export type DerivationResult =
+  | { state: "started"; id: number }
+  | { state: "pending" }
+  | { state: "done"; bytes: number[] }
+  | { state: "cancelled" }
+  | { state: "error"; error: string };
+
 /** The Argon2id provider contract of `ziran/argon2id/derive`. */
 export interface PasswordDerivation {
   start: (
     password: number[],
     salt: number[],
     options: { memoryKiB: number; passes: number; lanes: number; length: number }
-  ) =>
-    | { state: "started"; id: number }
-    | { state: "done"; bytes: number[] }
-    | { state: "error"; error: string };
-  poll: (
-    id: number
-  ) =>
-    | { state: "pending" }
-    | { state: "done"; bytes: number[] }
-    | { state: "cancelled" }
-    | { state: "error"; error: string };
+  ) => DerivationResult;
+  poll: (id: number) => DerivationResult;
   cancel: (id: number) => unknown;
 }
 
