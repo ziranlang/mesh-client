@@ -41,7 +41,8 @@ typedef struct {
 /* Explicit protocol, never inferred. NUL-terminated input strings. Inputs and
    outputs must not overlap. Return 1 on success, 0 on failure; writable output
    is empty on failure. Capacities include NUL. No I/O, crypto or key storage.
-   Login nonce is the validated challenge's 64-hex nonce. Hash the exact returned
+   Login nonce is the validated challenge's 64-hex nonce, preserving letter case.
+   Hash the exact returned
    login body excluding NUL before calling login_signature. Caller supplies fresh
    nonce/tx_id values and validated account/device identities via its providers. */
 int zx_mesh_wire_login_body(ZxMeshSignedProtocol, const ZxMeshWireIdentity *, char *,

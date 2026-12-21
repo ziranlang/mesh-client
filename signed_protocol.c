@@ -4,16 +4,21 @@
 
 static const int64_t safe_max = INT64_C(9007199254740991);
 
-static int hex(const char *s, size_t n) {
+static int hex_case(const char *s, size_t n, int uppercase) {
   if (!s) {
     return 0;
   }
   for (size_t i = 0; i < n; i++) {
-    if (!((s[i] >= '0' && s[i] <= '9') || (s[i] >= 'a' && s[i] <= 'f'))) {
+    if (!((s[i] >= '0' && s[i] <= '9') || (s[i] >= 'a' && s[i] <= 'f') ||
+          (uppercase && s[i] >= 'A' && s[i] <= 'F'))) {
       return 0;
     }
   }
   return s[n] == 0;
+}
+
+static int hex(const char *s, size_t n) {
+  return hex_case(s, n, 0);
 }
 
 static int text(const char *s, size_t max) {
@@ -86,7 +91,7 @@ int zx_mesh_wire_login_signature(ZxMeshSignedProtocol p, const unsigned char dig
                                  void *context, char *signature, size_t capacity) {
   char message[256], hash[65], signed_hex[ZX_MESH_WIRE_SIGNATURE_CAPACITY];
   if (!empty(signature, capacity) || p != ZX_MESH_SIGNED_PROTOCOL_DAOCHI || !digest ||
-      !hex(nonce, 64) || capacity < sizeof signed_hex) {
+      !hex_case(nonce, 64, 1) || capacity < sizeof signed_hex) {
     return 0;
   }
   digest_hex(digest, hash);

@@ -9,7 +9,8 @@ It has no ZX runtime dependency or language-specific implementation. Select
    client ID. `zx_mesh_wire_login_body` returns the compact login JSON in the
    established field order. Hash exactly those bytes, excluding the NUL. Parse
    and validate the challenge in the caller, then pass its nonce and that digest
-   to `zx_mesh_wire_login_signature`. Send the signature under
+   to `zx_mesh_wire_login_signature`. Uppercase and mixed-case challenge nonce
+   hex is accepted and signed without changing its spelling. Send the signature under
    `X-Daochi-Signature` and account ID under `X-Daochi-User`.
 2. Prepare a `ZxMeshWireRegistration` with the existing account and Ed25519 device
    identity, application and client IDs, a fresh nonce and server-adjusted Unix
@@ -42,7 +43,8 @@ retry, protocol negotiation or fallback is implemented by this API.
 
 All strings are NUL-terminated and input/output buffers must not overlap. IDs,
 nonce and transaction IDs are 64 lowercase hex digits; account public keys are
-2624 and device public keys 64. App/client strings are 1–128 printable ASCII
+2624 and device public keys 64. The login challenge nonce also accepts uppercase
+hex, preserving the server's exact spelling. App/client strings are 1–128 printable ASCII
 bytes excluding whitespace, quote and backslash; paths are 1–1024 under the same
 byte rules and start with `/`. Values outside this documented subset fail rather
 than being normalized. The header names and output capacity constants are in the

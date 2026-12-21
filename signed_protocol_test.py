@@ -83,6 +83,21 @@ class WireTest(unittest.TestCase):
         self.assertEqual(self.body(1, C.byref(identity), self.out, len(self.out)), 0)
         self.assertEqual(self.out.value, b'')
 
+    def test_login_challenge_hex_case_is_preserved(self):
+        digest = C.create_string_buffer(hashlib.sha256(b'fixture').digest())
+        for nonce in (b'AB' * 32, b'aB' * 32, b'01aBcD89' * 8):
+            self.messages.clear()
+            self.assertEqual(self.login(1, digest, nonce, self.account_sign, 17,
+                                        self.out, len(self.out)), 1)
+            expected = (b'daochi-sync-v1\nPOST\n/api/v1/sync/login\n' +
+                        hashlib.sha256(b'fixture').hexdigest().encode() + b'\n' + nonce + b'\n')
+            self.assertEqual(self.messages, [(17, expected)])
+        for nonce in (b'G' * 64, b'ab' * 31, b'ab' * 33, b'AB\n' + b'a' * 61):
+            self.messages.clear()
+            self.assertEqual(self.login(1, digest, nonce, self.account_sign, 17,
+                                        self.out, len(self.out)), 0)
+            self.assertEqual((self.out.value, self.messages), (b'', []))
+
     def test_registration_exact_body_transcript_and_expiry(self):
         r = Registration(self.account, self.app, self.device, self.client, b'f' * 64,
                          self.nonce, 2000000000)
