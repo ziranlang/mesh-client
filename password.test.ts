@@ -17,6 +17,7 @@ import {
 } from "./password";
 import type { PasswordDerivation } from "./password";
 import type { Request, Result } from "../http/text";
+import { start as argonStart, poll as argonPoll, cancel as argonCancel } from "../argon2id/derive";
 
 function check(value: boolean, message: string): void {
   if (!value) {
@@ -473,7 +474,39 @@ function capability(): void {
   );
 }
 
+// The node's known-answer vector (mesh-server docs/account-passwords.md),
+// derived here with the real Argon2id provider.
+function knownAnswer(): void {
+  const salt = "000102030405060708090a0b0c0d0e0f";
+  const { transport, seen } = scripted([
+    { status: 200, body: '{"salt":"' + salt + '"}' },
+    { status: 401, body: '{"error":"invalid password"}' }
+  ]);
+  const operation = startPasswordVerify(
+    {
+      origin,
+      name: "mira",
+      password: "P\u00e4ssw\u00f6rd \ud83d\udd11 with spaces ",
+      clientId: client,
+      derivation: { start: argonStart, poll: argonPoll, cancel: argonCancel }
+    },
+    transport
+  );
+  let result = operation.poll() as { state: string };
+  for (let i = 0; i < 100000000 && result.state === "pending"; i++) {
+    result = operation.poll() as { state: string };
+  }
+  same(result, { state: "error", error: "password" }, "vector exchange");
+  same(
+    seen[1].request.body,
+    '{"name":"mira","proof":"d6fb9277f1bdba2ea33652d6223781ad1d2693415788174e89a456e7f84a69fd","client_id":"' +
+      client + '","origin":"' + origin + '"}',
+    "known-answer proof"
+  );
+}
+
 export function main(): void {
+  knownAnswer();
   frozenLogin();
   grantLogin();
   names();
