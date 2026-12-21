@@ -6,6 +6,12 @@ Ziran as a Git submodule. It contains the client/protocol port; full
 Mesh parity is still in progress. The existing Mesh server has its own
 repository and is not replaced by this client code.
 
+`signed_protocol.h` and `signed_protocol.c` provide the explicitly selected
+`ZX_MESH_SIGNED_PROTOCOL_DAOCHI` request wire for existing SignedProtocolDaochi
+consumers. Link the C99 source directly with the caller's providers; the package
+includes both files. See [the wire contract](signed_protocol.md). This independent
+byte serializer does not change the current Mesh login or transaction operations.
+
 The module imports shared byte, text, JSON and cryptographic contracts from
 neighboring SDK modules. Host HTTP, signing and Argon2id providers remain
 explicit dependencies. Source imports and build paths are unchanged

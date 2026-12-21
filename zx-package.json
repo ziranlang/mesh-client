@@ -173,7 +173,9 @@
       "audit/",
       "origin.h",
       "wire.h",
-      "ziran_mesh.h"
+      "ziran_mesh.h",
+      "signed_protocol.h",
+      "signed_protocol.c"
     ]
   },
   "assets": [
