@@ -50,10 +50,9 @@ export interface AccountOperation {
   cancel: () => AccountResult;
 }
 
-/** The reply headers come from the shared HTTP module's C objects; the mesh
- * layer reads only the body, so the header values stay opaque here. */
 export type PreparedDeletion =
-  { ok: true; body: string; headers: unknown[] } | { ok: false; code: 3 | 4 | 5 };
+  | { ok: true; body: string; headers: { name: string; value: string }[] }
+  | { ok: false; code: 3 | 4 | 5 };
 
 export const buildDeleteBody = native("mesh.buildDeleteBody") as (
   accountId: string,

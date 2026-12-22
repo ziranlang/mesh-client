@@ -14,10 +14,9 @@ export interface Identity {
 }
 
 export type Signer = (message: string) => string | undefined;
-/** The reply headers come from the shared HTTP module's C objects; the mesh
- * layer reads only the body, so the header values stay opaque here. */
 export type PreparedLogin =
-  { ok: true; body: string; headers: unknown[] } | { ok: false; code: AuthCode };
+  | { ok: true; body: string; headers: { name: string; value: string }[] }
+  | { ok: false; code: AuthCode };
 
 export const twoFactorRejection: (
   status: number,

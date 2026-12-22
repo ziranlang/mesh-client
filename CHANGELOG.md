@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Type the headers of a prepared login or account deletion again.
+
 - Fixed: a rare crash or wrong key when memory was cleaned up while saving a new client id.
 
 - Use the JSON module's raw-data codec with the existing Mesh number spelling.
