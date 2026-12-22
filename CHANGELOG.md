@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: a rare crash or wrong key when memory was cleaned up while saving a new client id.
+
 - Use the JSON module's raw-data codec with the existing Mesh number spelling.
 
 - Pin `http bff0d365`, which pins the committed `host` byte-string revision, `json 12c186f3`, `crypto 116a47f5` and `storage c099c5dc`.

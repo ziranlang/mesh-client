@@ -39,12 +39,21 @@ static ZxValue ready(ZxRuntime *r, ZxValue saved) {
   return zx_mesh_object(r, keys, values, 2);
 }
 
+/* Each use makes the key again: storage and random are caller code. */
+static ZxValue key(ZxRuntime *r) {
+  return zx_utf8(r, "client.id");
+}
+
+static ZxValue read_id(ZxRuntime *r, ZxValue storage) {
+  ZxValue name = key(r);
+  return invoke(r, storage, "read", &name, 1);
+}
+
 static ZxValue poll(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
   (void)args;
   (void)n;
   ZxValue record = self.heap->items[0];
   ZxValue storage = record.heap->items[0], random = record.heap->items[1];
-  ZxValue name = zx_utf8(r, "client.id");
   ZxValue write = record.heap->items[2];
   if (write.type != ZX_VOID) {
     if (zx_truth(invoke(r, write, "failed", NULL, 0))) {
@@ -56,9 +65,9 @@ static ZxValue poll(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
       return state(r, "pending");
     }
     record.heap->items[2] = zx_void();
-    return ready(r, invoke(r, storage, "read", &name, 1));
+    return ready(r, read_id(r, storage));
   }
-  ZxValue saved = invoke(r, storage, "read", &name, 1);
+  ZxValue saved = read_id(r, storage);
   if (!zx_truth(get(r, saved, "ok"))) {
     ZxRoots root = {r->roots, &saved, 1};
     r->roots = &root;
@@ -76,7 +85,7 @@ static ZxValue poll(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
   }
   const char *keys[] = {"missing"};
   ZxValue values[] = {zx_boolean(1)};
-  ZxValue input[] = {name, id, zx_mesh_object(r, keys, values, 1)};
+  ZxValue input[] = {key(r), id, zx_mesh_object(r, keys, values, 1)};
   ZxValue accepted = invoke(r, storage, "writeIf", input, 3);
   record.heap->items[2] = accepted;
   return accepted.type == ZX_VOID ? failure(r, "write") : state(r, "pending");
