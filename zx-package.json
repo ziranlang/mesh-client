@@ -132,7 +132,7 @@
   "dependencies": {
     "ziran/math": "ae6860a6c31d18a78c3b66a417b3d99e9c02bec2",
     "ziran/bytes": "fcd4cac70a5eaf325b79238ff231937976428601",
-    "ziran/crypto": "44261ed74a239e1f89d85cdc2ff1c99e9cb9f457",
+    "ziran/crypto": "4494d61fb88295bf041638c4f10c19abafc14f66",
     "ziran/http": "275ccbc0abb56e369ca83c071249dfdb78f02c18",
     "ziran/json": "c33f4930fe596e1c9f86dd00fda06939d18ac5a6",
     "ziran/mldsa44": "ba1d205283c493b35f4c6f802fff59b88858635c",
