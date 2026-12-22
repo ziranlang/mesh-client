@@ -252,7 +252,7 @@ static ZxValue array_spans(ZxRuntime *r, ZxValue item) {
       return zx_void();
     }
     ZxValue span = slice(r, text, cursor, end);
-    zx_method(r, spans, zx_utf8(r, "push"), &span, 1);
+    zx_array_push(r, spans, span);
     cursor = (size_t)space_at(text, (double)end);
     if (cursor >= text->length) {
       return zx_void();
@@ -589,7 +589,7 @@ static ZxValue read_grant(ZxRuntime *r, ZxValue json, ZxValue at) {
       }
     }
     ZxValue item = zx_mesh_object(r, scope_names, scope, 6);
-    zx_method(r, scopes, zx_utf8(r, "push"), &item, 1);
+    zx_array_push(r, scopes, item);
   }
   static const char *const keys[] = {
       "version",     "account_id",     "grant_id",   "request_id",  "app_id",
@@ -695,7 +695,7 @@ static ZxValue read_owner_rendezvous(ZxRuntime *r, ZxValue json) {
       return zx_void();
     }
     ZxValue item = zx_mesh_object(r, scope_names, scope, 3);
-    zx_method(r, scopes, zx_utf8(r, "push"), &item, 1);
+    zx_array_push(r, scopes, item);
   }
   if (!lower_hex(values[0], 32) || !lower_hex(values[2], 64) ||
       !namespace_valid(values[3]) || !lower_hex(values[4], 64) ||
@@ -1056,7 +1056,7 @@ static ZxValue bearer_headers(ZxRuntime *r, ZxValue state, ZxValue extra) {
   items[count++] = header(r, "Accept", zx_utf8(r, "application/json"));
   items[count++] = header(r, "Content-Type", zx_utf8(r, "application/json"));
   for (size_t i = 0; i < count; i++) {
-    zx_method(r, headers, zx_utf8(r, "push"), &items[i], 1);
+    zx_array_push(r, headers, items[i]);
   }
   return headers;
 }
@@ -1194,7 +1194,7 @@ static void send_request(ZxRuntime *r, ZxValue state) {
         header(r, "Accept", zx_utf8(r, "application/octet-stream")),
         header(r, "X-Daochi-Tx", get(r, prepared, "header"))};
     for (size_t i = 0; i < sizeof items / sizeof *items; i++) {
-      zx_method(r, headers, zx_utf8(r, "push"), &items[i], 1);
+      zx_array_push(r, headers, items[i]);
     }
     const char *scope_keys[] = {"origin", "accountId", "appId"};
     ZxValue scope_values[] = {state_get(r, state, "origin"),
