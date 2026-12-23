@@ -761,7 +761,18 @@ static int owner_route(ZxValue path) {
   return 1;
 }
 
-static int blob_route(ZxRuntime *r, ZxValue path) {
+/* A blob's own address takes GET, HEAD and PUT; its trash and restore take POST. */
+static const char *blob_method(ZxValue verb) {
+  static const char *const names[] = {"GET", "HEAD", "PUT", "POST"};
+  for (size_t i = 0; i < sizeof names / sizeof *names; i++) {
+    if (text_is(verb, names[i])) {
+      return names[i];
+    }
+  }
+  return NULL;
+}
+
+static int blob_route(ZxRuntime *r, ZxValue path, int posting) {
   static const char prefix[] = "/api/v1/blobs/";
   size_t first = sizeof prefix - 1;
   if (path.type != ZX_STRING || path.heap->length < first + 66) {
@@ -776,9 +787,14 @@ static int blob_route(ZxRuntime *r, ZxValue path) {
   while (slash < path.heap->length && path.heap->text[slash] != '/') {
     slash++;
   }
-  return slash < path.heap->length &&
-         namespace_valid(slice(r, path.heap, first, slash)) &&
-         lower_hex(slice(r, path.heap, slash + 1, path.heap->length), 64);
+  size_t end = slash + 65;
+  if (end > path.heap->length || !namespace_valid(slice(r, path.heap, first, slash)) ||
+      !lower_hex(slice(r, path.heap, slash + 1, end), 64)) {
+    return 0;
+  }
+  ZxValue action = slice(r, path.heap, end, path.heap->length);
+  return posting ? text_is(action, "/trash") || text_is(action, "/restore")
+                 : end == path.heap->length;
 }
 
 static int transaction_valid(ZxRuntime *r, ZxValue tx) {
@@ -882,7 +898,12 @@ static ZxValue code_result(ZxRuntime *r, int code) {
 static ZxValue prepare_header(ZxRuntime *r, ZxValue options, int blob_read) {
   ZxValue path = get(r, options, "path"), body = get(r, options, "body");
   ZxValue device = get(r, options, "device");
-  if ((blob_read ? !blob_route(r, path) : !owner_route(path) || !length_of(r, body)) ||
+  const char *method = blob_read ? blob_method(get(r, options, "method")) : "POST";
+  if (blob_read && !method) {
+    method = "GET";
+  }
+  if ((blob_read ? !blob_route(r, path, !strcmp(method, "POST"))
+                 : !owner_route(path) || !length_of(r, body)) ||
       get(r, options, "sign").type == ZX_VOID ||
       get(r, device, "sign").type == ZX_VOID || !hex64(get(r, device, "keyId"))) {
     return code_result(r, 3);
@@ -902,11 +923,8 @@ static ZxValue prepare_header(ZxRuntime *r, ZxValue options, int blob_read) {
   }
   char hash[65];
   sha256_hex(r, body, hash);
-  const char *method = "POST";
   ZxValue digest = zx_utf8(r, hash);
   if (blob_read) {
-    ZxValue verb = get(r, options, "method");
-    method = text_is(verb, "PUT") ? "PUT" : text_is(verb, "HEAD") ? "HEAD" : "GET";
     if (!strcmp(method, "PUT")) {
       digest = get(r, options, "bodySha256");
     }
@@ -1348,13 +1366,12 @@ static ZxValue start_owner_mode(ZxRuntime *r, const ZxValue *a, size_t n,
     fail_code(r, state, 1);
   } else if (!hex64(state_get(r, state, "accountId"))) {
     fail_code(r, state, 2);
-  } else if (blob_read && ((!text_is(method, "GET") && !text_is(method, "PUT") &&
-                            !text_is(method, "HEAD")) ||
+  } else if (blob_read && (!blob_method(method) ||
                            (text_is(method, "PUT") &&
                             !lower_hex(get(r, options, "bodySha256"), 64)))) {
     fail_code(r, state, 3);
   } else if ((blob_read
-                  ? !blob_route(r, get(r, options, "path"))
+                  ? !blob_route(r, get(r, options, "path"), text_is(method, "POST"))
                   : !owner_route(get(r, options, "path")) || !length_of(r, body)) ||
              !plain_text(state_get(r, state, "clientId")) ||
              !plain_text(state_get(r, state, "appId")) ||
@@ -1389,7 +1406,8 @@ static ZxValue start_owner(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t 
 ZxValue zx_mesh_start_blob_authorization(ZxRuntime *r, ZxValue options,
                                          ZxValue transport) {
   ZxValue a[] = {options, transport};
-  return start_owner_mode(r, a, 2, 1);
+  int reading = get(r, options, "method").type == ZX_VOID;
+  return start_owner_mode(r, a, 2, reading ? 1 : 2);
 }
 
 static ZxValue start_blob_read(ZxRuntime *r, ZxValue self, const ZxValue *a, size_t n) {

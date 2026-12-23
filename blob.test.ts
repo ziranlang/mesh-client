@@ -104,6 +104,27 @@ export function main(): void {
       "canonical signed transaction bytes"
     );
   }
+  for (const [path, method, ready] of [
+    [options.path + "/trash", "POST", true],
+    [options.path + "/restore", "POST", true],
+    [options.path, "POST", false],
+    [options.path + "/trash", "GET", false],
+    [options.path + "/other", "POST", false]
+  ] as [string, "GET" | "POST", boolean][]) {
+    const result = startBlobAuthorization(
+      { ...options, path, method },
+      transport
+    ).poll();
+    check((result.state === "ready") === ready, method + " " + path.slice(-12));
+    if (result.state === "ready") {
+      const tx = result.headers.find((header) => header.name === "X-Daochi-Tx");
+      check(
+        tx !== undefined &&
+          JSON.parse(tx.value).body_sha256.startsWith("e3b0c44298fc1c14"),
+        "empty body"
+      );
+    }
+  }
   requests = [];
   check(
     startBlobAuthorization({ ...options, bodySha256: "invalid" }, transport).poll()

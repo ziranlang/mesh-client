@@ -41,9 +41,10 @@ export const startBlobReadAuthorization: (
 ) => BlobReadAuthorizationOperation = native("mesh.startBlobReadAuthorization");
 
 /** Authorize one exact blob operation after device registration. PUT requires
- * the SHA-256 digest of the exact bytes the caller will transmit. */
+ * the SHA-256 digest of the exact bytes the caller will transmit. POST has an empty
+ * body and takes the blob's path followed by `/trash` or `/restore`. */
 export interface BlobAuthorizationOptions extends BlobReadAuthorizationOptions {
-  method: "GET" | "PUT" | "HEAD";
+  method: "GET" | "PUT" | "HEAD" | "POST";
   bodySha256?: string;
 }
 
