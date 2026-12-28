@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep authorization requests alive during memory cleanup to prevent intermittent upload crashes.
+
 - Authorize moving a blob to the trash and back.
 - Type the headers of a prepared login or account deletion again.
 

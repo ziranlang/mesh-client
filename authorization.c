@@ -1039,8 +1039,8 @@ static ZxValue transport_reason(ZxRuntime *r, ZxValue reply) {
 }
 
 static void send(ZxRuntime *r, ZxValue state, ZxValue request) {
-  ZxValue transport = state_get(r, state, "transport");
-  ZxValue reply = zx_call(r, get(r, transport, "start"), &request, 1);
+  /* Keep the request rooted while the pinned transport runs its callbacks. */
+  ZxValue reply = zx_mesh_transport_call(r, state, "start", request);
   ZxValue id = get(r, reply, "id");
   if (text_is(get(r, reply, "state"), "started") && id.type == ZX_NUMBER &&
       id.number >= 1 && id.number <= 2147483647 && floor(id.number) == id.number) {
