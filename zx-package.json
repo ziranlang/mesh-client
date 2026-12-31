@@ -130,18 +130,18 @@
     }
   },
   "dependencies": {
-    "ziran/math": "9ab36370161d511d4400cc8d3ff391f614d20730",
-    "ziran/bytes": "e595aefbad501c9e89b75a71a11a1c70a6c44ef6",
-    "ziran/crypto": "a5d652406b4d6e829d4b04a9f6bab1c1027b9add",
-    "ziran/http": "d9d461870702f4dc258473cca47837510cfc9261",
-    "ziran/json": "5ecbc7dc85cf8103499cfb85d057f824db80e771",
+    "ziran/math": "fba162ecd0707995c06c8222fba235f1b01bcfc9",
+    "ziran/bytes": "53b19cf7122cda334845e3905585fac5a3cb2de4",
+    "ziran/crypto": "8b48ea4c36992e940f7ca9a1680242990fa87008",
+    "ziran/http": "879989c07da52d60400b65dd09cb1f78df241e3d",
+    "ziran/json": "35c64018132ec450a2301f9f6e45c5d8b4f98bc1",
     "ziran/mldsa44": "be7b4002f85901f4d4bd545508b84ff19c422ace",
     "ziran/oqs": "7f473b8b3b75c5d7315b74f699d7d4992050e393",
     "ziran/rpc": "702accb86dd0ec11960c12aae62f45045f30798b",
-    "ziran/storage": "bfd883cb7a733581904ac7d78e7f7ee6bb162113",
+    "ziran/storage": "307329ea9261177d7f345e2bc43ca2ca4c7eef95",
     "ziran/sync": "5ebc9eb4b0a0104247c7970a18095eb230d36cce",
-    "ziran/text": "e5c77a173a5a6c02bd9ef217f4b972cad3242f13",
-    "ziran/time": "c97dfb8af1be9c3ed0e207680228e358a8348f53"
+    "ziran/text": "b4b18e681b5e3b39352627aade4daae32b15e997",
+    "ziran/time": "877bc07a7693659942214881b757e405d991dcf8"
   },
   "hosts": {
     "native": "native.json",
